@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>MM Video Saver</title>
+  <meta name="theme-color" content="#040814" />
+  <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22%2338bdf8%22/%3E%3Cstop%20offset=%2252%25%22%20stop-color=%22%236366f1%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22%23c084fc%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22bg%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22%230b1730%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22%23171236%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x=%222%22%20y=%222%22%20width=%2260%22%20height=%2260%22%20rx=%2216%22%20fill=%22url%28%23bg%29%22%20stroke=%22url%28%23g%29%22%20stroke-width=%223.5%22/%3E%3Cpath%20d=%22M32%2016v22m0%200-10-10m10%2010%2010-10%22%20fill=%22none%22%20stroke=%22%23ffffff%22%20stroke-width=%225%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M18%2047h28%22%20fill=%22none%22%20stroke=%22url%28%23g%29%22%20stroke-width=%225%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -2075,12 +2077,48 @@
         } catch (_) {}
       }
 
+      function setFaviconFromVideo(vid) {
+        try {
+          if (!vid || !vid.videoWidth || !vid.videoHeight) return false;
+          const sz = 64;
+          const c = document.createElement("canvas");
+          c.width = sz;
+          c.height = sz;
+          const ctx = c.getContext("2d");
+          ctx.beginPath();
+          ctx.moveTo(14, 0);
+          ctx.arcTo(sz, 0, sz, sz, 14);
+          ctx.arcTo(sz, sz, 0, sz, 14);
+          ctx.arcTo(0, sz, 0, 0, 14);
+          ctx.arcTo(0, 0, sz, 0, 14);
+          ctx.closePath();
+          ctx.clip();
+          ctx.drawImage(vid, 0, 0, sz, sz);
+          // Verify frame is not blank/transparent before updating tab icon
+          const px = ctx.getImageData(16, 16, 32, 32).data;
+          let visibleSum = 0;
+          for (let i = 0; i < px.length; i += 16) {
+            visibleSum += px[i] + px[i + 1] + px[i + 2];
+          }
+          if (visibleSum < 400) return false;
+          const pngUrl = c.toDataURL("image/png");
+          const link = $("appFavicon");
+          if (link && pngUrl.startsWith("data:image/png")) {
+            link.type = "image/png";
+            link.href = pngUrl;
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
       function mountCustomLogoIfAvailable(hasCustom) {
         if (!hasCustom) return;
         const mark = $("brandMark");
         if (!mark || mark.dataset.videoMounted === "1") return;
         const vid = document.createElement("video");
         vid.src = "/logo.webm";
+        vid.crossOrigin = "anonymous";
         vid.autoplay = true;
         vid.loop = true;
         vid.muted = true;
@@ -2092,6 +2130,11 @@
           mark.innerHTML = "";
           mark.appendChild(vid);
           vid.play().catch(() => {});
+          if (!setFaviconFromVideo(vid)) {
+            setTimeout(() => setFaviconFromVideo(vid), 350);
+          } else {
+            setTimeout(() => setFaviconFromVideo(vid), 500);
+          }
         });
       }
 
