@@ -11,48 +11,43 @@
     :root {
       color-scheme: dark;
       --bg: #040814;
-      --surface: rgba(255, 255, 255, 0.015);
-      --surface-2: rgba(255, 255, 255, 0.032);
+      --surface: rgba(255, 255, 255, 0.018);
+      --surface-2: rgba(255, 255, 255, 0.042);
 
-      /* 100% Crystal-Clear See-Through Glass (Zero Milkiness, Pure Optical Edge) */
-      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.052) 0%, rgba(255, 255, 255, 0.004) 44%, rgba(155, 225, 255, 0.026) 100%);
-      --glass-bg-soft: linear-gradient(155deg, rgba(255, 255, 255, 0.042) 0%, rgba(255, 255, 255, 0.003) 50%, rgba(155, 225, 255, 0.018) 100%);
-      --glass-dock: linear-gradient(180deg, rgba(255, 255, 255, 0.058) 0%, rgba(255, 255, 255, 0.004) 48%, rgba(135, 215, 255, 0.026) 100%);
-      --glass-sheet: linear-gradient(170deg, rgba(10, 18, 36, 0.56) 0%, rgba(5, 10, 22, 0.68) 100%);
+      /* 100% Crystal-Clear See-Through Glass (Zero Lag, Pure Specular Crystal) */
+      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.068) 0%, rgba(255, 255, 255, 0.008) 44%, rgba(145, 220, 255, 0.032) 100%);
+      --glass-bg-soft: linear-gradient(155deg, rgba(255, 255, 255, 0.052) 0%, rgba(255, 255, 255, 0.006) 50%, rgba(145, 220, 255, 0.024) 100%);
+      --glass-dock: linear-gradient(180deg, rgba(18, 34, 62, 0.34) 0%, rgba(10, 20, 40, 0.24) 52%, rgba(24, 52, 86, 0.30) 100%);
+      --glass-sheet: linear-gradient(170deg, rgba(12, 22, 42, 0.82) 0%, rgba(6, 12, 26, 0.90) 100%);
 
-      /* Crystal Pure Water Droplet Fill — Completely Transparent Center + Specular Edge */
+      /* Crystal Pure Water Droplet Fill — Clear Center + Glossy Specular Edge */
       --water-drop-fill:
-        radial-gradient(115% 115% at 28% 22%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.008) 34%, rgba(255, 255, 255, 0.0) 64%, rgba(125, 211, 252, 0.13) 100%);
-
-      /* Near-Zero Blur = Completely See-Through Crystal Clarity */
-      --glass-blur: blur(0.6px) saturate(145%) brightness(1.04) contrast(1.03);
-      --glass-blur-clear: saturate(160%) brightness(1.06) contrast(1.04);
-      --glass-blur-sheet: blur(6px) saturate(165%) brightness(1.04);
+        radial-gradient(115% 115% at 28% 20%, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(255, 255, 255, 0.0) 64%, rgba(125, 211, 252, 0.16) 100%);
 
       /* Razor-Sharp Pure Crystal Borders & Prismatic Rim */
-      --border: rgba(255, 255, 255, 0.25);
-      --border-strong: rgba(255, 255, 255, 0.48);
+      --border: rgba(255, 255, 255, 0.24);
+      --border-strong: rgba(255, 255, 255, 0.46);
       --glass-rim:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.60),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.58),
         inset 0 -1px 0 0 rgba(125, 211, 252, 0.22),
-        inset 1px 0 0 0 rgba(255, 255, 255, 0.26),
+        inset 1px 0 0 0 rgba(255, 255, 255, 0.24),
         inset -1px 0 0 0 rgba(180, 165, 255, 0.16);
       --glass-rim-soft:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.40),
         inset 0 -1px 0 0 rgba(125, 211, 252, 0.14);
       --water-drop-rim:
         inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.88),
         inset 0 -2px 4px 0 rgba(56, 189, 248, 0.46),
-        inset 2px 0 2px 0 rgba(255, 255, 255, 0.38),
-        inset -2px 0 3px 0 rgba(167, 139, 250, 0.30);
+        inset 1.5px 0 1.5px 0 rgba(255, 255, 255, 0.36),
+        inset -1.5px 0 2px 0 rgba(167, 139, 250, 0.28);
 
-      --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.26), 0 1px 3px rgba(0, 0, 0, 0.16);
-      --glass-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.18);
+      --glass-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+      --glass-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.16);
 
       --text: #ffffff;
       --text-2: rgba(240, 247, 255, 0.84);
       --text-3: rgba(186, 206, 236, 0.76);
-      --btn-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(226, 242, 255, 0.78) 100%);
+      --btn-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(226, 242, 255, 0.82) 100%);
       --btn-text: #060b16;
       --accent: #38bdf8;
       --ok: #34d399;
@@ -65,20 +60,15 @@
     html.light {
       color-scheme: light;
       --bg: #dfeeff;
-      --surface: rgba(255, 255, 255, 0.06);
-      --surface-2: rgba(255, 255, 255, 0.12);
+      --surface: rgba(255, 255, 255, 0.12);
+      --surface-2: rgba(255, 255, 255, 0.20);
 
-      /* 100% Pure Clear Water Glass for Light Mode */
-      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.015) 46%, rgba(255, 255, 255, 0.14) 100%);
-      --glass-bg-soft: linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.01) 50%, rgba(255, 255, 255, 0.10) 100%);
-      --glass-dock: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.16) 100%);
-      --glass-sheet: linear-gradient(170deg, rgba(255, 255, 255, 0.66) 0%, rgba(232, 244, 255, 0.56) 100%);
+      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.06) 46%, rgba(255, 255, 255, 0.20) 100%);
+      --glass-bg-soft: linear-gradient(155deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.14) 100%);
+      --glass-dock: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(240, 248, 255, 0.34) 50%, rgba(255, 255, 255, 0.44) 100%);
+      --glass-sheet: linear-gradient(170deg, rgba(255, 255, 255, 0.88) 0%, rgba(235, 246, 255, 0.84) 100%);
       --water-drop-fill:
-        radial-gradient(115% 115% at 28% 22%, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.02) 34%, rgba(255, 255, 255, 0.0) 64%, rgba(56, 189, 248, 0.22) 100%);
-
-      --glass-blur: blur(0.6px) saturate(145%) brightness(1.02) contrast(1.03);
-      --glass-blur-clear: saturate(155%) brightness(1.03) contrast(1.04);
-      --glass-blur-sheet: blur(6px) saturate(160%) brightness(1.03);
+        radial-gradient(115% 115% at 28% 20%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0.0) 64%, rgba(56, 189, 248, 0.22) 100%);
 
       --border: rgba(255, 255, 255, 0.82);
       --border-strong: rgba(255, 255, 255, 0.98);
@@ -96,13 +86,13 @@
         inset 2px 0 2px 0 rgba(255, 255, 255, 0.9),
         inset -2px 0 3px 0 rgba(139, 92, 246, 0.22);
 
-      --glass-shadow: 0 10px 26px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
-      --glass-shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+      --glass-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+      --glass-shadow-sm: 0 4px 10px rgba(15, 23, 42, 0.05);
 
       --text: #0a1224;
       --text-2: rgba(15, 23, 42, 0.78);
       --text-3: rgba(51, 65, 85, 0.74);
-      --btn-bg: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 41, 59, 0.78) 100%);
+      --btn-bg: linear-gradient(180deg, rgba(15, 23, 42, 0.90) 0%, rgba(30, 41, 59, 0.82) 100%);
       --btn-text: #ffffff;
       --accent: #0284c7;
       --ok: #059669;
@@ -127,7 +117,7 @@
       overscroll-behavior-y: none;
     }
 
-    /* Vivid Flowing Backdrop + Crystal Water Drops (Shows off 100% Transparency!) */
+    /* Zero-Blur Pre-Softened Gradient Mesh Backdrop (0ms GPU Blur Cost) */
     .liquid-bg {
       position: fixed;
       inset: 0;
@@ -135,74 +125,19 @@
       pointer-events: none;
       overflow: hidden;
       background:
-        radial-gradient(95% 65% at 14% 10%, rgba(14, 165, 233, 0.34) 0%, transparent 56%),
-        radial-gradient(88% 62% at 88% 20%, rgba(139, 92, 246, 0.32) 0%, transparent 56%),
-        radial-gradient(95% 70% at 50% 94%, rgba(20, 184, 166, 0.28) 0%, transparent 58%),
+        radial-gradient(62% 46% at 14% 12%, rgba(14, 165, 233, 0.36) 0%, rgba(56, 189, 248, 0.12) 45%, transparent 72%),
+        radial-gradient(58% 48% at 88% 22%, rgba(139, 92, 246, 0.34) 0%, rgba(99, 102, 241, 0.12) 46%, transparent 72%),
+        radial-gradient(66% 50% at 48% 92%, rgba(20, 184, 166, 0.30) 0%, rgba(56, 189, 248, 0.14) 44%, transparent 74%),
         linear-gradient(160deg, #050f24 0%, #040917 48%, #061428 100%);
+      transform: translateZ(0);
     }
 
     html.light .liquid-bg {
       background:
-        radial-gradient(95% 65% at 14% 12%, rgba(56, 189, 248, 0.46) 0%, transparent 58%),
-        radial-gradient(90% 65% at 86% 24%, rgba(167, 139, 250, 0.40) 0%, transparent 58%),
-        radial-gradient(95% 70% at 50% 90%, rgba(45, 212, 191, 0.38) 0%, transparent 60%),
+        radial-gradient(62% 46% at 14% 12%, rgba(56, 189, 248, 0.44) 0%, rgba(125, 211, 252, 0.16) 46%, transparent 72%),
+        radial-gradient(58% 48% at 86% 24%, rgba(167, 139, 250, 0.38) 0%, rgba(196, 181, 253, 0.14) 46%, transparent 72%),
+        radial-gradient(66% 50% at 50% 90%, rgba(45, 212, 191, 0.34) 0%, rgba(103, 232, 249, 0.14) 46%, transparent 74%),
         linear-gradient(160deg, #eef6ff 0%, #dcebff 50%, #e7f4ff 100%);
-    }
-
-    .liquid-ribbon {
-      position: absolute;
-      border-radius: 48% 52% 44% 56% / 58% 42% 58% 42%;
-      will-change: transform;
-      mix-blend-mode: screen;
-    }
-
-    html.light .liquid-ribbon { mix-blend-mode: normal; }
-
-    .ribbon-1 {
-      width: 440px;
-      height: 220px;
-      top: 5%;
-      left: -90px;
-      background: linear-gradient(115deg, rgba(56, 189, 248, 0.50) 0%, rgba(99, 102, 241, 0.24) 55%, transparent 100%);
-      filter: blur(28px);
-      animation: liquidFlow1 14s ease-in-out infinite alternate;
-    }
-
-    .ribbon-2 {
-      width: 420px;
-      height: 240px;
-      top: 38%;
-      right: -110px;
-      background: linear-gradient(130deg, rgba(168, 85, 247, 0.46) 0%, rgba(56, 189, 248, 0.30) 55%, transparent 100%);
-      filter: blur(30px);
-      animation: liquidFlow2 17s ease-in-out infinite alternate;
-    }
-
-    .ribbon-3 {
-      width: 460px;
-      height: 200px;
-      bottom: 4%;
-      left: 4%;
-      background: linear-gradient(100deg, rgba(45, 212, 191, 0.42) 0%, rgba(56, 189, 248, 0.36) 50%, rgba(129, 140, 248, 0.26) 100%);
-      filter: blur(26px);
-      animation: liquidFlow3 15s ease-in-out infinite alternate;
-    }
-
-    @keyframes liquidFlow1 {
-      0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-      50% { transform: translate3d(42px, 28px, 0) rotate(12deg) scale(1.08); }
-      100% { transform: translate3d(16px, 56px, 0) rotate(-8deg) scale(1.04); }
-    }
-
-    @keyframes liquidFlow2 {
-      0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-      50% { transform: translate3d(-46px, -24px, 0) rotate(-14deg) scale(1.1); }
-      100% { transform: translate3d(-24px, 38px, 0) rotate(10deg) scale(1.03); }
-    }
-
-    @keyframes liquidFlow3 {
-      0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-      100% { transform: translate3d(40px, -36px, 0) rotate(14deg) scale(1.12); }
     }
 
     button, input, textarea {
@@ -239,61 +174,23 @@
       display: none;
     }
 
-    /* Interactive Specular Liquid Glare & Water Ripple Surface */
-    .lg-surface {
-      position: relative;
-      overflow: hidden;
-      --mx: 50%;
-      --my: 0%;
-      --glare-op: 0;
-    }
-
-    .lg-surface::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      background: radial-gradient(
-        210px circle at var(--mx) var(--my),
-        rgba(255, 255, 255, 0.18) 0%,
-        rgba(125, 211, 252, 0.07) 38%,
-        transparent 72%
-      );
-      opacity: var(--glare-op);
-      transition: opacity 0.25s ease;
-      z-index: 1;
-    }
-
-    html.light .lg-surface::before {
-      background: radial-gradient(
-        210px circle at var(--mx) var(--my),
-        rgba(255, 255, 255, 0.65) 0%,
-        rgba(186, 230, 253, 0.20) 40%,
-        transparent 72%
-      );
-    }
-
-    .lg-surface > * {
-      position: relative;
-      z-index: 2;
-    }
-
+    /* GPU-Only Calm Water-Ring Tap Ripple (Zero Layout, Zero Repaint) */
     .lg-ripple {
       position: absolute;
       border-radius: 50%;
       pointer-events: none;
-      transform: translate(-50%, -50%) scale(0);
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.0) 0%, rgba(125, 211, 252, 0.06) 56%, rgba(255, 255, 255, 0.32) 69%, transparent 74%);
-      border: 1px solid rgba(255, 255, 255, 0.36);
-      animation: waterRipple 0.96s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      background: radial-gradient(circle, transparent 52%, rgba(255, 255, 255, 0.28) 68%, transparent 74%);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      transform: translate3d(-50%, -50%, 0) scale(0.06);
+      will-change: transform, opacity;
+      animation: waterRipple 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
       z-index: 3;
     }
 
     @keyframes waterRipple {
-      0% { transform: translate(-50%, -50%) scale(0.06); opacity: 0.75; }
-      65% { opacity: 0.28; }
-      100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+      0% { transform: translate3d(-50%, -50%, 0) scale(0.06); opacity: 0.72; }
+      65% { opacity: 0.24; }
+      100% { transform: translate3d(-50%, -50%, 0) scale(1); opacity: 0; }
     }
 
     .app-shell {
@@ -325,8 +222,6 @@
       height: 38px;
       border-radius: 13px;
       background: var(--glass-bg);
-      -webkit-backdrop-filter: var(--glass-blur-clear);
-      backdrop-filter: var(--glass-blur-clear);
       border: 1px solid var(--border);
       box-shadow: var(--glass-rim), var(--glass-shadow-sm);
       color: var(--text);
@@ -348,7 +243,7 @@
     .brand-mark.has-video { background: transparent; }
 
     .brand-mark.downloading {
-      box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 0 2px var(--accent), 0 0 16px rgba(56, 189, 248, 0.5);
     }
 
     .logo-arrow {
@@ -383,10 +278,7 @@
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.2;
-      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
     }
-
-    html.light .brand-title { text-shadow: 0 1px 6px rgba(255, 255, 255, 0.7); }
 
     .brand-sub {
       font-size: 11px;
@@ -401,8 +293,6 @@
       padding: 6px 12px;
       border-radius: 999px;
       background: var(--glass-bg);
-      -webkit-backdrop-filter: var(--glass-blur-clear);
-      backdrop-filter: var(--glass-blur-clear);
       border: 1px solid var(--border);
       box-shadow: var(--glass-rim-soft), var(--glass-shadow-sm);
       font-size: 12px;
@@ -434,17 +324,15 @@
       50% { opacity: 0.45; transform: scale(0.85); }
     }
 
-    /* Live Download Progress Banner — 100% Clear Crystal Glass */
+    /* Live Download Progress Banner — Clear Crystal Glass */
     .dl-banner {
       background: var(--glass-bg);
-      -webkit-backdrop-filter: var(--glass-blur);
-      backdrop-filter: var(--glass-blur);
       border: 1px solid var(--border-strong);
       box-shadow: var(--glass-rim), var(--glass-shadow);
       border-radius: var(--radius);
       padding: 12px 13px;
       margin-bottom: 12px;
-      animation: fadeSlide 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: fadeSlide 0.2s ease-out;
     }
 
     .dl-banner.done { border-color: rgba(52, 211, 153, 0.72); }
@@ -518,13 +406,11 @@
       width: 8%;
       border-radius: 99px;
       background: linear-gradient(90deg, var(--accent), #818cf8);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
       transition: width 0.35s ease;
     }
 
     .dl-banner.done .dl-progress-fill {
       background: var(--ok);
-      box-shadow: 0 0 10px rgba(52, 211, 153, 0.55);
       width: 100% !important;
     }
 
@@ -540,12 +426,12 @@
     .view { display: none; }
     .view.active {
       display: block;
-      animation: fadeSlide 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: fadeSlide 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(8px) scale(0.992); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translate3d(0, 6px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     .section-label {
@@ -559,9 +445,9 @@
 
     /* Input Group — 100% Crystal Clear Glass Capsule */
     .input-card {
+      position: relative;
+      overflow: hidden;
       background: var(--glass-bg);
-      -webkit-backdrop-filter: var(--glass-blur-clear);
-      backdrop-filter: var(--glass-blur-clear);
       border: 1px solid var(--border);
       box-shadow: var(--glass-rim), var(--glass-shadow);
       border-radius: 20px;
@@ -569,12 +455,12 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: border-color 0.18s ease, box-shadow 0.2s ease;
     }
 
     .input-card:focus-within {
       border-color: var(--border-strong);
-      box-shadow: var(--glass-rim), 0 0 0 3px rgba(56, 189, 248, 0.24), var(--glass-shadow);
+      box-shadow: var(--glass-rim), 0 0 0 3px rgba(56, 189, 248, 0.22), var(--glass-shadow);
     }
 
     .input-icon {
@@ -599,10 +485,10 @@
     .text-input::placeholder { color: var(--text-3); }
 
     .chip-btn {
+      position: relative;
+      overflow: hidden;
       border: 1px solid var(--border);
       background: var(--glass-bg-soft);
-      -webkit-backdrop-filter: var(--glass-blur-clear);
-      backdrop-filter: var(--glass-blur-clear);
       box-shadow: var(--glass-rim-soft);
       color: var(--text);
       font-size: 12px;
@@ -614,11 +500,11 @@
       align-items: center;
       gap: 5px;
       flex-shrink: 0;
-      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.14s ease, border-color 0.16s ease;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.14s ease, border-color 0.16s ease;
     }
 
     .chip-btn:active {
-      transform: scale(0.92, 1.04);
+      transform: scale(0.94);
       opacity: 0.88;
     }
 
@@ -626,7 +512,7 @@
       background: var(--btn-bg);
       color: var(--btn-text);
       border-color: rgba(255, 255, 255, 0.65);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 6px 18px rgba(0, 0, 0, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 6px 16px rgba(0, 0, 0, 0.18);
     }
 
     .icon-btn {
@@ -635,8 +521,6 @@
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--glass-bg-soft);
-      -webkit-backdrop-filter: var(--glass-blur-clear);
-      backdrop-filter: var(--glass-blur-clear);
       box-shadow: var(--glass-rim-soft);
       color: var(--text);
       display: grid;
@@ -644,10 +528,10 @@
       cursor: pointer;
       flex-shrink: 0;
       padding: 0;
-      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s ease;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s ease;
     }
 
-    .icon-btn:active { transform: scale(0.9); }
+    .icon-btn:active { transform: scale(0.91); }
 
     .icon-btn.active-heart {
       color: var(--danger);
@@ -655,15 +539,13 @@
       background: rgba(251, 113, 133, 0.16);
     }
 
-    /* Segmented Control with Pure Clear Water Droplet Slider */
+    /* Segmented Control with Pure GPU Water Droplet Slider */
     .segmented {
       position: relative;
       display: grid;
       grid-auto-flow: column;
       grid-auto-columns: 1fr;
       background: var(--glass-bg-soft);
-      -webkit-backdrop-filter: var(--glass-blur-clear);
-      backdrop-filter: var(--glass-blur-clear);
       border: 1px solid var(--border);
       box-shadow: var(--glass-rim-soft), var(--glass-shadow-sm);
       border-radius: 999px;
@@ -675,7 +557,7 @@
       overflow: visible;
     }
 
-    /* Pure Water Droplet for Segmented Bar */
+    /* GPU-Only Crystal Water Droplet for Segmented Bar */
     .seg-liquid-pill {
       position: absolute;
       top: 3px;
@@ -684,16 +566,13 @@
       border-radius: 999px;
       pointer-events: none;
       background: var(--water-drop-fill);
-      -webkit-backdrop-filter: var(--glass-blur-clear);
-      backdrop-filter: var(--glass-blur-clear);
       border: 1px solid rgba(255, 255, 255, 0.62);
-      box-shadow: var(--water-drop-rim), 0 4px 16px rgba(0, 0, 0, 0.22);
+      box-shadow: var(--water-drop-rim), 0 4px 14px rgba(0, 0, 0, 0.20);
       transform-origin: center center;
-      will-change: transform, width, border-radius;
+      will-change: transform;
       z-index: 1;
     }
 
-    /* Clean thin specular rim arc along the very top edge (never covers text) */
     .seg-liquid-pill::before {
       content: "";
       position: absolute;
@@ -717,20 +596,16 @@
       padding: 7px 10px;
       border-radius: 999px;
       cursor: pointer;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
-      transition: color 0.18s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: color 0.2s ease, transform 0.2s ease;
     }
-
-    html.light .seg-item { text-shadow: 0 1px 4px rgba(255, 255, 255, 0.75); }
 
     .seg-item.active { color: var(--text); }
 
     /* Media Preview Card — 100% Crystal Clear Glass */
     .preview-card {
+      position: relative;
       margin-top: 12px;
       background: var(--glass-bg);
-      -webkit-backdrop-filter: var(--glass-blur);
-      backdrop-filter: var(--glass-blur);
       border: 1px solid var(--border);
       box-shadow: var(--glass-rim), var(--glass-shadow);
       border-radius: var(--radius);
@@ -769,8 +644,8 @@
       position: absolute;
       right: 4px;
       bottom: 4px;
-      background: rgba(6, 10, 20, 0.56);
-      border: 1px solid rgba(255, 255, 255, 0.30);
+      background: rgba(6, 10, 20, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       color: #fff;
       font-size: 10px;
       font-weight: 600;
@@ -825,10 +700,10 @@
     }
 
     .q-btn {
+      position: relative;
+      overflow: hidden;
       border: 1px solid var(--border);
       background: var(--glass-bg-soft);
-      -webkit-backdrop-filter: var(--glass-blur-clear);
-      backdrop-filter: var(--glass-blur-clear);
       box-shadow: var(--glass-rim-soft);
       border-radius: var(--radius-sm);
       padding: 11px 12px;
@@ -838,11 +713,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      transition: border-color 0.15s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease;
+      transition: border-color 0.15s ease, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease;
     }
 
     .q-btn:active {
-      transform: scale(0.95, 1.03);
+      transform: scale(0.96);
       border-color: var(--border-strong);
     }
 
@@ -850,7 +725,7 @@
       background: var(--btn-bg);
       color: var(--btn-text);
       border-color: rgba(255, 255, 255, 0.65);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 8px 20px rgba(0, 0, 0, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 8px 18px rgba(0, 0, 0, 0.18);
     }
 
     .q-btn.featured .q-sub { color: inherit; opacity: 0.72; }
@@ -876,15 +751,19 @@
 
     /* 100% Crystal Clear Cards */
     .subtle-card {
+      position: relative;
+      overflow: hidden;
       margin-top: 14px;
       background: var(--glass-bg);
-      -webkit-backdrop-filter: var(--glass-blur);
-      backdrop-filter: var(--glass-blur);
       border: 1px solid var(--border);
       box-shadow: var(--glass-rim), var(--glass-shadow);
       border-radius: var(--radius);
       padding: 15px;
+      contain: layout style;
+      transition: border-color 0.18s ease;
     }
+
+    .subtle-card:hover { border-color: rgba(255, 255, 255, 0.32); }
 
     .platform-strip {
       display: flex;
@@ -904,7 +783,7 @@
       border-radius: 999px;
     }
 
-    /* Track List — 100% Crystal Clear Items */
+    /* Track List — Zero-Lag 100% Crystal Clear Items */
     .track-list {
       display: flex;
       flex-direction: column;
@@ -913,9 +792,9 @@
     }
 
     .track-item {
+      position: relative;
+      overflow: hidden;
       background: var(--glass-bg);
-      -webkit-backdrop-filter: var(--glass-blur);
-      backdrop-filter: var(--glass-blur);
       border: 1px solid var(--border);
       box-shadow: var(--glass-rim-soft), var(--glass-shadow-sm);
       border-radius: 19px;
@@ -924,12 +803,14 @@
       align-items: center;
       gap: 11px;
       cursor: pointer;
-      transition: border-color 0.16s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      contain: layout style;
+      transition: border-color 0.16s ease, transform 0.16s ease;
     }
 
+    .track-item:hover { border-color: rgba(255, 255, 255, 0.34); }
     .track-item:active {
       border-color: var(--border-strong);
-      transform: scale(0.975);
+      transform: scale(0.985);
     }
 
     .track-thumb {
@@ -962,10 +843,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
     }
-
-    html.light .track-title { text-shadow: none; }
 
     .track-meta {
       font-size: 12px;
@@ -995,8 +873,6 @@
     .field-input, .field-textarea {
       width: 100%;
       background: var(--glass-bg);
-      -webkit-backdrop-filter: var(--glass-blur);
-      backdrop-filter: var(--glass-blur);
       border: 1px solid var(--border);
       box-shadow: var(--glass-rim-soft), var(--glass-shadow-sm);
       border-radius: var(--radius-sm);
@@ -1021,6 +897,8 @@
     }
 
     .full-btn {
+      position: relative;
+      overflow: hidden;
       width: 100%;
       border: 1px solid rgba(255, 255, 255, 0.60);
       border-radius: 16px;
@@ -1034,19 +912,17 @@
       gap: 8px;
       background: var(--btn-bg);
       color: var(--btn-text);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 10px 24px rgba(0, 0, 0, 0.2);
-      transition: opacity 0.14s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 8px 20px rgba(0, 0, 0, 0.18);
+      transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .full-btn:active {
-      transform: scale(0.96, 1.02);
+      transform: scale(0.975);
       opacity: 0.9;
     }
 
     .full-btn.secondary {
       background: var(--glass-bg);
-      -webkit-backdrop-filter: var(--glass-blur-clear);
-      backdrop-filter: var(--glass-blur-clear);
       color: var(--text);
       border: 1px solid var(--border);
       box-shadow: var(--glass-rim-soft), var(--glass-shadow-sm);
@@ -1089,8 +965,8 @@
     }
 
     /* ============================================================
-       100% SEE-THROUGH CRYSTAL FLOATING DOCK + PURE WATER DROPLET
-       Zero Blur = Everything Scrolls Razor-Clear Underneath!
+       SILKY 60/120FPS FLOATING CRYSTAL DOCK + PURE WATER DROPLET
+       Single lightweight backdrop-filter on dock ONLY (zero nesting)
        ============================================================ */
     .bottom-nav {
       position: fixed;
@@ -1113,45 +989,43 @@
       padding: 6px;
       border-radius: 999px;
       background: var(--glass-dock);
-      -webkit-backdrop-filter: var(--glass-blur-clear);
-      backdrop-filter: var(--glass-blur-clear);
+      -webkit-backdrop-filter: blur(4px) saturate(145%);
+      backdrop-filter: blur(4px) saturate(145%);
       border: 1px solid var(--border-strong);
-      box-shadow: var(--glass-rim), 0 16px 38px rgba(0, 0, 0, 0.34);
+      box-shadow: var(--glass-rim), 0 14px 34px rgba(0, 0, 0, 0.32);
       touch-action: none;
       user-select: none;
       cursor: grab;
       overflow: visible;
+      transform: translateZ(0);
     }
 
     .bottom-nav-inner.dragging { cursor: grabbing; }
 
     html.light .bottom-nav-inner {
-      box-shadow: var(--glass-rim), 0 14px 34px rgba(15, 23, 42, 0.14);
+      box-shadow: var(--glass-rim), 0 12px 30px rgba(15, 23, 42, 0.14);
     }
 
-    /* Realistic Pure Crystal Water Droplet Indicator (Zero Milkiness!) */
+    /* GPU-Composited Pure Crystal Water Droplet (Zero nested backdrop-filter, zero reflow) */
     .nav-liquid-pill {
       position: absolute;
       top: 4px;
       bottom: 4px;
       left: 0;
-      border-radius: 52% 48% 50% 50% / 50% 50% 50% 50%;
+      border-radius: 999px;
       pointer-events: none;
       background: var(--water-drop-fill);
-      -webkit-backdrop-filter: saturate(175%) brightness(1.10) contrast(1.06);
-      backdrop-filter: saturate(175%) brightness(1.10) contrast(1.06);
       border: 1.2px solid rgba(255, 255, 255, 0.68);
       box-shadow:
         var(--water-drop-rim),
-        0 8px 22px rgba(0, 0, 0, 0.26),
-        0 0 18px rgba(56, 189, 248, 0.20);
+        0 6px 18px rgba(0, 0, 0, 0.24),
+        0 0 16px rgba(56, 189, 248, 0.18);
       transform-origin: center center;
-      will-change: transform, width, border-radius;
+      will-change: transform;
       z-index: 2;
       overflow: visible;
     }
 
-    /* Delicate upper-rim meniscus reflection (sits cleanly on top edge, never blocks icons) */
     .nav-liquid-pill::before {
       content: "";
       position: absolute;
@@ -1164,7 +1038,6 @@
       pointer-events: none;
     }
 
-    /* Subtle bottom-rim water refraction line */
     .nav-liquid-pill::after {
       content: "";
       position: absolute;
@@ -1178,28 +1051,27 @@
     }
 
     .nav-liquid-pill.lifting {
-      border-color: rgba(255, 255, 255, 0.88);
+      border-color: rgba(255, 255, 255, 0.90);
       box-shadow:
         inset 0 2px 2px rgba(255, 255, 255, 0.98),
         inset 0 -3px 5px rgba(56, 189, 248, 0.56),
-        0 14px 30px rgba(0, 0, 0, 0.34),
-        0 0 26px rgba(56, 189, 248, 0.36);
+        0 12px 26px rgba(0, 0, 0, 0.30),
+        0 0 22px rgba(56, 189, 248, 0.34);
     }
 
-    /* Trailing Satellite Mini Water Droplets (Follow the main drop like real water!) */
+    /* Trailing Mini Water Droplets (GPU transform + opacity only) */
     .water-trail-drop {
       position: absolute;
       top: 50%;
       left: 0;
-      border-radius: 54% 46% 52% 48% / 48% 54% 46% 52%;
+      border-radius: 50%;
       pointer-events: none;
       background:
         radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.05) 42%, rgba(125, 211, 252, 0.28) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.70);
       box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.95),
-        inset 0 -1px 2px rgba(56, 189, 248, 0.45),
-        0 4px 10px rgba(0, 0, 0, 0.22);
+        inset 0 1px 1px rgba(255, 255, 255, 0.92),
+        inset 0 -1px 2px rgba(56, 189, 248, 0.42);
       opacity: 0;
       transform-origin: center center;
       will-change: transform, opacity;
@@ -1221,46 +1093,29 @@
       font-size: 10.5px;
       font-weight: 650;
       cursor: pointer;
-      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72);
-      transition: color 0.28s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+      transition: color 0.24s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    html.light .nav-btn {
-      text-shadow: 0 1px 6px rgba(255, 255, 255, 0.9);
-    }
+    html.light .nav-btn { text-shadow: 0 1px 5px rgba(255, 255, 255, 0.88); }
 
     .nav-btn svg {
-      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55));
-      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease;
-    }
-
-    html.light .nav-btn svg {
-      filter: drop-shadow(0 1px 3px rgba(255, 255, 255, 0.85));
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .nav-btn.active { color: var(--text); }
-
-    .nav-btn.active svg {
-      transform: scale(1.13);
-      filter: drop-shadow(0 0 8px rgba(125, 211, 252, 0.65));
-    }
-
-    html.light .nav-btn.active svg {
-      filter: drop-shadow(0 2px 6px rgba(2, 132, 199, 0.35));
-    }
+    .nav-btn.active svg { transform: scale(1.12); }
 
     .nav-btn.hover-lens {
       color: var(--text);
-      transform: scale(1.09);
+      transform: scale(1.08);
     }
 
-    /* Modal Bottom Sheet — Clear Crystal Glass */
+    /* Modal Bottom Sheet */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(3, 7, 16, 0.34);
-      -webkit-backdrop-filter: blur(2px);
-      backdrop-filter: blur(2px);
+      background: rgba(3, 7, 16, 0.46);
       z-index: 60;
       display: none;
       align-items: flex-end;
@@ -1274,20 +1129,20 @@
       width: 100%;
       max-width: 544px;
       background: var(--glass-sheet);
-      -webkit-backdrop-filter: var(--glass-blur-sheet);
-      backdrop-filter: var(--glass-blur-sheet);
+      -webkit-backdrop-filter: blur(8px) saturate(150%);
+      backdrop-filter: blur(8px) saturate(150%);
       border-radius: 28px;
       border: 1px solid var(--border-strong);
-      box-shadow: var(--glass-rim), 0 24px 60px rgba(0, 0, 0, 0.42);
+      box-shadow: var(--glass-rim), 0 22px 54px rgba(0, 0, 0, 0.42);
       padding: 12px 16px calc(20px + var(--safe-bottom));
       max-height: 84vh;
       overflow-y: auto;
-      animation: sheetUp 0.26s cubic-bezier(0.34, 1.35, 0.64, 1);
+      animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @keyframes sheetUp {
-      from { transform: translateY(38px) scale(0.96); opacity: 0.35; }
-      to { transform: translateY(0) scale(1); opacity: 1; }
+      from { transform: translate3d(0, 32px, 0); opacity: 0.4; }
+      to { transform: translate3d(0, 0, 0); opacity: 1; }
     }
 
     .sheet-handle {
@@ -1303,21 +1158,20 @@
       position: fixed;
       bottom: calc(96px + var(--safe-bottom));
       left: 50%;
-      transform: translate(-50%, 14px) scale(0.94);
+      transform: translate3d(-50%, 14px, 0) scale(0.94);
       opacity: 0;
       pointer-events: none;
       background: var(--glass-dock);
-      -webkit-backdrop-filter: var(--glass-blur-clear);
-      backdrop-filter: var(--glass-blur-clear);
+      -webkit-backdrop-filter: blur(6px) saturate(150%);
+      backdrop-filter: blur(6px) saturate(150%);
       border: 1px solid var(--border-strong);
       color: var(--text);
       padding: 10px 17px;
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 600;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
-      box-shadow: var(--water-drop-rim), 0 12px 30px rgba(0, 0, 0, 0.32);
-      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: var(--water-drop-rim), 0 10px 26px rgba(0, 0, 0, 0.30);
+      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 90;
       max-width: 90vw;
       white-space: nowrap;
@@ -1325,19 +1179,15 @@
       text-overflow: ellipsis;
     }
 
-    html.light .toast { text-shadow: none; }
-
     .toast.show {
       opacity: 1;
-      transform: translate(-50%, 0) scale(1);
+      transform: translate3d(-50%, 0, 0) scale(1);
     }
 
     /* Gate & Browser Landing */
     .gate-box {
       margin-top: 32px;
       background: var(--glass-bg);
-      -webkit-backdrop-filter: var(--glass-blur);
-      backdrop-filter: var(--glass-blur);
       border: 1px solid var(--border-strong);
       box-shadow: var(--glass-rim), var(--glass-shadow);
       border-radius: 26px;
@@ -1384,9 +1234,9 @@
     }
 
     .stat-tile {
+      position: relative;
+      overflow: hidden;
       background: var(--glass-bg);
-      -webkit-backdrop-filter: var(--glass-blur);
-      backdrop-filter: var(--glass-blur);
       border: 1px solid var(--border);
       box-shadow: var(--glass-rim-soft), var(--glass-shadow-sm);
       border-radius: 18px;
@@ -1401,9 +1251,9 @@
 
     /* Web Mode Info Strip — 100% Crystal Clear Glass */
     .web-banner {
+      position: relative;
+      overflow: hidden;
       background: var(--glass-bg);
-      -webkit-backdrop-filter: var(--glass-blur);
-      backdrop-filter: var(--glass-blur);
       border: 1px solid var(--border);
       box-shadow: var(--glass-rim-soft), var(--glass-shadow-sm);
       border-radius: 20px;
@@ -1422,7 +1272,7 @@
       height: 8px;
       border-radius: 50%;
       background: var(--accent);
-      box-shadow: 0 0 12px var(--accent);
+      box-shadow: 0 0 10px var(--accent);
       flex-shrink: 0;
     }
 
@@ -1438,8 +1288,6 @@
       padding: 4px 8px;
       border-radius: 999px;
       background: var(--glass-bg-soft);
-      -webkit-backdrop-filter: var(--glass-blur-clear);
-      backdrop-filter: var(--glass-blur-clear);
       border: 1px solid var(--border);
       box-shadow: var(--glass-rim-soft);
     }
@@ -1451,7 +1299,7 @@
       border: 2px solid rgba(255, 255, 255, 0.3);
       cursor: pointer;
       padding: 0;
-      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.14s ease;
+      transition: transform 0.16s ease, border-color 0.14s ease;
     }
 
     .swatch-btn:active { transform: scale(0.9); }
@@ -1464,8 +1312,6 @@
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--glass-bg-soft);
-      -webkit-backdrop-filter: var(--glass-blur-clear);
-      backdrop-filter: var(--glass-blur-clear);
       box-shadow: var(--glass-rim-soft);
       color: var(--text);
       display: grid;
@@ -1473,7 +1319,7 @@
       cursor: pointer;
       flex-shrink: 0;
       padding: 0;
-      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.16s ease;
     }
 
     .preview-play-btn:active { transform: scale(0.9); }
@@ -1529,11 +1375,7 @@
   </style>
 </head>
 <body>
-  <div id="liquidBg" class="liquid-bg" aria-hidden="true">
-    <div class="liquid-ribbon ribbon-1"></div>
-    <div class="liquid-ribbon ribbon-2"></div>
-    <div class="liquid-ribbon ribbon-3"></div>
-  </div>
+  <div id="liquidBg" class="liquid-bg" aria-hidden="true"></div>
   <div id="toast" class="toast"></div>
 
   <!-- Outside Telegram Browser Landing -->
@@ -3482,19 +3324,18 @@
       }
 
       // ================================================================
-      // PURE CRYSTAL WATER-DROPLET LIQUID GLASS ENGINE
-      // 1) Organic Morphing Water Droplet (asymmetric teardrop pull while sliding)
-      // 2) Trailing Mini Satellite Water Droplets that follow & merge back in
-      // 3) Finger/Mouse Drag-to-Slide on Bottom Dock & Segmented Bars
-      // 4) Crystal Water Ripple + Micro-Splash Droplets on Tap
+      // 60/120FPS GPU-ONLY LIQUID GLASS ENGINE
+      // - Zero layout reflow (width cached, never mutated inside rAF)
+      // - Zero paint invalidation (pure transform: translate3d + scale3d)
+      // - Frame-rate independent delta-time (dt) spring physics
+      // - Zero pointermove repaint storms & zero DOM observer overhead
       // ================================================================
       function createLiquidSlider(container, pill, itemSelector, onSelect) {
         if (!container || !pill) return { sync: () => {} };
 
-        // Create 2 soft, subtle crystal mini water droplets that glide gently behind when sliding
         const trails = [
-          { el: document.createElement("div"), size: 13, x: 0, vx: 0, lag: 0.075, yOff: -2 },
-          { el: document.createElement("div"), size: 8.5, x: 0, vx: 0, lag: 0.052, yOff: 3 },
+          { el: document.createElement("div"), size: 12, x: 0, vx: 0, lag: 0.085, yOff: -2 },
+          { el: document.createElement("div"), size: 8, x: 0, vx: 0, lag: 0.058, yOff: 3 },
         ];
         trails.forEach((tr) => {
           tr.el.className = "water-trail-drop";
@@ -3507,19 +3348,21 @@
           x: 0,
           w: 0,
           tx: 0,
-          tw: 0,
           vx: 0,
-          vw: 0,
           sx: 1,
           sy: 1,
           vsx: 0,
           vsy: 0,
+          cachedRects: [],
+          containerW: 0,
           pressing: false,
           dragging: false,
           pointerId: null,
           startClientX: 0,
+          containerLeft: 0,
           suppressClickUntil: 0,
           raf: 0,
+          lastTime: 0,
           initialized: false,
         };
 
@@ -3527,78 +3370,74 @@
           return Array.from(container.querySelectorAll(itemSelector));
         }
 
-        function measureTarget(el) {
-          if (!el) return null;
+        function cacheGeometry() {
           const cr = container.getBoundingClientRect();
-          const er = el.getBoundingClientRect();
-          if (cr.width <= 0 || er.width <= 0) return null;
-          return { x: er.left - cr.left, w: er.width };
+          if (cr.width <= 0) return false;
+          sim.containerW = cr.width;
+          sim.containerLeft = cr.left;
+          const items = getItems();
+          sim.cachedRects = items.map((el) => {
+            const er = el.getBoundingClientRect();
+            return { el, x: er.left - cr.left, w: er.width, mid: er.left - cr.left + er.width * 0.5 };
+          });
+          return sim.cachedRects.length > 0;
+        }
+
+        function setPillWidthOnce(w) {
+          if (w > 0 && Math.abs(w - sim.w) > 0.5) {
+            sim.w = w;
+            pill.style.width = `${w.toFixed(1)}px`;
+          }
         }
 
         function applyVisual() {
-          pill.style.width = `${Math.max(28, sim.w).toFixed(2)}px`;
-          pill.style.transform = `translate3d(${sim.x.toFixed(2)}px, 0, 0) scaleX(${sim.sx.toFixed(4)}) scaleY(${sim.sy.toFixed(4)})`;
+          pill.style.transform = `translate3d(${sim.x.toFixed(2)}px, 0, 0) scale3d(${sim.sx.toFixed(4)}, ${sim.sy.toFixed(4)}, 1)`;
 
-          // Organic teardrop border-radius morphing based on direction & speed!
-          const v = Math.max(-24, Math.min(24, sim.vx));
-          const mag = Math.abs(v) / 24;
-          if (mag > 0.03) {
-            // Leading edge rounds fuller, trailing edge pulls slightly tapered like a rolling water drop
-            const lead = (50 + mag * 10).toFixed(1);
-            const trail = (50 - mag * 14).toFixed(1);
-            if (v > 0) {
-              pill.style.borderRadius = `${trail}% ${lead}% ${lead}% ${trail}% / 50% 48% 48% 50%`;
-            } else {
-              pill.style.borderRadius = `${lead}% ${trail}% ${trail}% ${lead}% / 48% 50% 50% 48%`;
-            }
-          } else {
-            pill.style.borderRadius = "999px";
-          }
-
-          // Update trailing mini water droplets
           const centerX = sim.x + sim.w * 0.5;
-          trails.forEach((tr, idx) => {
-            const dx = centerX - tr.x;
-            const dist = Math.abs(dx);
+          for (let i = 0; i < trails.length; i++) {
+            const tr = trails[i];
+            const dist = Math.abs(centerX - tr.x);
             const showAmt = Math.min(1, Math.max(0, (dist - 10) / 26));
-            const stretch = 1 + Math.min(0.45, Math.abs(tr.vx) * 0.035);
+            const stretch = 1 + Math.min(0.4, Math.abs(tr.vx) * 0.032);
             const squash = 1 / Math.sqrt(stretch);
-            const scale = (0.45 + showAmt * 0.72) * (idx === 0 ? 1 : 0.95);
-            tr.el.style.opacity = (showAmt * 0.62).toFixed(3);
-            tr.el.style.transform = `translate3d(${(tr.x - tr.size * 0.5).toFixed(2)}px, calc(-50% + ${tr.yOff}px), 0) scale(${(scale * stretch).toFixed(3)}, ${(scale * squash).toFixed(3)})`;
-          });
+            const scale = 0.48 + showAmt * 0.68;
+            tr.el.style.opacity = (showAmt * 0.58).toFixed(3);
+            tr.el.style.transform = `translate3d(${(tr.x - tr.size * 0.5).toFixed(2)}px, calc(-50% + ${tr.yOff}px), 0) scale3d(${(scale * stretch).toFixed(3)}, ${(scale * squash).toFixed(3)}, 1)`;
+          }
         }
 
-        function step() {
-          // Calmer, silkier viscous liquid-glass physics (slower glide, graceful stretch & soft settle)
-          const kPos = sim.dragging ? 0.24 : 0.095;
-          const dPos = sim.dragging ? 0.68 : 0.77;
-          sim.vx = (sim.vx + (sim.tx - sim.x) * kPos) * dPos;
-          sim.vw = (sim.vw + (sim.tw - sim.w) * 0.14) * 0.76;
-          sim.x += sim.vx;
-          sim.w += sim.vw;
+        function step(now) {
+          const rawDt = sim.lastTime ? (now - sim.lastTime) / 16.6667 : 1;
+          sim.lastTime = now;
+          const dt = Math.max(0.25, Math.min(2.2, rawDt));
 
-          // Velocity-driven liquid water-drop stretch & gentle jelly settle
+          const kPos = sim.dragging ? 0.24 : 0.105;
+          const dampPos = Math.pow(sim.dragging ? 0.68 : 0.76, dt);
+          sim.vx = (sim.vx + (sim.tx - sim.x) * kPos * dt) * dampPos;
+          sim.x += sim.vx * dt;
+
           const speed = Math.min(26, Math.abs(sim.vx));
-          const liftScaleX = sim.dragging ? 1.08 : (sim.pressing ? 1.03 : 1.0);
-          const liftScaleY = sim.dragging ? 1.10 : (sim.pressing ? 1.04 : 1.0);
-          const targetSx = (1 + speed * 0.022) * liftScaleX;
-          const targetSy = (1 - speed * 0.011) * liftScaleY;
-          sim.vsx = (sim.vsx + (targetSx - sim.sx) * 0.16) * 0.74;
-          sim.vsy = (sim.vsy + (targetSy - sim.sy) * 0.16) * 0.74;
-          sim.sx += sim.vsx;
-          sim.sy += sim.vsy;
+          const liftX = sim.dragging ? 1.07 : (sim.pressing ? 1.03 : 1.0);
+          const liftY = sim.dragging ? 1.09 : (sim.pressing ? 1.04 : 1.0);
+          const targetSx = (1 + speed * 0.020) * liftX;
+          const targetSy = (1 - speed * 0.010) * liftY;
+          const dampScale = Math.pow(0.73, dt);
+          sim.vsx = (sim.vsx + (targetSx - sim.sx) * 0.17 * dt) * dampScale;
+          sim.vsy = (sim.vsy + (targetSy - sim.sy) * 0.17 * dt) * dampScale;
+          sim.sx += sim.vsx * dt;
+          sim.sy += sim.vsy * dt;
 
-          // Trailing mini droplets glide smoothly behind and merge softly
           const centerX = sim.x + sim.w * 0.5;
           let trailsMoving = false;
-          trails.forEach((tr) => {
-            tr.vx = (tr.vx + (centerX - tr.x) * tr.lag) * 0.76;
-            tr.x += tr.vx;
+          const dampTrail = Math.pow(0.75, dt);
+          for (let i = 0; i < trails.length; i++) {
+            const tr = trails[i];
+            tr.vx = (tr.vx + (centerX - tr.x) * tr.lag * dt) * dampTrail;
+            tr.x += tr.vx * dt;
             if (Math.abs(centerX - tr.x) > 0.6 || Math.abs(tr.vx) > 0.12) {
               trailsMoving = true;
             }
-          });
+          }
 
           applyVisual();
 
@@ -3608,74 +3447,77 @@
             !trailsMoving &&
             Math.abs(sim.tx - sim.x) < 0.15 &&
             Math.abs(sim.vx) < 0.08 &&
-            Math.abs(sim.tw - sim.w) < 0.15 &&
             Math.abs(1 - sim.sx) < 0.003 &&
             Math.abs(1 - sim.sy) < 0.003;
 
           if (settled) {
             sim.x = sim.tx;
-            sim.w = sim.tw;
             sim.sx = 1;
             sim.sy = 1;
             sim.vx = 0;
-            sim.vw = 0;
             const c = sim.x + sim.w * 0.5;
-            trails.forEach((tr) => { tr.x = c; tr.vx = 0; });
+            for (let i = 0; i < trails.length; i++) {
+              trails[i].x = c;
+              trails[i].vx = 0;
+            }
             applyVisual();
             sim.raf = 0;
+            sim.lastTime = 0;
           } else {
             sim.raf = requestAnimationFrame(step);
           }
         }
 
         function wake() {
-          if (!sim.raf) sim.raf = requestAnimationFrame(step);
+          if (!sim.raf) {
+            sim.lastTime = performance.now();
+            sim.raf = requestAnimationFrame(step);
+          }
         }
 
         function sync(instant) {
-          const items = getItems();
-          const active = items.find((el) => el.classList.contains("active")) || items[0];
-          const m = measureTarget(active);
-          if (!m) return;
-          sim.tx = m.x;
-          sim.tw = m.w;
+          if (!cacheGeometry()) return;
+          const activeRec = sim.cachedRects.find((r) => r.el.classList.contains("active")) || sim.cachedRects[0];
+          if (!activeRec) return;
+          setPillWidthOnce(activeRec.w);
+          sim.tx = activeRec.x;
           if (instant || !sim.initialized) {
-            sim.x = m.x;
-            sim.w = m.w;
+            sim.x = activeRec.x;
             sim.vx = 0;
-            sim.vw = 0;
             sim.sx = 1;
             sim.sy = 1;
             const c = sim.x + sim.w * 0.5;
-            trails.forEach((tr) => { tr.x = c; tr.vx = 0; });
+            for (let i = 0; i < trails.length; i++) {
+              trails[i].x = c;
+              trails[i].vx = 0;
+            }
             sim.initialized = true;
             applyVisual();
           } else {
-            sim.vsy -= 0.05;
-            sim.vsx += 0.055;
+            sim.vsy -= 0.045;
+            sim.vsx += 0.05;
             wake();
           }
         }
 
-        function findNearestItem(centerX) {
-          const cr = container.getBoundingClientRect();
-          const items = getItems();
-          let best = items[0];
+        function findNearestCached(centerX) {
+          let best = sim.cachedRects[0];
           let bestDist = Infinity;
-          for (const el of items) {
-            const er = el.getBoundingClientRect();
-            const mid = er.left - cr.left + er.width * 0.5;
-            const dist = Math.abs(mid - centerX);
+          for (let i = 0; i < sim.cachedRects.length; i++) {
+            const rec = sim.cachedRects[i];
+            const dist = Math.abs(rec.mid - centerX);
             if (dist < bestDist) {
               bestDist = dist;
-              best = el;
+              best = rec;
             }
           }
-          return best;
+          return best ? best.el : null;
         }
 
         function clearHoverLens() {
-          getItems().forEach((el) => el.classList.remove("hover-lens"));
+          for (let i = 0; i < sim.cachedRects.length; i++) {
+            sim.cachedRects[i].el.classList.remove("hover-lens");
+          }
         }
 
         container.addEventListener("click", (e) => {
@@ -3687,8 +3529,7 @@
 
         container.addEventListener("pointerdown", (e) => {
           if (e.button !== undefined && e.button !== 0) return;
-          const items = getItems();
-          if (!items.length) return;
+          if (!cacheGeometry()) return;
           sim.pressing = true;
           sim.dragging = false;
           sim.pointerId = e.pointerId;
@@ -3705,11 +3546,10 @@
             try { container.setPointerCapture(e.pointerId); } catch (_) {}
           }
           if (!sim.dragging) return;
-          const cr = container.getBoundingClientRect();
-          const localX = e.clientX - cr.left;
-          const maxLeft = Math.max(4, cr.width - sim.tw - 4);
-          sim.tx = Math.max(4, Math.min(maxLeft, localX - sim.tw * 0.5));
-          const near = findNearestItem(sim.tx + sim.tw * 0.5);
+          const localX = e.clientX - sim.containerLeft;
+          const maxLeft = Math.max(4, sim.containerW - sim.w - 4);
+          sim.tx = Math.max(4, Math.min(maxLeft, localX - sim.w * 0.5));
+          const near = findNearestCached(sim.tx + sim.w * 0.5);
           clearHoverLens();
           if (near) near.classList.add("hover-lens");
           wake();
@@ -3734,11 +3574,10 @@
 
           if (wasDragging) {
             sim.suppressClickUntil = Date.now() + 260;
-            const cr = container.getBoundingClientRect();
             const dropCenter = e && typeof e.clientX === "number"
-              ? e.clientX - cr.left
+              ? e.clientX - sim.containerLeft
               : sim.x + sim.w * 0.5;
-            const targetItem = findNearestItem(dropCenter);
+            const targetItem = findNearestCached(dropCenter);
             if (targetItem) {
               onSelect(targetItem);
             }
@@ -3782,67 +3621,22 @@
           segSliders.forEach((s) => s.sync(true));
         });
 
-        const surfaceSelector = ".subtle-card, .input-card, .preview-card, .web-banner, .dl-banner, .stat-tile, .q-btn, .track-item";
-        function tagSurfaces() {
-          document.querySelectorAll(surfaceSelector).forEach((el) => {
-            el.classList.add("lg-surface");
-          });
-        }
-        tagSurfaces();
-
-        const obs = new MutationObserver(() => tagSurfaces());
-        obs.observe(document.body, { childList: true, subtree: true });
-
-        document.addEventListener("pointermove", (e) => {
-          const card = e.target && e.target.closest ? e.target.closest(".lg-surface") : null;
-          if (!card) return;
-          const r = card.getBoundingClientRect();
-          card.style.setProperty("--mx", `${(e.clientX - r.left).toFixed(1)}px`);
-          card.style.setProperty("--my", `${(e.clientY - r.top).toFixed(1)}px`);
-          card.style.setProperty("--glare-op", "1");
-        }, { passive: true });
-
-        document.addEventListener("pointerout", (e) => {
-          const card = e.target && e.target.closest ? e.target.closest(".lg-surface") : null;
-          if (card && (!e.relatedTarget || !card.contains(e.relatedTarget))) {
-            card.style.setProperty("--glare-op", "0");
-          }
-        }, { passive: true });
-
-        // Calm, Slow Clear Water-Ring Ripple on Tap
+        // Lightweight GPU-only tap ripple (no getComputedStyle, no mousemove repaints)
         document.addEventListener("pointerdown", (e) => {
-          const target = e.target && e.target.closest ? e.target.closest(".lg-surface, .chip-btn, .full-btn") : null;
+          const target = e.target && e.target.closest
+            ? e.target.closest(".q-btn, .chip-btn, .full-btn, .track-item")
+            : null;
           if (!target) return;
           const r = target.getBoundingClientRect();
-          const lx = e.clientX - r.left;
-          const ly = e.clientY - r.top;
-          const size = Math.max(r.width, r.height) * 1.35;
-          if (getComputedStyle(target).position === "static") {
-            target.style.position = "relative";
-          }
-          if (getComputedStyle(target).overflow === "visible") {
-            target.style.overflow = "hidden";
-          }
-
+          const size = Math.max(r.width, r.height) * 1.25;
           const rip = document.createElement("span");
           rip.className = "lg-ripple";
-          rip.style.width = `${size}px`;
-          rip.style.height = `${size}px`;
-          rip.style.left = `${lx}px`;
-          rip.style.top = `${ly}px`;
+          rip.style.width = `${size.toFixed(0)}px`;
+          rip.style.height = `${size.toFixed(0)}px`;
+          rip.style.left = `${(e.clientX - r.left).toFixed(1)}px`;
+          rip.style.top = `${(e.clientY - r.top).toFixed(1)}px`;
           target.appendChild(rip);
-          setTimeout(() => rip.remove(), 980);
-        }, { passive: true });
-
-        let scrollRaf = 0;
-        const bgEl = $("liquidBg");
-        window.addEventListener("scroll", () => {
-          if (scrollRaf || !bgEl) return;
-          scrollRaf = requestAnimationFrame(() => {
-            const sy = window.scrollY || 0;
-            bgEl.style.transform = `translate3d(0, ${Math.max(-90, -sy * 0.14).toFixed(1)}px, 0)`;
-            scrollRaf = 0;
-          });
+          setTimeout(() => rip.remove(), 800);
         }, { passive: true });
       }
 
