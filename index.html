@@ -186,77 +186,6 @@
       animation: liquidFlow3 15s ease-in-out infinite alternate;
     }
 
-    /* Realistic Floating 3D Clear Water Droplets in Background */
-    .bg-water-drop {
-      position: absolute;
-      border-radius: 54% 46% 52% 48% / 48% 54% 46% 52%;
-      background:
-        radial-gradient(110% 110% at 30% 24%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(56, 189, 248, 0.05) 75%, rgba(125, 211, 252, 0.24) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.34);
-      box-shadow:
-        inset 0 2px 3px rgba(255, 255, 255, 0.55),
-        inset 0 -3px 8px rgba(56, 189, 248, 0.28),
-        0 8px 24px rgba(0, 0, 0, 0.16);
-      will-change: transform;
-    }
-
-    .bg-water-drop::before {
-      content: "";
-      position: absolute;
-      top: 15%;
-      left: 19%;
-      width: 28%;
-      height: 16%;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.72);
-      transform: rotate(-28deg);
-      filter: blur(0.6px);
-    }
-
-    .bg-water-drop::after {
-      content: "";
-      position: absolute;
-      top: 34%;
-      left: 15%;
-      width: 9%;
-      height: 9%;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.85);
-    }
-
-    html.light .bg-water-drop {
-      background:
-        radial-gradient(110% 110% at 30% 24%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.08) 40%, rgba(56, 189, 248, 0.12) 78%, rgba(56, 189, 248, 0.32) 100%);
-      border-color: rgba(255, 255, 255, 0.92);
-      box-shadow:
-        inset 0 2px 3px rgba(255, 255, 255, 0.98),
-        inset 0 -3px 8px rgba(14, 165, 233, 0.25),
-        0 8px 22px rgba(15, 23, 42, 0.08);
-    }
-
-    .wd-1 { width: 118px; height: 112px; top: 12%; right: 6%; animation: dropFloat1 15s ease-in-out infinite alternate; }
-    .wd-2 { width: 82px; height: 86px; bottom: 18%; left: 5%; animation: dropFloat2 13s ease-in-out infinite alternate; }
-    .wd-3 { width: 46px; height: 44px; top: 44%; left: 10%; animation: dropFloat3 11s ease-in-out infinite alternate; }
-    .wd-4 { width: 58px; height: 62px; bottom: 30%; right: 11%; animation: dropFloat1 17s ease-in-out infinite alternate-reverse; }
-    .wd-5 { width: 30px; height: 30px; top: 24%; left: 26%; animation: dropFloat2 10s ease-in-out infinite alternate; }
-
-    @keyframes dropFloat1 {
-      0% { transform: translate3d(0, 0, 0) scale(1); border-radius: 54% 46% 52% 48% / 48% 54% 46% 52%; }
-      50% { transform: translate3d(-18px, 24px, 0) scale(1.05, 0.96); border-radius: 46% 54% 48% 52% / 54% 46% 52% 48%; }
-      100% { transform: translate3d(14px, -16px, 0) scale(0.97, 1.04); border-radius: 52% 48% 55% 45% / 46% 52% 48% 54%; }
-    }
-
-    @keyframes dropFloat2 {
-      0% { transform: translate3d(0, 0, 0) scale(1); border-radius: 48% 52% 46% 54% / 52% 48% 54% 46%; }
-      50% { transform: translate3d(22px, -22px, 0) scale(1.06, 0.95); border-radius: 55% 45% 52% 48% / 46% 54% 48% 52%; }
-      100% { transform: translate3d(-12px, 16px, 0) scale(0.96, 1.05); border-radius: 46% 54% 50% 50% / 54% 46% 50% 50%; }
-    }
-
-    @keyframes dropFloat3 {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(26px, -32px, 0) scale(1.1, 0.94); }
-    }
-
     @keyframes liquidFlow1 {
       0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
       50% { transform: translate3d(42px, 28px, 0) rotate(12deg) scale(1.08); }
@@ -353,34 +282,16 @@
       border-radius: 50%;
       pointer-events: none;
       transform: translate(-50%, -50%) scale(0);
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.04) 0%, rgba(125, 211, 252, 0.12) 55%, rgba(255, 255, 255, 0.52) 68%, transparent 74%);
-      border: 1px solid rgba(255, 255, 255, 0.56);
-      animation: waterRipple 0.64s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.0) 0%, rgba(125, 211, 252, 0.06) 56%, rgba(255, 255, 255, 0.32) 69%, transparent 74%);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      animation: waterRipple 0.96s cubic-bezier(0.16, 1, 0.3, 1) forwards;
       z-index: 3;
     }
 
-    /* Tiny splash micro-droplets on tap */
-    .lg-splash-drop {
-      position: absolute;
-      border-radius: 50%;
-      pointer-events: none;
-      background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.92) 0%, rgba(125, 211, 252, 0.35) 55%, rgba(255, 255, 255, 0.12) 100%);
-      border: 0.75px solid rgba(255, 255, 255, 0.75);
-      box-shadow: 0 2px 6px rgba(56, 189, 248, 0.3);
-      z-index: 4;
-      will-change: transform, opacity;
-      animation: splashDropFly 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
     @keyframes waterRipple {
-      0% { transform: translate(-50%, -50%) scale(0.08); opacity: 0.95; }
-      70% { opacity: 0.38; }
+      0% { transform: translate(-50%, -50%) scale(0.06); opacity: 0.75; }
+      65% { opacity: 0.28; }
       100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
-    }
-
-    @keyframes splashDropFly {
-      0% { transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(1); opacity: 0.95; }
-      100% { transform: translate(-50%, -50%) translate3d(var(--dx), var(--dy), 0) scale(0.2); opacity: 0; }
     }
 
     .app-shell {
@@ -627,7 +538,7 @@
     .view { display: none; }
     .view.active {
       display: block;
-      animation: fadeSlide 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: fadeSlide 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @keyframes fadeSlide {
@@ -780,28 +691,16 @@
       z-index: 1;
     }
 
-    /* Tiny crisp water-drop specular glint (top-left) */
+    /* Clean thin specular rim arc along the very top edge (never covers text) */
     .seg-liquid-pill::before {
       content: "";
       position: absolute;
-      top: 4px;
-      left: 12px;
-      width: 24px;
-      height: 5px;
+      top: 1px;
+      left: 16%;
+      right: 16%;
+      height: 2px;
       border-radius: 999px;
-      background: linear-gradient(90deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.08) 100%);
-      pointer-events: none;
-    }
-
-    .seg-liquid-pill::after {
-      content: "";
-      position: absolute;
-      top: 5px;
-      left: 40px;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.9);
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.72) 35%, rgba(255, 255, 255, 0.28) 70%, transparent 100%);
       pointer-events: none;
     }
 
@@ -1250,31 +1149,29 @@
       overflow: visible;
     }
 
-    /* Crisp curved glossy dewdrop specular highlight (top-left, NOT a milky wash!) */
+    /* Delicate upper-rim meniscus reflection (sits cleanly on top edge, never blocks icons) */
     .nav-liquid-pill::before {
       content: "";
       position: absolute;
-      top: 5px;
-      left: 14px;
-      width: 28px;
-      height: 6px;
+      top: 1px;
+      left: 18%;
+      right: 18%;
+      height: 2.5px;
       border-radius: 999px;
-      background: linear-gradient(95deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.18) 70%, transparent 100%);
-      transform: rotate(-4deg);
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.86) 32%, rgba(255, 255, 255, 0.26) 72%, transparent 100%);
       pointer-events: none;
     }
 
-    /* Tiny pinpoint water-drop sparkle dot */
+    /* Subtle bottom-rim water refraction line */
     .nav-liquid-pill::after {
       content: "";
       position: absolute;
-      top: 7px;
-      left: 46px;
-      width: 4.5px;
-      height: 4.5px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.95);
-      box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+      bottom: 1.5px;
+      left: 22%;
+      right: 22%;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.55) 50%, transparent 100%);
       pointer-events: none;
     }
 
@@ -1323,7 +1220,7 @@
       font-weight: 650;
       cursor: pointer;
       text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72);
-      transition: color 0.18s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: color 0.28s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     html.light .nav-btn {
@@ -1634,11 +1531,6 @@
     <div class="liquid-ribbon ribbon-1"></div>
     <div class="liquid-ribbon ribbon-2"></div>
     <div class="liquid-ribbon ribbon-3"></div>
-    <div class="bg-water-drop wd-1"></div>
-    <div class="bg-water-drop wd-2"></div>
-    <div class="bg-water-drop wd-3"></div>
-    <div class="bg-water-drop wd-4"></div>
-    <div class="bg-water-drop wd-5"></div>
   </div>
   <div id="toast" class="toast"></div>
 
@@ -3556,10 +3448,10 @@
       function createLiquidSlider(container, pill, itemSelector, onSelect) {
         if (!container || !pill) return { sync: () => {} };
 
-        // Create 2 crystal mini satellite water droplets that trail behind when sliding
+        // Create 2 soft, subtle crystal mini water droplets that glide gently behind when sliding
         const trails = [
-          { el: document.createElement("div"), size: 15, x: 0, vx: 0, lag: 0.14, yOff: -3 },
-          { el: document.createElement("div"), size: 10, x: 0, vx: 0, lag: 0.09, yOff: 4 },
+          { el: document.createElement("div"), size: 13, x: 0, vx: 0, lag: 0.075, yOff: -2 },
+          { el: document.createElement("div"), size: 8.5, x: 0, vx: 0, lag: 0.052, yOff: 3 },
         ];
         trails.forEach((tr) => {
           tr.el.className = "water-trail-drop";
@@ -3629,37 +3521,38 @@
             const stretch = 1 + Math.min(0.45, Math.abs(tr.vx) * 0.035);
             const squash = 1 / Math.sqrt(stretch);
             const scale = (0.45 + showAmt * 0.72) * (idx === 0 ? 1 : 0.95);
-            tr.el.style.opacity = (showAmt * 0.92).toFixed(3);
+            tr.el.style.opacity = (showAmt * 0.62).toFixed(3);
             tr.el.style.transform = `translate3d(${(tr.x - tr.size * 0.5).toFixed(2)}px, calc(-50% + ${tr.yOff}px), 0) scale(${(scale * stretch).toFixed(3)}, ${(scale * squash).toFixed(3)})`;
           });
         }
 
         function step() {
-          const kPos = sim.dragging ? 0.36 : 0.18;
-          const dPos = sim.dragging ? 0.60 : 0.69;
+          // Calmer, silkier viscous liquid-glass physics (slower glide, graceful stretch & soft settle)
+          const kPos = sim.dragging ? 0.24 : 0.095;
+          const dPos = sim.dragging ? 0.68 : 0.77;
           sim.vx = (sim.vx + (sim.tx - sim.x) * kPos) * dPos;
-          sim.vw = (sim.vw + (sim.tw - sim.w) * 0.24) * 0.70;
+          sim.vw = (sim.vw + (sim.tw - sim.w) * 0.14) * 0.76;
           sim.x += sim.vx;
           sim.w += sim.vw;
 
-          // Velocity-driven liquid water-drop stretch & jelly bounce
-          const speed = Math.min(30, Math.abs(sim.vx));
-          const liftScaleX = sim.dragging ? 1.09 : (sim.pressing ? 1.04 : 1.0);
-          const liftScaleY = sim.dragging ? 1.12 : (sim.pressing ? 1.06 : 1.0);
-          const targetSx = (1 + speed * 0.019) * liftScaleX;
-          const targetSy = (1 - speed * 0.010) * liftScaleY;
-          sim.vsx = (sim.vsx + (targetSx - sim.sx) * 0.24) * 0.65;
-          sim.vsy = (sim.vsy + (targetSy - sim.sy) * 0.24) * 0.65;
+          // Velocity-driven liquid water-drop stretch & gentle jelly settle
+          const speed = Math.min(26, Math.abs(sim.vx));
+          const liftScaleX = sim.dragging ? 1.08 : (sim.pressing ? 1.03 : 1.0);
+          const liftScaleY = sim.dragging ? 1.10 : (sim.pressing ? 1.04 : 1.0);
+          const targetSx = (1 + speed * 0.022) * liftScaleX;
+          const targetSy = (1 - speed * 0.011) * liftScaleY;
+          sim.vsx = (sim.vsx + (targetSx - sim.sx) * 0.16) * 0.74;
+          sim.vsy = (sim.vsy + (targetSy - sim.sy) * 0.16) * 0.74;
           sim.sx += sim.vsx;
           sim.sy += sim.vsy;
 
-          // Update trailing satellite water drops with softer spring lag
+          // Trailing mini droplets glide smoothly behind and merge softly
           const centerX = sim.x + sim.w * 0.5;
           let trailsMoving = false;
           trails.forEach((tr) => {
-            tr.vx = (tr.vx + (centerX - tr.x) * tr.lag) * 0.68;
+            tr.vx = (tr.vx + (centerX - tr.x) * tr.lag) * 0.76;
             tr.x += tr.vx;
-            if (Math.abs(centerX - tr.x) > 0.6 || Math.abs(tr.vx) > 0.15) {
+            if (Math.abs(centerX - tr.x) > 0.6 || Math.abs(tr.vx) > 0.12) {
               trailsMoving = true;
             }
           });
@@ -3873,14 +3766,14 @@
           }
         }, { passive: true });
 
-        // Tap Water Ripple + 3 Tiny Crystal Water-Drop Splashes
+        // Calm, Slow Clear Water-Ring Ripple on Tap
         document.addEventListener("pointerdown", (e) => {
           const target = e.target && e.target.closest ? e.target.closest(".lg-surface, .chip-btn, .full-btn") : null;
           if (!target) return;
           const r = target.getBoundingClientRect();
           const lx = e.clientX - r.left;
           const ly = e.clientY - r.top;
-          const size = Math.max(r.width, r.height) * 1.45;
+          const size = Math.max(r.width, r.height) * 1.35;
           if (getComputedStyle(target).position === "static") {
             target.style.position = "relative";
           }
@@ -3895,23 +3788,7 @@
           rip.style.left = `${lx}px`;
           rip.style.top = `${ly}px`;
           target.appendChild(rip);
-          setTimeout(() => rip.remove(), 660);
-
-          for (let k = 0; k < 3; k++) {
-            const drop = document.createElement("span");
-            drop.className = "lg-splash-drop";
-            const dSize = 5 + Math.random() * 5;
-            const ang = (Math.PI * 2 * k) / 3 + (Math.random() - 0.5) * 0.9;
-            const dist = 20 + Math.random() * 26;
-            drop.style.width = `${dSize.toFixed(1)}px`;
-            drop.style.height = `${dSize.toFixed(1)}px`;
-            drop.style.left = `${lx}px`;
-            drop.style.top = `${ly}px`;
-            drop.style.setProperty("--dx", `${(Math.cos(ang) * dist).toFixed(1)}px`);
-            drop.style.setProperty("--dy", `${(Math.sin(ang) * dist).toFixed(1)}px`);
-            target.appendChild(drop);
-            setTimeout(() => drop.remove(), 540);
-          }
+          setTimeout(() => rip.remove(), 980);
         }, { passive: true });
 
         let scrollRaf = 0;
