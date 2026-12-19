@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MM Video Saver</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c0d0f;
+      --surface: #15171b;
+      --surface-2: #1d2026;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f3f4f6;
+      --text-2: #9ca3af;
+      --text-3: #6b7280;
+      --btn-bg: #f3f4f6;
+      --btn-text: #0c0d0f;
+      --accent: #3b82f6;
+      --ok: #22c55e;
+      --danger: #ef4444;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html.light {
+      color-scheme: light;
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-2: #eceef2;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text: #111315;
+      --text-2: #5b6270;
+      --text-3: #8a92a1;
+      --btn-bg: #111315;
+      --btn-text: #ffffff;
+      --accent: #2563eb;
+      --ok: #16a34a;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Pyidaungsu", "Noto Sans Myanmar", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Prevent Chromium/WebView2 bright white autofill & search highlight */
+    input, textarea {
+      background-color: transparent;
+      color: var(--text);
+      caret-color: var(--text);
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active,
+    textarea:-webkit-autofill {
+      -webkit-text-fill-color: var(--text) !important;
+      -webkit-box-shadow: 0 0 0 1000px var(--surface) inset !important;
+      box-shadow: 0 0 0 1000px var(--surface) inset !important;
+      background-color: var(--surface) !important;
+      caret-color: var(--text) !important;
+      transition: background-color 99999s ease-in-out 0s;
+    }
+
+    input[type="search"]::-webkit-search-decoration,
+    input[type="search"]::-webkit-search-cancel-button,
+    input[type="search"]::-webkit-search-results-button,
+    input[type="search"]::-webkit-search-results-decoration {
+      -webkit-appearance: none;
+      display: none;
+    }
+
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 14px 16px calc(86px + var(--safe-bottom));
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 0 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .brand-mark video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-mark.has-video {
+      background: transparent;
+    }
+
+    .brand-mark.downloading {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .logo-arrow {
+      animation: arrowDrop 1.7s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      transform-origin: center;
+    }
+
+    .brand-mark.downloading .logo-arrow {
+      animation-duration: 0.95s;
+    }
+
+    .logo-tray {
+      animation: trayPulse 1.7s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      transform-origin: center bottom;
+    }
+
+    .brand-mark.downloading .logo-tray {
+      animation-duration: 0.95s;
+    }
+
+    @keyframes arrowDrop {
+      0%, 15% { transform: translateY(-2.4px); opacity: 0.85; }
+      48% { transform: translateY(2.2px); opacity: 1; }
+      68% { transform: translateY(-0.5px); opacity: 1; }
+      100% { transform: translateY(-2.4px); opacity: 0.85; }
+    }
+
+    @keyframes trayPulse {
+      0%, 40% { transform: scaleX(1); opacity: 0.8; }
+      52% { transform: scaleX(1.09); opacity: 1; }
+      72%, 100% { transform: scaleX(1); opacity: 0.8; }
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-2);
+      letter-spacing: -0.01em;
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+      max-width: 140px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+      flex-shrink: 0;
+    }
+
+    .status-dot.busy {
+      background: var(--accent);
+      animation: dotPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* Live Download Progress Banner */
+    .dl-banner {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      animation: fadeSlide 0.16s ease-out;
+    }
+
+    .dl-banner.done {
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .dl-banner.error {
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .dl-banner-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dl-banner-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--text);
+    }
+
+    .dl-banner.done .dl-banner-icon {
+      color: var(--ok);
+    }
+
+    .dl-banner.error .dl-banner-icon {
+      color: var(--danger);
+    }
+
+    .dl-banner-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dl-banner-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dl-banner-title {
+      font-size: 13px;
+      font-weight: 650;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dl-banner-pct {
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .dl-banner-stage {
+      font-size: 11.5px;
+      color: var(--text-2);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dl-progress-track {
+      height: 4px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      margin-top: 9px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .dl-progress-fill {
+      height: 100%;
+      width: 8%;
+      border-radius: 99px;
+      background: var(--btn-bg);
+      transition: width 0.35s ease;
+    }
+
+    .dl-banner.done .dl-progress-fill {
+      background: var(--ok);
+      width: 100% !important;
+    }
+
+    .dl-banner.error .dl-progress-fill {
+      background: var(--danger);
+      width: 100% !important;
+    }
+
+    /* Locked state while a download is running (1-at-a-time) */
+    .is-busy .dl-action-btn {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .is-busy .dl-action-btn:active {
+      transform: none;
+    }
+
+    /* Panels */
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+      animation: fadeSlide 0.16s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-3);
+      margin: 18px 2px 8px;
+    }
+
+    /* Input Group */
+    .input-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s ease;
+    }
+
+    .input-card:focus-within {
+      border-color: var(--border-strong);
+    }
+
+    .input-icon {
+      color: var(--text-3);
+      display: grid;
+      place-items: center;
+      padding-left: 8px;
+      flex-shrink: 0;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent !important;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      padding: 10px 4px;
+      color: var(--text);
+    }
+
+    .text-input::placeholder {
+      color: var(--text-3);
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 550;
+      padding: 7px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: opacity 0.12s ease, transform 0.1s ease;
+    }
+
+    .chip-btn:active {
+      transform: scale(0.97);
+      opacity: 0.8;
+    }
+
+    .chip-btn.primary {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border-color: transparent;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn.active-heart {
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    /* Segmented Control */
+    .segmented {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+      margin-top: 12px;
+    }
+
+    .seg-item {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 550;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .seg-item.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    /* Media Preview Card */
+    .preview-card {
+      margin-top: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .preview-head {
+      display: flex;
+      gap: 12px;
+      padding: 12px;
+      align-items: center;
+    }
+
+    .preview-thumb-wrap {
+      width: 96px;
+      height: 60px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      color: var(--text-3);
+    }
+
+    .preview-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .dur-badge {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      background: rgba(0, 0, 0, 0.78);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preview-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .platform-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-2);
+      background: var(--surface-2);
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-bottom: 4px;
+    }
+
+    .preview-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .preview-sub {
+      font-size: 12px;
+      color: var(--text-2);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preview-body {
+      padding: 0 12px 12px;
+    }
+
+    /* Quality Grid */
+    .q-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .q-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.12s ease, transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .q-btn:active {
+      transform: scale(0.98);
+      border-color: var(--border-strong);
+    }
+
+    .q-btn.featured {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border-color: transparent;
+    }
+
+    .q-btn.featured .q-sub {
+      color: inherit;
+      opacity: 0.7;
+    }
+
+    .q-main {
+      font-size: 13.5px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .q-sub {
+      font-size: 11px;
+      color: var(--text-2);
+      margin-top: 1px;
+    }
+
+    .q-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Empty / Helper Card */
+    .subtle-card {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .platform-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .platform-pill {
+      font-size: 11.5px;
+      color: var(--text-2);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 7px;
+    }
+
+    /* Track List */
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .track-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      transition: border-color 0.12s ease;
+    }
+
+    .track-item:active {
+      border-color: var(--border-strong);
+    }
+
+    .track-thumb {
+      width: 58px;
+      height: 44px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      color: var(--text-3);
+    }
+
+    .track-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .track-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .track-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-meta {
+      font-size: 12px;
+      color: var(--text-2);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .track-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Studio Form */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .field-input:focus, .field-textarea:focus {
+      border-color: var(--border-strong);
+    }
+
+    .field-textarea {
+      min-height: 130px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .full-btn {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      transition: opacity 0.12s ease, transform 0.1s ease;
+    }
+
+    .full-btn:active {
+      transform: scale(0.99);
+      opacity: 0.88;
+    }
+
+    .full-btn.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .full-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Studio Mini Preview */
+    .card-preview {
+      margin-top: 12px;
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: linear-gradient(145deg, #111827, #1e293b);
+      color: #f8fafc;
+    }
+
+    .card-preview-title {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .card-preview-artist {
+      text-align: center;
+      font-size: 12px;
+      color: #93c5fd;
+      margin-top: 2px;
+    }
+
+    .card-preview-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.12);
+      margin: 12px 0;
+    }
+
+    .card-preview-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 11px;
+      line-height: 1.65;
+      color: rgba(248, 250, 252, 0.9);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .card-preview-cols.single {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+
+    .card-preview-foot {
+      text-align: center;
+      font-size: 10.5px;
+      color: rgba(248, 250, 252, 0.55);
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(8px + var(--safe-bottom));
+      z-index: 40;
+    }
+
+    .bottom-nav-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-3);
+      padding: 6px 4px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: color 0.14s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--text);
+    }
+
+    /* Modal Bottom Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.56);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      border-top: 1px solid var(--border-strong);
+      padding: 12px 16px calc(20px + var(--safe-bottom));
+      max-height: 84vh;
+      overflow-y: auto;
+      animation: sheetUp 0.18s ease-out;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(28px); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      margin: 0 auto 12px;
+    }
+
+    /* Toast (Positioned cleanly above bottom nav, never covers logo) */
+    .toast {
+      position: fixed;
+      bottom: calc(74px + var(--safe-bottom));
+      left: 50%;
+      transform: translate(-50%, 14px);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 90;
+      max-width: 90vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Gate & Browser Landing */
+    .gate-box {
+      margin-top: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    .gate-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+      color: var(--text);
+    }
+
+    .gate-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .gate-desc {
+      font-size: 13.5px;
+      color: var(--text-2);
+      margin: 8px 0 18px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-2);
+      font-size: 13.5px;
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid var(--border-strong);
+      border-top-color: var(--text);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .meta-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .stat-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+    }
+
+    .stat-num {
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-lbl {
+      font-size: 11.5px;
+      color: var(--text-2);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <!-- Outside Telegram Browser Landing -->
+  <div id="browserLanding" class="app-shell hidden">
+    <div class="gate-box">
+      <div class="gate-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <g class="logo-arrow"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/></g>
+          <path class="logo-tray" d="M5 19.5h14"/>
+        </svg>
+      </div>
+      <div class="gate-title">MM Video Saver</div>
+      <div class="gate-desc">
+        TikTok, YouTube, Spotify, Instagram, Facebook &amp; X ဗီဒီယိုနဲ့ သီချင်းများကို 2GB အထိ အမြန်ဒေါင်းလုဒ်လုပ်နိုင်တဲ့ Telegram Mini App ဖြစ်ပါတယ်။
+      </div>
+      <a id="openTgLink" href="https://t.me/mm_videosaver_bot" class="full-btn" style="text-decoration:none;">
+        Open in Telegram
+      </a>
+    </div>
+  </div>
+
+  <!-- Force-Sub Gate inside Telegram -->
+  <div id="subGate" class="app-shell hidden">
+    <div class="gate-box">
+      <div class="gate-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="gate-title">Channel Join ရန် လိုအပ်ပါသည်</div>
+      <div class="gate-desc">
+        MM Video Saver App ကို အသုံးပြုရန် ကျွန်တော်တို့ရဲ့ Channel ကို အရင် Join ထားပေးပါ။ Join ပြီးပါက အောက်ကခလုတ်ကို ပြန်နှိပ်ပါ။
+      </div>
+      <div class="field-group">
+        <button id="joinChannelBtn" class="full-btn">Join Channel</button>
+        <button id="recheckSubBtn" class="full-btn secondary">Join ပြီးပါပြီ — ပြန်စစ်မယ်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Mini App -->
+  <div id="mainApp" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div id="brandMark" class="brand-mark">
+          <svg id="brandLogoSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <g class="logo-arrow">
+              <path d="M12 3.5v11.5"/>
+              <path d="m7.2 10.5 4.8 4.8 4.8-4.8"/>
+            </g>
+            <path class="logo-tray" d="M5 19.5h14"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">MM Video Saver</div>
+          <div class="brand-sub">mmvideosaver.online</div>
+        </div>
+      </div>
+      <div id="userPill" class="user-pill">
+        <span id="statusDot" class="status-dot"></span>
+        <span id="userPillText">Ready</span>
+      </div>
+    </header>
+
+    <!-- Live Active Download Banner (Visible across ALL tabs) -->
+    <div id="dlBanner" class="dl-banner hidden">
+      <div class="dl-banner-top">
+        <div id="dlBannerIcon" class="dl-banner-icon"><span class="spinner"></span></div>
+        <div class="dl-banner-meta">
+          <div class="dl-banner-title-row">
+            <div id="dlBannerTitle" class="dl-banner-title">Downloading...</div>
+            <div id="dlBannerPct" class="dl-banner-pct">0%</div>
+          </div>
+          <div id="dlBannerStage" class="dl-banner-stage">Server နှင့် ချိတ်ဆက်နေပါတယ်...</div>
+        </div>
+        <button id="dlBannerCloseBtn" class="icon-btn hidden" type="button" style="width:28px;height:28px;" title="Dismiss">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="dl-progress-track">
+        <div id="dlProgressFill" class="dl-progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- TAB 1: SAVE (URL DOWNLOADER) -->
+    <section id="view-save" class="view active">
+      <div class="input-card">
+        <span class="input-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </span>
+        <input id="urlInput" class="text-input" type="text" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Link ထည့်ပါ (YouTube, TikTok, IG, FB...)" />
+        <button id="clearUrlBtn" class="icon-btn hidden" type="button" title="Clear">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <button id="pasteUrlBtn" class="chip-btn primary" type="button">Paste</button>
+      </div>
+
+      <div id="inspectLoading" class="subtle-card hidden" style="display:flex;align-items:center;gap:10px;">
+        <span class="spinner"></span>
+        <span style="color:var(--text-2);font-size:13px;">Link အချက်အလက် စစ်ဆေးနေပါတယ်...</span>
+      </div>
+
+      <div id="previewCard" class="preview-card hidden">
+        <div class="preview-head">
+          <div id="previewThumbWrap" class="preview-thumb-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </div>
+          <div class="preview-meta">
+            <span id="previewPlatform" class="platform-tag">MEDIA</span>
+            <div id="previewTitle" class="preview-title">Untitled Media</div>
+            <div id="previewAuthor" class="preview-sub"></div>
+          </div>
+          <button id="previewFavBtn" class="icon-btn" type="button" title="Save to Library">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          </button>
+        </div>
+
+        <div class="preview-body">
+          <div class="segmented" id="formatSeg">
+            <button class="seg-item active" type="button" data-fmt="video">Video</button>
+            <button class="seg-item" type="button" data-fmt="audio">Audio</button>
+            <button class="seg-item" type="button" data-fmt="more">More</button>
+          </div>
+
+          <div id="fmt-video" class="q-grid">
+            <button class="q-btn featured dl-action-btn" type="button" data-mode="video" data-quality="1080">
+              <div><div class="q-main">1080p</div><div class="q-sub">Full HD · MP4</div></div>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+            </button>
+            <button class="q-btn dl-action-btn" type="button" data-mode="video" data-quality="720">
+              <div><div class="q-main">720p</div><div class="q-sub">HD · Balanced</div></div>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+            </button>
+            <button class="q-btn dl-action-btn" type="button" data-mode="video" data-quality="480">
+              <div><div class="q-main">480p</div><div class="q-sub">Standard</div></div>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+            </button>
+            <button class="q-btn dl-action-btn" type="button" data-mode="video" data-quality="360">
+              <div><div class="q-main">360p</div><div class="q-sub">Data Saver</div></div>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+            </button>
+          </div>
+
+          <div id="fmt-audio" class="q-list hidden">
+            <button class="q-btn featured dl-action-btn" type="button" data-mode="mp3" data-quality="m4a">
+              <div><div class="q-main">M4A Original</div><div class="q-sub">အမြန်ဆုံး · မူရင်းအသံ</div></div>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+            </button>
+            <div class="q-grid" style="margin-top:0;">
+              <button class="q-btn dl-action-btn" type="button" data-mode="mp3" data-quality="320">
+                <div><div class="q-main">MP3 320</div><div class="q-sub">High Quality</div></div>
+              </button>
+              <button class="q-btn dl-action-btn" type="button" data-mode="mp3" data-quality="192">
+                <div><div class="q-main">MP3 192</div><div class="q-sub">Standard</div></div>
+              </button>
+            </div>
+          </div>
+
+          <div id="fmt-more" class="q-list hidden">
+            <button class="q-btn dl-action-btn" type="button" data-mode="photo" data-quality="best">
+              <div><div class="q-main">Photo / Thumbnail</div><div class="q-sub">မူရင်းပုံ သို့မဟုတ် Cover ပုံထုတ်မယ်</div></div>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            </button>
+            <button class="q-btn dl-action-btn" type="button" data-mode="lyrics" data-quality="full">
+              <div><div class="q-main">သီချင်းစာသား (Full Lyrics)</div><div class="q-sub">စာသားအပြည့်အစုံ Chat ထဲပို့ပေးမယ်</div></div>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </button>
+            <button id="ytSummaryBtn" class="q-btn dl-action-btn" type="button" data-mode="summary" data-quality="mm">
+              <div><div class="q-main">မြန်မာလို အနှစ်ချုပ်</div><div class="q-sub">YouTube ဗီဒီယို အနှစ်ချုပ်ဖတ်မယ်</div></div>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="subtle-card">
+        <div style="font-size:13px;font-weight:600;">Supported Platforms</div>
+        <div style="font-size:12px;color:var(--text-2);margin-top:2px;">
+          ဒေါင်းလုဒ်ဖိုင်များကို Telegram Chat ထဲသို့ တိုက်ရိုက်ပို့ပေးပါမယ် (2GB အထိ)။
+        </div>
+        <div class="platform-strip">
+          <span class="platform-pill">YouTube</span>
+          <span class="platform-pill">TikTok</span>
+          <span class="platform-pill">Spotify</span>
+          <span class="platform-pill">Instagram</span>
+          <span class="platform-pill">Facebook</span>
+          <span class="platform-pill">X / Twitter</span>
+          <span class="platform-pill">Pinterest</span>
+        </div>
+      </div>
+
+      <div class="subtle-card">
+        <div style="font-size:13px;font-weight:600;">Chat Media Tools</div>
+        <div style="font-size:12px;color:var(--text-2);margin-top:3px;">
+          Bot Chat ထဲ ဗီဒီယို / သီချင်းဖိုင် တိုက်ရိုက်ပို့ပြီး <b>MP3 ခွဲထုတ်၊ Trim ဖြတ်၊ Slowed+Reverb၊ Bass Boost၊ Karaoke၊ 8D Audio၊ Tag/Cover ပြင် နဲ့ Voice ရှာ</b> တွေကိုလည်း အချိန်မရွေး တွဲသုံးနိုင်ပါတယ်။
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SEARCH -->
+    <section id="view-search" class="view">
+      <div class="input-card">
+        <span class="input-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span>
+        <input id="searchInput" class="text-input" type="text" inputmode="search" name="mm_track_query_no_autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" placeholder="သီချင်းနာမည်၊ အဆိုတော် သို့ စာသားရိုက်ပါ..." />
+        <button id="clearSearchBtn" class="icon-btn hidden" type="button" title="Clear">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <button id="searchGoBtn" class="chip-btn primary" type="button">ရှာမယ်</button>
+      </div>
+
+      <div class="segmented" id="searchModeSeg">
+        <button class="seg-item active" type="button" data-smode="youtube">Tracks</button>
+        <button class="seg-item" type="button" data-smode="artist">Artist</button>
+        <button class="seg-item" type="button" data-smode="lyrics">By Lyrics</button>
+      </div>
+
+      <div id="searchHintBanner" class="subtle-card hidden" style="margin-top:12px;padding:10px 12px;"></div>
+      <div id="searchLoading" class="empty-state hidden"><span class="spinner"></span><div style="margin-top:8px;">ရှာဖွေနေပါတယ်...</div></div>
+      <div id="searchResults" class="track-list"></div>
+      <div id="searchEmpty" class="empty-state">
+        သီချင်းနာမည်၊ အဆိုတော် သို့မဟုတ် သီချင်းစာသား တစ်ကြောင်းရိုက်ပြီး ရှာဖွေနိုင်ပါတယ်။
+      </div>
+    </section>
+
+    <!-- TAB 3: LYRIC CARD STUDIO -->
+    <section id="view-studio" class="view">
+      <div class="row-between">
+        <div>
+          <div style="font-size:15px;font-weight:650;letter-spacing:-0.01em;">Lyric Card Studio</div>
+          <div style="font-size:12px;color:var(--text-2);">2-Column PNG Lyric Card ဖန်တီးပြီး Chat ထဲပို့မယ်</div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <input id="cardTitle" class="field-input" type="text" autocomplete="off" placeholder="သီချင်းနာမည် (ဥပမာ — Daisy)" />
+        <input id="cardArtist" class="field-input" type="text" autocomplete="off" placeholder="အဆိုတော်နာမည် (Optional)" />
+        <textarea id="cardLyrics" class="field-textarea" placeholder="သီချင်းစာသား ထည့်ပါ (အပိုဒ်ခွဲချင်ရင် Enter ၂ ချက်ခေါက်ပါ)..."></textarea>
+        <button id="sendCardBtn" class="full-btn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          Lyric Card ထုတ်ပြီး Chat ထဲပို့မယ်
+        </button>
+      </div>
+
+      <div class="section-label">Live Preview</div>
+      <div class="card-preview">
+        <div id="lpTitle" class="card-preview-title">Song Title</div>
+        <div id="lpArtist" class="card-preview-artist">Artist Name</div>
+        <div class="card-preview-divider"></div>
+        <div id="lpCols" class="card-preview-cols single">
+          <div id="lpLeft" style="opacity:0.55;">သီချင်းစာသား ရိုက်ထည့်လိုက်ရင် ဒီနေရာမှာ 2-Column ပုံစံ တိုက်ရိုက်မြင်ရပါမယ်။</div>
+          <div id="lpRight" class="hidden"></div>
+        </div>
+        <div id="lpFoot" class="card-preview-foot">t.me/MelodyScript</div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LIBRARY (FAVORITES & ACCOUNT) -->
+    <section id="view-library" class="view">
+      <div class="meta-stat-grid">
+        <div class="stat-tile">
+          <div id="statDownloads" class="stat-num">0</div>
+          <div class="stat-lbl">Downloads</div>
+        </div>
+        <div class="stat-tile">
+          <div id="statFavorites" class="stat-num">0</div>
+          <div class="stat-lbl">Saved Tracks</div>
+        </div>
+      </div>
+
+      <div class="row-between" style="margin-top:16px;">
+        <div class="section-label" style="margin:0;">Saved Playlist</div>
+        <button id="refreshFavBtn" class="chip-btn" type="button">Refresh</button>
+      </div>
+
+      <div id="favLoading" class="empty-state hidden"><span class="spinner"></span></div>
+      <div id="favList" class="track-list"></div>
+      <div id="favEmpty" class="empty-state hidden">
+        သိမ်းထားတဲ့ သီချင်း မရှိသေးပါဘူး။ Search သို့မဟုတ် Save ထဲကနေ Heart ခလုတ်နှိပ်ပြီး သိမ်းထားနိုင်ပါတယ်။
+      </div>
+
+      <div class="subtle-card" style="margin-top:18px;">
+        <div class="row-between">
+          <div>
+            <div style="font-size:13px;font-weight:600;">Invite Friends</div>
+            <div id="refCountText" style="font-size:12px;color:var(--text-2);">ဖိတ်ခေါ်ပြီး 0 ဦး</div>
+          </div>
+          <button id="copyInviteBtn" class="chip-btn primary" type="button">Copy Link</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" type="button" data-tab="save">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Save</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>Search</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="studio">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+        <span>Studio</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="library">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        <span>Library</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Track Action Bottom Sheet -->
+  <div id="trackSheet" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="row-between" style="margin-bottom:12px;">
+        <div style="min-width:0;flex:1;">
+          <div id="sheetTitle" style="font-size:15px;font-weight:650;line-height:1.35;">Track</div>
+          <div id="sheetMeta" style="font-size:12px;color:var(--text-2);margin-top:2px;"></div>
+        </div>
+        <button id="sheetCloseBtn" class="icon-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="q-list" style="margin-top:0;">
+        <button class="q-btn featured dl-action-btn" type="button" data-sheet-mode="mp3" data-sheet-quality="m4a">
+          <div><div class="q-main">Audio · M4A</div><div class="q-sub">အမြန်ဆုံး · မူရင်းအသံ</div></div>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+        </button>
+        <div class="q-grid" style="margin-top:0;">
+          <button class="q-btn dl-action-btn" type="button" data-sheet-mode="mp3" data-sheet-quality="320">
+            <div><div class="q-main">MP3 320</div><div class="q-sub">High Quality</div></div>
+          </button>
+          <button class="q-btn dl-action-btn" type="button" data-sheet-mode="video" data-sheet-quality="1080">
+            <div><div class="q-main">Video 1080p</div><div class="q-sub">Full HD</div></div>
+          </button>
+          <button class="q-btn dl-action-btn" type="button" data-sheet-mode="video" data-sheet-quality="720">
+            <div><div class="q-main">Video 720p</div><div class="q-sub">HD</div></div>
+          </button>
+          <button class="q-btn dl-action-btn" type="button" data-sheet-mode="lyrics" data-sheet-quality="full">
+            <div><div class="q-main">Full Lyrics</div><div class="q-sub">သီချင်းစာသား</div></div>
+          </button>
+        </div>
+        <div class="q-grid" style="margin-top:0;">
+          <button id="sheetSummaryBtn" class="q-btn dl-action-btn" type="button" data-sheet-mode="summary" data-sheet-quality="mm">
+            <div><div class="q-main">Summary</div><div class="q-sub">မြန်မာလို အနှစ်ချုပ်</div></div>
+          </button>
+          <button id="sheetSaveFavBtn" class="q-btn" type="button">
+            <div><div class="q-main">Save</div><div class="q-sub">Library ထဲသိမ်း</div></div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      const initData = tg ? (tg.initData || "") : "";
+
+      const state = {
+        me: null,
+        channelUrl: "https://t.me/MelodyScript",
+        currentMedia: null,
+        searchMode: "youtube",
+        sheetTrack: null,
+        favorites: [],
+        busy: false,
+        activeJob: null,
+        pollTimer: null,
+        hideBannerTimer: null,
+        lastFinishedId: "",
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function haptic(kind) {
+        if (!tg || !tg.HapticFeedback) return;
+        try {
+          if (kind === "ok") tg.HapticFeedback.notificationOccurred("success");
+          else if (kind === "err") tg.HapticFeedback.notificationOccurred("error");
+          else tg.HapticFeedback.impactOccurred("light");
+        } catch (_) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2700);
+      }
+
+      function applyTelegramTheme() {
+        if (!tg) return;
+        try {
+          tg.ready();
+          tg.expand();
+          if (tg.colorScheme === "light") {
+            document.documentElement.classList.add("light");
+          } else {
+            document.documentElement.classList.remove("light");
+          }
+          const tp = tg.themeParams || {};
+          if (tp.bg_color) document.documentElement.style.setProperty("--bg", tp.bg_color);
+          if (tp.secondary_bg_color) document.documentElement.style.setProperty("--surface", tp.secondary_bg_color);
+          if (tp.text_color) document.documentElement.style.setProperty("--text", tp.text_color);
+          if (tp.hint_color) document.documentElement.style.setProperty("--text-2", tp.hint_color);
+          if (tg.setHeaderColor) tg.setHeaderColor(tp.bg_color || (tg.colorScheme === "light" ? "#f5f5f7" : "#0c0d0f"));
+          if (tg.setBackgroundColor) tg.setBackgroundColor(tp.bg_color || (tg.colorScheme === "light" ? "#f5f5f7" : "#0c0d0f"));
+        } catch (_) {}
+      }
+
+      function mountCustomLogoIfAvailable(hasCustom) {
+        if (!hasCustom) return;
+        const mark = $("brandMark");
+        if (!mark || mark.dataset.videoMounted === "1") return;
+        const vid = document.createElement("video");
+        vid.src = "/logo.webm";
+        vid.autoplay = true;
+        vid.loop = true;
+        vid.muted = true;
+        vid.playsInline = true;
+        vid.setAttribute("playsinline", "");
+        vid.addEventListener("loadeddata", () => {
+          mark.dataset.videoMounted = "1";
+          mark.classList.add("has-video");
+          mark.innerHTML = "";
+          mark.appendChild(vid);
+          vid.play().catch(() => {});
+        });
+      }
+
+      async function api(path, body = {}) {
+        const res = await fetch(path, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Telegram-Init-Data": initData,
+          },
+          body: JSON.stringify(body),
+        });
+        let data = {};
+        try {
+          data = await res.json();
+        } catch (_) {
+          data = { ok: false, error: "Server response error" };
+        }
+        if (data && data.code === "NOT_SUBSCRIBED") {
+          state.channelUrl = data.channel_url || state.channelUrl;
+          showSubGate();
+        }
+        return data;
+      }
+
+      function showSubGate() {
+        $("mainApp").classList.add("hidden");
+        $("bottomNav").classList.add("hidden");
+        $("browserLanding").classList.add("hidden");
+        $("subGate").classList.remove("hidden");
+      }
+
+      function showMainApp() {
+        $("subGate").classList.add("hidden");
+        $("browserLanding").classList.add("hidden");
+        $("mainApp").classList.remove("hidden");
+        $("bottomNav").classList.remove("hidden");
+      }
+
+      function switchTab(tab) {
+        haptic("light");
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        const target = $("view-" + tab);
+        if (target) target.classList.add("active");
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === tab);
+        });
+        if (tab === "library") {
+          loadFavorites();
+        }
+      }
+
+      function escHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // ---- Live Download Progress Banner & Strict 1-at-a-Time Lock ----
+      function setBusyState(isBusy) {
+        state.busy = !!isBusy;
+        $("mainApp").classList.toggle("is-busy", state.busy);
+        $("trackSheet").classList.toggle("is-busy", state.busy);
+        $("brandMark").classList.toggle("downloading", state.busy);
+        $("statusDot").classList.toggle("busy", state.busy);
+      }
+
+      function renderJobBanner(job) {
+        const banner = $("dlBanner");
+        if (!job) {
+          banner.classList.add("hidden");
+          setBusyState(false);
+          return;
+        }
+        clearTimeout(state.hideBannerTimer);
+        state.activeJob = job;
+
+        const isActive = !!job.active;
+        const status = job.status || (isActive ? "running" : "done");
+        const pct = Math.max(0, Math.min(100, Number(job.progress || 0)));
+
+        banner.classList.remove("hidden", "done", "error");
+        $("dlBannerTitle").textContent = `${job.label || "Download"} · ${job.title || "Media"}`;
+        $("dlBannerStage").textContent = job.stage_text || (isActive ? "ဒေါင်းလုဒ်ဆွဲနေပါတယ်..." : "ပြီးဆုံးပါပြီ");
+
+        if (isActive) {
+          setBusyState(true);
+          $("dlBannerIcon").innerHTML = '<span class="spinner"></span>';
+          $("dlBannerPct").textContent = pct > 0 ? `${pct}%` : "...";
+          $("dlProgressFill").style.width = `${Math.max(8, pct)}%`;
+          $("dlBannerCloseBtn").classList.add("hidden");
+          startJobPolling();
+        } else {
+          setBusyState(false);
+          stopJobPolling();
+          $("dlBannerCloseBtn").classList.remove("hidden");
+          if (status === "done") {
+            banner.classList.add("done");
+            $("dlBannerIcon").innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+            $("dlBannerPct").textContent = "100%";
+            $("dlProgressFill").style.width = "100%";
+            if (job.job_id && state.lastFinishedId !== job.job_id) {
+              state.lastFinishedId = job.job_id;
+              haptic("ok");
+              showToast("ဒေါင်းလုဒ်ပြီးဆုံး၍ Chat ထဲပို့ပြီးပါပြီ");
+              if (state.me) {
+                state.me.downloads = (state.me.downloads || 0) + 1;
+                $("statDownloads").textContent = state.me.downloads;
+              }
+            }
+            state.hideBannerTimer = setTimeout(() => banner.classList.add("hidden"), 4500);
+          } else {
+            banner.classList.add("error");
+            $("dlBannerIcon").innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+            $("dlBannerPct").textContent = "Error";
+            $("dlProgressFill").style.width = "100%";
+            if (job.job_id && state.lastFinishedId !== job.job_id) {
+              state.lastFinishedId = job.job_id;
+              haptic("err");
+            }
+            state.hideBannerTimer = setTimeout(() => banner.classList.add("hidden"), 6000);
+          }
+        }
+      }
+
+      function stopJobPolling() {
+        if (state.pollTimer) {
+          clearInterval(state.pollTimer);
+          state.pollTimer = null;
+        }
+      }
+
+      function startJobPolling() {
+        if (state.pollTimer) return;
+        state.pollTimer = setInterval(async () => {
+          try {
+            const st = await api("/api/status", {});
+            if (!st.ok) return;
+            if (st.job) {
+              renderJobBanner(st.job);
+            } else if (!st.busy) {
+              setBusyState(false);
+              stopJobPolling();
+            }
+          } catch (_) {}
+        }, 1200);
+      }
+
+      // ---- Tab 1: Save (URL Inspector & Downloader) ----
+      let inspectDebounce = null;
+
+      function updateUrlButtons() {
+        const val = $("urlInput").value.trim();
+        $("clearUrlBtn").classList.toggle("hidden", !val);
+        $("pasteUrlBtn").textContent = val ? "စစ်မယ်" : "Paste";
+        if (!val) {
+          state.currentMedia = null;
+          $("previewCard").classList.add("hidden");
+          $("inspectLoading").classList.add("hidden");
+        }
+      }
+
+      async function inspectUrl(rawUrl) {
+        const url = (rawUrl || "").trim();
+        if (!/^https?:\/\/\S+/i.test(url)) return;
+        $("previewCard").classList.add("hidden");
+        $("inspectLoading").classList.remove("hidden");
+        const data = await api("/api/inspect", { url });
+        $("inspectLoading").classList.add("hidden");
+        if (!data.ok) {
+          showToast(data.error || "Link စစ်မရပါ");
+          return;
+        }
+        state.currentMedia = data;
+        $("previewPlatform").textContent = data.platform || "MEDIA";
+        $("previewTitle").textContent = data.title || url;
+        $("previewAuthor").textContent = data.author || (data.duration ? data.duration : "Ready to download");
+        $("ytSummaryBtn").classList.toggle("hidden", !data.is_youtube);
+        $("previewFavBtn").classList.remove("active-heart");
+
+        const wrap = $("previewThumbWrap");
+        if (data.thumb) {
+          wrap.innerHTML =
+            `<img src="${escHtml(data.thumb)}" alt="" loading="lazy" />` +
+            (data.duration ? `<span class="dur-badge">${escHtml(data.duration)}</span>` : "");
+        } else {
+          wrap.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="5 3 19 12 5 21 5 3"/></svg>`;
+        }
+        $("previewCard").classList.remove("hidden");
+      }
+
+      async function triggerDownload(url, mode, quality, title) {
+        if (state.busy) {
+          haptic("err");
+          showToast("လက်ရှိ ၁ ပုဒ် ဒေါင်းနေဆဲမို့ ပြီးအောင် ခဏစောင့်ပေးပါ");
+          return;
+        }
+        haptic("light");
+        setBusyState(true);
+        const optimisticJob = {
+          job_id: "pending_" + Date.now(),
+          active: true,
+          status: "running",
+          title: title || "Media",
+          label: mode === "mp3" ? (quality === "m4a" ? "Audio (M4A)" : `MP3 (${quality}kbps)`) : (mode === "video" ? `Video (${quality}p)` : mode.toUpperCase()),
+          stage_text: "Server နှင့် ချိတ်ဆက်နေပါတယ်...",
+          progress: 6,
+        };
+        renderJobBanner(optimisticJob);
+
+        const data = await api("/api/download", { url, mode, quality, title: title || "" });
+        if (data.ok) {
+          if (data.job) {
+            renderJobBanner(data.job);
+          } else {
+            startJobPolling();
+          }
+        } else {
+          haptic("err");
+          if (data.code === "BUSY" && data.job) {
+            renderJobBanner(data.job);
+            showToast(data.error || "လက်ရှိ ၁ ပုဒ် ဒေါင်းနေဆဲမို့ ခဏစောင့်ပေးပါ");
+          } else {
+            setBusyState(false);
+            stopJobPolling();
+            $("dlBanner").classList.add("hidden");
+            showToast(data.error || "မအောင်မြင်ပါ");
+          }
+        }
+      }
+
+      // ---- Tab 2: Search ----
+      function updateSearchButtons() {
+        const val = $("searchInput").value.trim();
+        $("clearSearchBtn").classList.toggle("hidden", !val);
+      }
+
+      async function runSearch() {
+        const q = $("searchInput").value.trim();
+        if (q.length < 2) {
+          showToast("အနည်းဆုံး စာလုံး ၂ လုံး ရိုက်ပါ");
+          return;
+        }
+        haptic("light");
+        $("searchInput").blur();
+        $("searchEmpty").classList.add("hidden");
+        $("searchHintBanner").classList.add("hidden");
+        $("searchResults").innerHTML = "";
+        $("searchLoading").classList.remove("hidden");
+
+        const data = await api("/api/search", { query: q, type: state.searchMode });
+        $("searchLoading").classList.add("hidden");
+
+        if (!data.ok) {
+          haptic("err");
+          $("searchEmpty").textContent = data.error || "ရှာမတွေ့ပါ";
+          $("searchEmpty").classList.remove("hidden");
+          return;
+        }
+
+        if (data.identified && (data.identified.title || data.identified.artist)) {
+          const id = data.identified;
+          $("searchHintBanner").innerHTML =
+            `<div style="font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.05em;">Identified</div>` +
+            `<div style="font-size:14px;font-weight:650;margin-top:2px;">${escHtml(id.title || "")}${id.artist ? " — " + escHtml(id.artist) : ""}</div>`;
+          $("searchHintBanner").classList.remove("hidden");
+        }
+
+        const items = data.items || [];
+        if (!items.length) {
+          $("searchEmpty").textContent = "ကိုက်ညီတဲ့ သီချင်း ရှာမတွေ့ပါ။ တခြားစာလုံးနဲ့ ပြန်ရှာကြည့်ပါ။";
+          $("searchEmpty").classList.remove("hidden");
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        items.forEach((it) => {
+          const el = document.createElement("div");
+          el.className = "track-item";
+          const metaParts = [it.channel, it.duration].filter(Boolean).join(" · ");
+          el.innerHTML = `
+            <div class="track-thumb">
+              ${it.thumb ? `<img src="${escHtml(it.thumb)}" alt="" loading="lazy" />` : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`}
+            </div>
+            <div class="track-info">
+              <div class="track-title">${escHtml(it.title)}</div>
+              <div class="track-meta">${escHtml(metaParts || "YouTube")}</div>
+            </div>
+            <div class="track-actions">
+              <button class="chip-btn quick-dl dl-action-btn" type="button" title="Download M4A">M4A</button>
+            </div>
+          `;
+          el.querySelector(".quick-dl").addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            triggerDownload(it.url, "mp3", "m4a", it.title);
+          });
+          el.addEventListener("click", () => openTrackSheet(it));
+          frag.appendChild(el);
+        });
+        $("searchResults").appendChild(frag);
+      }
+
+      function openTrackSheet(item) {
+        haptic("light");
+        state.sheetTrack = item;
+        $("sheetTitle").textContent = item.title || "Track";
+        $("sheetMeta").textContent = [item.channel, item.duration].filter(Boolean).join(" · ") || item.url;
+        const isYt = /youtu\.be|youtube\.com/i.test(item.url || "");
+        $("sheetSummaryBtn").classList.toggle("hidden", !isYt);
+        $("trackSheet").classList.add("open");
+      }
+
+      function closeTrackSheet() {
+        $("trackSheet").classList.remove("open");
+      }
+
+      // ---- Tab 3: Lyric Card Studio ----
+      function updateCardPreview() {
+        const title = $("cardTitle").value.trim() || "Song Title";
+        const artist = $("cardArtist").value.trim();
+        const raw = $("cardLyrics").value.trim();
+        $("lpTitle").textContent = title;
+        $("lpArtist").textContent = artist;
+        $("lpArtist").classList.toggle("hidden", !artist);
+
+        const cols = $("lpCols");
+        const left = $("lpLeft");
+        const right = $("lpRight");
+
+        if (!raw) {
+          cols.classList.add("single");
+          left.style.opacity = "0.55";
+          left.textContent = "သီချင်းစာသား ရိုက်ထည့်လိုက်ရင် ဒီနေရာမှာ 2-Column ပုံစံ တိုက်ရိုက်မြင်ရပါမယ်။";
+          right.classList.add("hidden");
+          return;
+        }
+        left.style.opacity = "1";
+        const stanzas = raw.split(/\n\s*\n+/).filter((s) => s.trim());
+        if (stanzas.length >= 2) {
+          const mid = Math.ceil(stanzas.length / 2);
+          cols.classList.remove("single");
+          left.textContent = stanzas.slice(0, mid).join("\n\n");
+          right.textContent = stanzas.slice(mid).join("\n\n");
+          right.classList.remove("hidden");
+        } else {
+          const lines = raw.split("\n");
+          if (lines.length >= 10) {
+            const mid = Math.ceil(lines.length / 2);
+            cols.classList.remove("single");
+            left.textContent = lines.slice(0, mid).join("\n");
+            right.textContent = lines.slice(mid).join("\n");
+            right.classList.remove("hidden");
+          } else {
+            cols.classList.add("single");
+            left.textContent = raw;
+            right.classList.add("hidden");
+          }
+        }
+      }
+
+      // ---- Tab 4: Library ----
+      async function loadFavorites() {
+        $("favEmpty").classList.add("hidden");
+        $("favLoading").classList.remove("hidden");
+        const data = await api("/api/favorites/list", {});
+        $("favLoading").classList.add("hidden");
+        if (!data.ok) return;
+
+        state.favorites = data.items || [];
+        $("statFavorites").textContent = state.favorites.length;
+        const list = $("favList");
+        list.innerHTML = "";
+
+        if (!state.favorites.length) {
+          $("favEmpty").classList.remove("hidden");
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        state.favorites.forEach((it) => {
+          const el = document.createElement("div");
+          el.className = "track-item";
+          el.innerHTML = `
+            <div class="track-thumb">
+              ${it.thumb ? `<img src="${escHtml(it.thumb)}" alt="" loading="lazy" />` : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`}
+            </div>
+            <div class="track-info">
+              <div class="track-title">${escHtml(it.title)}</div>
+              <div class="track-meta">Saved Track</div>
+            </div>
+            <div class="track-actions">
+              <button class="chip-btn fav-dl dl-action-btn" type="button">M4A</button>
+              <button class="icon-btn fav-rm" type="button" title="Remove">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              </button>
+            </div>
+          `;
+          el.querySelector(".fav-dl").addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            triggerDownload(it.url, "mp3", "m4a", it.title);
+          });
+          el.querySelector(".fav-rm").addEventListener("click", async (ev) => {
+            ev.stopPropagation();
+            haptic("light");
+            const r = await api("/api/favorites/remove", { id: it.id });
+            if (r.ok) {
+              showToast("Playlist ထဲမှ ဖျက်လိုက်ပါပြီ");
+              loadFavorites();
+            }
+          });
+          el.addEventListener("click", () => openTrackSheet({ url: it.url, title: it.title, channel: "Saved Playlist", duration: "" }));
+          frag.appendChild(el);
+        });
+        list.appendChild(frag);
+      }
+
+      async function saveFavorite(url, title) {
+        haptic("light");
+        const r = await api("/api/favorites/add", { url, title: title || "" });
+        if (r.ok) {
+          haptic("ok");
+          showToast(r.added ? "Library ထဲ သိမ်းလိုက်ပါပြီ" : "Library ထဲမှာ ရှိပြီးသားပါ");
+          $("statFavorites").textContent = r.total;
+          return true;
+        }
+        haptic("err");
+        showToast(r.error || "သိမ်းမရပါ");
+        return false;
+      }
+
+      // ---- Event Wiring ----
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      $("dlBannerCloseBtn").addEventListener("click", () => {
+        $("dlBanner").classList.add("hidden");
+      });
+
+      $("urlInput").addEventListener("input", () => {
+        updateUrlButtons();
+        clearTimeout(inspectDebounce);
+        const val = $("urlInput").value.trim();
+        if (/^https?:\/\/\S+/i.test(val)) {
+          inspectDebounce = setTimeout(() => inspectUrl(val), 400);
+        }
+      });
+
+      $("urlInput").addEventListener("paste", (ev) => {
+        const pasted = (ev.clipboardData || window.clipboardData)?.getData("text") || "";
+        const m = pasted.trim().match(/https?:\/\/[^\s<>'"]+/i);
+        if (m) {
+          ev.preventDefault();
+          $("urlInput").value = m[0];
+          updateUrlButtons();
+          clearTimeout(inspectDebounce);
+          inspectUrl(m[0]);
+        }
+      });
+
+      $("clearUrlBtn").addEventListener("click", () => {
+        $("urlInput").value = "";
+        updateUrlButtons();
+        $("urlInput").focus();
+      });
+
+      $("pasteUrlBtn").addEventListener("click", async () => {
+        haptic("light");
+        const existingVal = $("urlInput").value.trim();
+        if (existingVal) {
+          const mExist = existingVal.match(/https?:\/\/[^\s<>'"]+/i);
+          if (mExist) {
+            $("urlInput").value = mExist[0];
+            inspectUrl(mExist[0]);
+          } else {
+            showToast("Link ပုံစံ မမှန်ပါ — https:// ပါတဲ့ Link ထည့်ပေးပါ");
+          }
+          return;
+        }
+        const applyText = (txt) => {
+          const clean = String(txt || "").trim();
+          const m = clean.match(/https?:\/\/[^\s<>'"]+/i);
+          const picked = m ? m[0] : clean;
+          if (!picked) {
+            showToast("Clipboard ထဲမှာ Link မရှိပါ");
+            return false;
+          }
+          $("urlInput").value = picked;
+          updateUrlButtons();
+          if (/^https?:\/\/\S+/i.test(picked)) {
+            inspectUrl(picked);
+          } else {
+            showToast("Link ပုံစံ မမှန်ပါ — URL အပြည့်အစုံ Copy ယူပေးပါ");
+          }
+          return true;
+        };
+
+        // 1) Try standard Clipboard API synchronously inside user click gesture first (works on Desktop WebView2 & Mobile)
+        if (navigator.clipboard && typeof navigator.clipboard.readText === "function") {
+          try {
+            const clipTxt = await navigator.clipboard.readText();
+            if (clipTxt && clipTxt.trim()) {
+              applyText(clipTxt);
+              return;
+            }
+          } catch (_) {}
+        }
+
+        // 2) Fallback to Telegram WebApp Clipboard API with timeout guard (never hangs silently on Desktop)
+        if (tg && typeof tg.readTextFromClipboard === "function") {
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            $("urlInput").focus();
+            showToast("Input ထဲ Ctrl+V (သို့) ဖိနှိပ်ပြီး Paste ချပေးပါ");
+          }, 650);
+          try {
+            tg.readTextFromClipboard((txt) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              if (txt && txt.trim()) {
+                applyText(txt);
+              } else {
+                $("urlInput").focus();
+                showToast("Input ထဲ Ctrl+V (သို့) ဖိနှိပ်ပြီး Paste ချပေးပါ");
+              }
+            });
+            return;
+          } catch (_) {
+            clearTimeout(timer);
+          }
+        }
+
+        // 3) Final fallback: focus input immediately with clear guidance
+        $("urlInput").focus();
+        showToast("Input ထဲ Ctrl+V (သို့) ဖိနှိပ်ပြီး Paste ချပေးပါ");
+      });
+
+      document.querySelectorAll("#formatSeg .seg-item").forEach((b) => {
+        b.addEventListener("click", () => {
+          haptic("light");
+          document.querySelectorAll("#formatSeg .seg-item").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          const fmt = b.dataset.fmt;
+          $("fmt-video").classList.toggle("hidden", fmt !== "video");
+          $("fmt-audio").classList.toggle("hidden", fmt !== "audio");
+          $("fmt-more").classList.toggle("hidden", fmt !== "more");
+        });
+      });
+
+      document.querySelectorAll("#previewCard [data-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const url = $("urlInput").value.trim();
+          if (!url) return;
+          triggerDownload(url, btn.dataset.mode, btn.dataset.quality, state.currentMedia ? state.currentMedia.title : "");
+        });
+      });
+
+      $("previewFavBtn").addEventListener("click", async () => {
+        const url = $("urlInput").value.trim();
+        if (!url) return;
+        const ok = await saveFavorite(url, state.currentMedia ? state.currentMedia.title : "");
+        if (ok) $("previewFavBtn").classList.add("active-heart");
+      });
+
+      document.querySelectorAll("#searchModeSeg .seg-item").forEach((b) => {
+        b.addEventListener("click", () => {
+          haptic("light");
+          document.querySelectorAll("#searchModeSeg .seg-item").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          state.searchMode = b.dataset.smode;
+          const ph =
+            state.searchMode === "artist"
+              ? "အဆိုတော်နာမည် ရိုက်ပါ (ဥပမာ — Bunny Phyoe)..."
+              : state.searchMode === "lyrics"
+              ? "သီချင်းစာသား ၁–၂ ကြောင်း ရိုက်ပါ..."
+              : "သီချင်းနာမည် ရိုက်ပါ...";
+          $("searchInput").placeholder = ph;
+        });
+      });
+
+      $("searchInput").addEventListener("input", updateSearchButtons);
+      $("clearSearchBtn").addEventListener("click", () => {
+        $("searchInput").value = "";
+        updateSearchButtons();
+        $("searchInput").focus();
+      });
+
+      $("searchGoBtn").addEventListener("click", runSearch);
+      $("searchInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          runSearch();
+        }
+      });
+
+      $("sheetCloseBtn").addEventListener("click", closeTrackSheet);
+      $("trackSheet").addEventListener("click", (e) => {
+        if (e.target === $("trackSheet")) closeTrackSheet();
+      });
+
+      document.querySelectorAll("[data-sheet-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!state.sheetTrack) return;
+          if (state.busy) {
+            haptic("err");
+            showToast("လက်ရှိ ၁ ပုဒ် ဒေါင်းနေဆဲမို့ ပြီးအောင် ခဏစောင့်ပေးပါ");
+            return;
+          }
+          const t = state.sheetTrack;
+          closeTrackSheet();
+          triggerDownload(t.url, btn.dataset.sheetMode, btn.dataset.sheetQuality, t.title);
+        });
+      });
+
+      $("sheetSaveFavBtn").addEventListener("click", async () => {
+        if (!state.sheetTrack) return;
+        const t = state.sheetTrack;
+        closeTrackSheet();
+        await saveFavorite(t.url, t.title);
+      });
+
+      ["cardTitle", "cardArtist", "cardLyrics"].forEach((id) => {
+        $(id).addEventListener("input", updateCardPreview);
+      });
+
+      $("sendCardBtn").addEventListener("click", async () => {
+        const title = $("cardTitle").value.trim() || "Lyrics";
+        const artist = $("cardArtist").value.trim();
+        const lyrics = $("cardLyrics").value.trim();
+        if (lyrics.length < 15) {
+          showToast("သီချင်းစာသား အနည်းဆုံး ၁၅ လုံး ထည့်ပါ");
+          return;
+        }
+        haptic("light");
+        const btn = $("sendCardBtn");
+        btn.disabled = true;
+        showToast("Lyric Card ဖန်တီးနေပါတယ်...");
+        const data = await api("/api/lyric-card", { title, artist, lyrics });
+        btn.disabled = false;
+        if (data.ok) {
+          haptic("ok");
+          showToast("Lyric Card ကို Bot Chat ထဲ ပို့ပြီးပါပြီ");
+        } else {
+          haptic("err");
+          showToast(data.error || "မအောင်မြင်ပါ");
+        }
+      });
+
+      $("refreshFavBtn").addEventListener("click", () => {
+        haptic("light");
+        loadFavorites();
+      });
+
+      $("copyInviteBtn").addEventListener("click", async () => {
+        if (!state.me || !state.me.invite_link) return;
+        haptic("ok");
+        try {
+          await navigator.clipboard.writeText(state.me.invite_link);
+          showToast("Invite Link ကို Copy ယူပြီးပါပြီ");
+        } catch (_) {
+          showToast(state.me.invite_link);
+        }
+      });
+
+      $("joinChannelBtn").addEventListener("click", () => {
+        if (tg && tg.openTelegramLink) tg.openTelegramLink(state.channelUrl);
+        else window.open(state.channelUrl, "_blank");
+      });
+
+      $("recheckSubBtn").addEventListener("click", () => boot());
+
+      // ---- Bootstrap ----
+      async function boot() {
+        applyTelegramTheme();
+        if (!initData) {
+          $("browserLanding").classList.remove("hidden");
+          try {
+            const h = await fetch("/health").then((r) => r.json());
+            if (h && h.bot) $("openTgLink").href = "https://t.me/" + h.bot;
+          } catch (_) {}
+          return;
+        }
+
+        const data = await api("/api/me", {});
+        if (!data.ok) {
+          if (data.code === "NOT_SUBSCRIBED") return;
+          showToast(data.error || "Auth error");
+          return;
+        }
+
+        state.me = data;
+        state.channelUrl = data.channel_url || state.channelUrl;
+        $("userPillText").textContent = data.first_name || "Connected";
+        $("statDownloads").textContent = data.downloads || 0;
+        $("statFavorites").textContent = data.fav_count || 0;
+        $("refCountText").textContent = `ဖိတ်ခေါ်ပြီး ${data.referrals || 0} ဦး`;
+        if (data.channel_footer) $("lpFoot").textContent = data.channel_footer;
+        mountCustomLogoIfAvailable(!!data.has_custom_logo);
+        showMainApp();
+
+        if (data.job) {
+          renderJobBanner(data.job);
+        } else if (data.busy) {
+          setBusyState(true);
+          startJobPolling();
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

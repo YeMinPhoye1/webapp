@@ -1,0 +1,31 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://api.mmvideosaver.online/api/:path*"
+    },
+    {
+      "source": "/health",
+      "destination": "https://api.mmvideosaver.online/health"
+    },
+    {
+      "source": "/logo.webm",
+      "destination": "https://api.mmvideosaver.online/logo.webm"
+    },
+    {
+      "source": "/app",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    }
+  ]
+}
