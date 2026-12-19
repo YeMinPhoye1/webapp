@@ -2338,31 +2338,22 @@
       }
 
       function splitLyricColumns(raw) {
-        const stanzas = raw.split(/
-\s*
-+/).filter((s) => s.trim());
+        const stanzas = raw.split(/\n\s*\n+/).filter((s) => s.trim());
         if (stanzas.length >= 2) {
           const mid = Math.ceil(stanzas.length / 2);
           return {
             twoCol: true,
-            left: stanzas.slice(0, mid).join("
-
-"),
-            right: stanzas.slice(mid).join("
-
-"),
+            left: stanzas.slice(0, mid).join("\n\n"),
+            right: stanzas.slice(mid).join("\n\n"),
           };
         }
-        const lines = raw.split("
-");
+        const lines = raw.split("\n");
         if (lines.length >= 10) {
           const mid = Math.ceil(lines.length / 2);
           return {
             twoCol: true,
-            left: lines.slice(0, mid).join("
-"),
-            right: lines.slice(mid).join("
-"),
+            left: lines.slice(0, mid).join("\n"),
+            right: lines.slice(mid).join("\n"),
           };
         }
         return { twoCol: false, left: raw, right: "" };
@@ -2448,8 +2439,7 @@
 
       function wrapParagraphs(ctx, text, maxWidth) {
         const result = [];
-        const rawLines = String(text || "").split("
-");
+        const rawLines = String(text || "").split("\n");
         for (const line of rawLines) {
           if (!line.trim()) {
             result.push("");
@@ -2497,8 +2487,7 @@
         const titleLines = wrapCanvasLine(mCtx, title, W - PAD_X * 2);
 
         const artistLines = artist
-          ? artist.split(/
-/).map((s) => s.trim()).filter(Boolean)
+          ? artist.split(/\n/).map((s) => s.trim()).filter(Boolean)
           : [];
 
         mCtx.font = bodyFont;
@@ -2621,7 +2610,7 @@
               return;
             }
             const safeName = (title || "lyric_card")
-              .replace(/[\/:*?"<>|]+/g, "")
+              .replace(/[\\\/:*?"<>|]+/g, "")
               .trim()
               .replace(/\s+/g, "_")
               .slice(0, 48) || "lyric_card";
