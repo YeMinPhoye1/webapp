@@ -1045,6 +1045,149 @@
       color: var(--text-2);
     }
 
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .web-tg-link {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Web Mode Info Strip */
+    .web-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-2);
+      line-height: 1.45;
+    }
+
+    .web-banner-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .web-banner strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Studio Theme Swatches */
+    .theme-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .swatch-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .swatch-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s ease, border-color 0.14s ease;
+    }
+
+    .swatch-btn:active {
+      transform: scale(0.92);
+    }
+
+    .swatch-btn.active {
+      border-color: var(--text);
+      transform: scale(1.06);
+    }
+
+    /* Audio 30s Preview Play Button */
+    .preview-play-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .preview-play-btn.playing {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border-color: transparent;
+    }
+
+    /* Telegram Handoff Sheet */
+    .handoff-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-2);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .handoff-payload {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--text);
+      word-break: break-all;
+      margin: 10px 0 8px;
+      max-height: 82px;
+      overflow-y: auto;
+    }
+
+    .handoff-copy-note {
+      font-size: 12px;
+      color: var(--ok);
+      font-weight: 550;
+      margin-bottom: 12px;
+    }
+
+    .handoff-steps {
+      font-size: 12px;
+      color: var(--text-2);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1105,11 +1248,31 @@
           <div class="brand-sub">mmvideosaver.online</div>
         </div>
       </div>
-      <div id="userPill" class="user-pill">
-        <span id="statusDot" class="status-dot"></span>
-        <span id="userPillText">Ready</span>
+      <div class="topbar-right">
+        <button id="webThemeBtn" class="icon-btn hidden" type="button" title="Switch Theme" style="width:32px;height:32px;">
+          <svg id="webThemeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+        <a id="webTgTopBtn" class="chip-btn primary web-tg-link hidden" href="https://t.me/mm_videosaver_bot" target="_blank" rel="noopener">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <span>Telegram</span>
+        </a>
+        <div id="userPill" class="user-pill">
+          <span id="statusDot" class="status-dot"></span>
+          <span id="userPillText">Ready</span>
+        </div>
       </div>
     </header>
+
+    <!-- Slim Web Mode Banner (Browser Only) -->
+    <div id="webModeBanner" class="web-banner hidden">
+      <span class="web-banner-dot"></span>
+      <div style="flex:1;min-width:0;">
+        <strong>Web Mode</strong> · Link Preview, Music Search နဲ့ <strong>Lyric Card PNG</strong> ကို ဒီမှာ တိုက်ရိုက်သုံးနိုင်ပါတယ်။ 2GB အထိ ဖိုင်ဒေါင်းဖို့ Telegram Bot ဖွင့်ပေးပါမယ်။
+      </div>
+      <button id="webBannerCloseBtn" class="icon-btn" type="button" style="width:26px;height:26px;" title="Dismiss">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
 
     <!-- Live Active Download Banner (Visible across ALL tabs) -->
     <div id="dlBanner" class="dl-banner hidden">
@@ -1278,7 +1441,7 @@
       <div class="row-between">
         <div>
           <div style="font-size:15px;font-weight:650;letter-spacing:-0.01em;">Lyric Card Studio</div>
-          <div style="font-size:12px;color:var(--text-2);">2-Column PNG Lyric Card ဖန်တီးပြီး Chat ထဲပို့မယ်</div>
+          <div id="studioSub" style="font-size:12px;color:var(--text-2);">2-Column PNG Lyric Card ဖန်တီးပြီး Chat ထဲပို့မယ်</div>
         </div>
       </div>
 
@@ -1288,12 +1451,20 @@
         <textarea id="cardLyrics" class="field-textarea" placeholder="သီချင်းစာသား ထည့်ပါ (အပိုဒ်ခွဲချင်ရင် Enter ၂ ချက်ခေါက်ပါ)..."></textarea>
         <button id="sendCardBtn" class="full-btn" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-          Lyric Card ထုတ်ပြီး Chat ထဲပို့မယ်
+          <span id="sendCardBtnText">Lyric Card ထုတ်ပြီး Chat ထဲပို့မယ်</span>
         </button>
       </div>
 
-      <div class="section-label">Live Preview</div>
-      <div class="card-preview">
+      <div class="theme-row">
+        <div class="section-label" style="margin:0;">Live Preview</div>
+        <div id="cardThemeSwatches" class="swatch-group">
+          <button class="swatch-btn active" type="button" data-ctheme="slate" title="Slate" style="background:linear-gradient(145deg,#111827,#1e293b);"></button>
+          <button class="swatch-btn" type="button" data-ctheme="midnight" title="Midnight" style="background:linear-gradient(145deg,#0f172a,#312e81);"></button>
+          <button class="swatch-btn" type="button" data-ctheme="obsidian" title="Rose Dark" style="background:linear-gradient(145deg,#18141c,#3b1d2e);"></button>
+          <button class="swatch-btn" type="button" data-ctheme="emerald" title="Emerald" style="background:linear-gradient(145deg,#0b1917,#144336);"></button>
+        </div>
+      </div>
+      <div id="cardPreviewBox" class="card-preview">
         <div id="lpTitle" class="card-preview-title">Song Title</div>
         <div id="lpArtist" class="card-preview-artist">Artist Name</div>
         <div class="card-preview-divider"></div>
@@ -1310,7 +1481,7 @@
       <div class="meta-stat-grid">
         <div class="stat-tile">
           <div id="statDownloads" class="stat-num">0</div>
-          <div class="stat-lbl">Downloads</div>
+          <div id="statDownloadsLbl" class="stat-lbl">Downloads</div>
         </div>
         <div class="stat-tile">
           <div id="statFavorites" class="stat-num">0</div>
@@ -1332,7 +1503,7 @@
       <div class="subtle-card" style="margin-top:18px;">
         <div class="row-between">
           <div>
-            <div style="font-size:13px;font-weight:600;">Invite Friends</div>
+            <div id="inviteCardTitle" style="font-size:13px;font-weight:600;">Invite Friends</div>
             <div id="refCountText" style="font-size:12px;color:var(--text-2);">ဖိတ်ခေါ်ပြီး 0 ဦး</div>
           </div>
           <button id="copyInviteBtn" class="chip-btn primary" type="button">Copy Link</button>
@@ -1407,13 +1578,89 @@
     </div>
   </div>
 
+  <!-- Web Mode Telegram Download Handoff Sheet -->
+  <div id="webTgSheet" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="row-between" style="margin-bottom:6px;">
+        <div style="min-width:0;flex:1;">
+          <div id="webTgBadge" class="handoff-badge">Telegram Bot · 2GB Fast Download</div>
+          <div id="webTgTitle" style="font-size:15px;font-weight:650;line-height:1.35;">Download in Telegram</div>
+        </div>
+        <button id="webTgCloseBtn" class="icon-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="webTgPayloadText" class="handoff-payload"></div>
+      <div id="webTgCopyStatus" class="handoff-copy-note"></div>
+      <div class="handoff-steps">
+        1. အောက်က <b>Telegram Bot မှာ ဆက်ဒေါင်းမယ်</b> ခလုတ်ကို နှိပ်ပါ<br/>
+        2. <b>@mm_videosaver_bot</b> Chat ထဲ အပေါ်က Link / သီချင်းနာမည်ကို Paste ချပို့လိုက်ရုံနဲ့ 2GB အထိ ဖိုင်တိုက်ရိုက်ရပါမယ်။
+      </div>
+      <div class="field-group" style="margin-top:0;">
+        <a id="webTgOpenBtn" href="https://t.me/mm_videosaver_bot" target="_blank" rel="noopener" class="full-btn" style="text-decoration:none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Telegram Bot မှာ ဆက်ဒေါင်းမယ်
+        </a>
+        <button id="webTgCopyBtn" class="full-btn secondary" type="button">Link / စာသား Copy ယူမယ်</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       const initData = tg ? (tg.initData || "") : "";
+      const isWebMode = !initData;
+
+      const CARD_THEMES = {
+        slate: {
+          bg1: "#111827",
+          bg2: "#1e293b",
+          artist: "#93c5fd",
+          border: "rgba(255, 255, 255, 0.12)",
+          divider: "rgba(255, 255, 255, 0.14)",
+          text: "#f8fafc",
+          subtext: "rgba(248, 250, 252, 0.90)",
+          foot: "rgba(248, 250, 252, 0.56)",
+        },
+        midnight: {
+          bg1: "#0f172a",
+          bg2: "#312e81",
+          artist: "#a5b4fc",
+          border: "rgba(199, 210, 254, 0.16)",
+          divider: "rgba(199, 210, 254, 0.16)",
+          text: "#f8fafc",
+          subtext: "rgba(241, 245, 249, 0.92)",
+          foot: "rgba(199, 210, 254, 0.62)",
+        },
+        obsidian: {
+          bg1: "#18141c",
+          bg2: "#3b1d2e",
+          artist: "#f9a8d4",
+          border: "rgba(251, 207, 232, 0.15)",
+          divider: "rgba(251, 207, 232, 0.15)",
+          text: "#fdf2f8",
+          subtext: "rgba(253, 242, 248, 0.90)",
+          foot: "rgba(249, 168, 212, 0.58)",
+        },
+        emerald: {
+          bg1: "#0b1917",
+          bg2: "#144336",
+          artist: "#6ee7b7",
+          border: "rgba(167, 243, 208, 0.15)",
+          divider: "rgba(167, 243, 208, 0.16)",
+          text: "#ecfdf5",
+          subtext: "rgba(236, 253, 245, 0.90)",
+          foot: "rgba(110, 231, 183, 0.58)",
+        },
+      };
+
+      const WEB_FAVS_KEY = "mmvs_web_favs_v1";
 
       const state = {
         me: null,
+        botUsername: "mm_videosaver_bot",
         channelUrl: "https://t.me/MelodyScript",
         currentMedia: null,
         searchMode: "youtube",
@@ -1424,6 +1671,11 @@
         pollTimer: null,
         hideBannerTimer: null,
         lastFinishedId: "",
+        cardTheme: "slate",
+        handoffPayload: "",
+        previewAudio: null,
+        playingPreviewUrl: "",
+        playingBtnEl: null,
       };
 
       const $ = (id) => document.getElementById(id);
@@ -1446,7 +1698,25 @@
         toastTimer = setTimeout(() => el.classList.remove("show"), 2700);
       }
 
+      function applyWebTheme(mode) {
+        const isLight = mode === "light";
+        document.documentElement.classList.toggle("light", isLight);
+        try { localStorage.setItem("mmvs_theme", isLight ? "light" : "dark"); } catch (_) {}
+        const ic = $("webThemeIcon");
+        if (ic) {
+          ic.innerHTML = isLight
+            ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+            : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>';
+        }
+      }
+
       function applyTelegramTheme() {
+        if (isWebMode) {
+          let saved = "dark";
+          try { saved = localStorage.getItem("mmvs_theme") || "dark"; } catch (_) {}
+          applyWebTheme(saved);
+          return;
+        }
         if (!tg) return;
         try {
           tg.ready();
@@ -1508,6 +1778,20 @@
         return data;
       }
 
+      async function fetchJsonWithTimeout(url, opts = {}, ms = 4000) {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), ms);
+        try {
+          const r = await fetch(url, { ...opts, signal: ctrl.signal });
+          if (!r.ok) return null;
+          return await r.json();
+        } catch (_) {
+          return null;
+        } finally {
+          clearTimeout(t);
+        }
+      }
+
       function showSubGate() {
         $("mainApp").classList.add("hidden");
         $("bottomNav").classList.add("hidden");
@@ -1522,8 +1806,46 @@
         $("bottomNav").classList.remove("hidden");
       }
 
+      function stopPreviewAudio() {
+        if (state.previewAudio) {
+          try { state.previewAudio.pause(); } catch (_) {}
+          state.previewAudio = null;
+        }
+        if (state.playingBtnEl) {
+          state.playingBtnEl.classList.remove("playing");
+          state.playingBtnEl.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+          state.playingBtnEl = null;
+        }
+        state.playingPreviewUrl = "";
+      }
+
+      function togglePreviewAudio(previewUrl, btnEl) {
+        if (!previewUrl) return;
+        if (state.playingPreviewUrl === previewUrl && state.previewAudio) {
+          stopPreviewAudio();
+          return;
+        }
+        stopPreviewAudio();
+        const audio = new Audio(previewUrl);
+        state.previewAudio = audio;
+        state.playingPreviewUrl = previewUrl;
+        state.playingBtnEl = btnEl;
+        btnEl.classList.add("playing");
+        btnEl.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+        audio.addEventListener("ended", stopPreviewAudio);
+        audio.addEventListener("error", () => {
+          stopPreviewAudio();
+          showToast("Audio preview ဖွင့်မရပါ");
+        });
+        audio.play().catch(() => {
+          stopPreviewAudio();
+          showToast("Audio preview ဖွင့်မရပါ");
+        });
+      }
+
       function switchTab(tab) {
         haptic("light");
+        if (tab !== "search") stopPreviewAudio();
         document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
         const target = $("view-" + tab);
         if (target) target.classList.add("active");
@@ -1543,7 +1865,84 @@
           .replace(/"/g, "&quot;");
       }
 
-      // ---- Live Download Progress Banner & Strict 1-at-a-Time Lock ----
+      function formatMillis(ms) {
+        const total = Math.floor((Number(ms) || 0) / 1000);
+        if (total <= 0) return "";
+        const m = Math.floor(total / 60);
+        const s = total % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function detectPlatform(url) {
+        const u = String(url || "").toLowerCase();
+        if (/youtu\.be|youtube\.com/.test(u)) return { name: "YOUTUBE", isYoutube: true };
+        if (/tiktok\.com/.test(u)) return { name: "TIKTOK", isYoutube: false };
+        if (/spotify\.com/.test(u)) return { name: "SPOTIFY", isYoutube: false };
+        if (/instagram\.com|instagr\.am/.test(u)) return { name: "INSTAGRAM", isYoutube: false };
+        if (/facebook\.com|fb\.watch|fb\.com/.test(u)) return { name: "FACEBOOK", isYoutube: false };
+        if (/twitter\.com|x\.com/.test(u)) return { name: "X / TWITTER", isYoutube: false };
+        if (/pinterest\.|pin\.it/.test(u)) return { name: "PINTEREST", isYoutube: false };
+        if (/soundcloud\.com/.test(u)) return { name: "SOUNDCLOUD", isYoutube: false };
+        return { name: "MEDIA", isYoutube: false };
+      }
+
+      function extractYoutubeId(url) {
+        const m = String(url || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/i);
+        return m ? m[1] : "";
+      }
+
+      // ---- Web Mode Telegram Handoff Sheet ----
+      async function copyTextSafe(text) {
+        if (!text) return false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (_) {}
+        }
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function modeLabelText(mode, quality) {
+        if (mode === "video") return `Video ${quality}p · Telegram 2GB Download`;
+        if (mode === "mp3") return quality === "m4a" ? "Audio M4A · Telegram Download" : `MP3 ${quality}kbps · Telegram Download`;
+        if (mode === "photo") return "Photo / Thumbnail · Telegram Bot";
+        if (mode === "lyrics") return "Full Lyrics · Telegram Bot";
+        if (mode === "summary") return "YouTube Summary (MM) · Telegram Bot";
+        return "Telegram Bot Download";
+      }
+
+      async function openWebTgSheet(payload, title, badgeText) {
+        state.handoffPayload = payload || "";
+        $("webTgBadge").textContent = badgeText || "Telegram Bot · 2GB Fast Download";
+        $("webTgTitle").textContent = title || "Telegram Bot မှာ ဆက်ဒေါင်းမယ်";
+        $("webTgPayloadText").textContent = state.handoffPayload;
+        $("webTgOpenBtn").href = "https://t.me/" + state.botUsername;
+        const copied = await copyTextSafe(state.handoffPayload);
+        $("webTgCopyStatus").textContent = copied
+          ? "✓ Link / စာသားကို Auto-Copy ယူပြီးပါပြီ — Bot Chat ထဲ Paste ချလိုက်ရုံပါပဲ"
+          : "အောက်က Copy ခလုတ်နှိပ်ပြီး Bot Chat ထဲ Paste ချပေးပါ";
+        $("webTgCopyStatus").style.color = copied ? "var(--ok)" : "var(--text-2)";
+        $("webTgSheet").classList.add("open");
+      }
+
+      function closeWebTgSheet() {
+        $("webTgSheet").classList.remove("open");
+      }
+
+      // ---- Live Download Progress Banner & Strict 1-at-a-Time Lock (TG Mode) ----
       function setBusyState(isBusy) {
         state.busy = !!isBusy;
         $("mainApp").classList.toggle("is-busy", state.busy);
@@ -1618,7 +2017,7 @@
       }
 
       function startJobPolling() {
-        if (state.pollTimer) return;
+        if (state.pollTimer || isWebMode) return;
         state.pollTimer = setInterval(async () => {
           try {
             const st = await api("/api/status", {});
@@ -1647,21 +2046,11 @@
         }
       }
 
-      async function inspectUrl(rawUrl) {
-        const url = (rawUrl || "").trim();
-        if (!/^https?:\/\/\S+/i.test(url)) return;
-        $("previewCard").classList.add("hidden");
-        $("inspectLoading").classList.remove("hidden");
-        const data = await api("/api/inspect", { url });
-        $("inspectLoading").classList.add("hidden");
-        if (!data.ok) {
-          showToast(data.error || "Link စစ်မရပါ");
-          return;
-        }
+      function renderMediaPreview(data, fallbackUrl) {
         state.currentMedia = data;
         $("previewPlatform").textContent = data.platform || "MEDIA";
-        $("previewTitle").textContent = data.title || url;
-        $("previewAuthor").textContent = data.author || (data.duration ? data.duration : "Ready to download");
+        $("previewTitle").textContent = data.title || fallbackUrl;
+        $("previewAuthor").textContent = data.author || (data.duration ? data.duration : "Ready to download in Telegram");
         $("ytSummaryBtn").classList.toggle("hidden", !data.is_youtube);
         $("previewFavBtn").classList.remove("active-heart");
 
@@ -1676,7 +2065,66 @@
         $("previewCard").classList.remove("hidden");
       }
 
-      async function triggerDownload(url, mode, quality, title) {
+      async function inspectUrlWeb(url) {
+        // 1) Try optional VPS public inspect endpoint if enabled
+        const pub = await fetchJsonWithTimeout(
+          "/api/public/inspect",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url }),
+          },
+          2500
+        );
+        if (pub && pub.ok) return pub;
+
+        // 2) Client-side platform detection + public oEmbed preview (YouTube, TikTok, Spotify, SoundCloud, Vimeo)
+        const plat = detectPlatform(url);
+        const ytId = plat.isYoutube ? extractYoutubeId(url) : "";
+        const result = {
+          ok: true,
+          platform: plat.name,
+          is_youtube: plat.isYoutube,
+          title: url,
+          author: `${plat.name} · Telegram 2GB Ready`,
+          thumb: ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : "",
+          duration: "",
+        };
+
+        const oembed = await fetchJsonWithTimeout(
+          "https://noembed.com/embed?url=" + encodeURIComponent(url),
+          {},
+          3800
+        );
+        if (oembed && !oembed.error) {
+          if (oembed.title) result.title = oembed.title;
+          if (oembed.author_name) result.author = oembed.author_name;
+          if (oembed.thumbnail_url && !result.thumb) result.thumb = oembed.thumbnail_url;
+        }
+        return result;
+      }
+
+      async function inspectUrl(rawUrl) {
+        const url = (rawUrl || "").trim();
+        if (!/^https?:\/\/\S+/i.test(url)) return;
+        $("previewCard").classList.add("hidden");
+        $("inspectLoading").classList.remove("hidden");
+
+        const data = isWebMode ? await inspectUrlWeb(url) : await api("/api/inspect", { url });
+        $("inspectLoading").classList.add("hidden");
+        if (!data || !data.ok) {
+          showToast((data && data.error) || "Link စစ်မရပါ");
+          return;
+        }
+        renderMediaPreview(data, url);
+      }
+
+      async function triggerDownload(url, mode, quality, title, webPayloadOverride) {
+        if (isWebMode) {
+          const payload = webPayloadOverride || url || title || "";
+          openWebTgSheet(payload, title || payload, modeLabelText(mode, quality));
+          return;
+        }
         if (state.busy) {
           haptic("err");
           showToast("လက်ရှိ ၁ ပုဒ် ဒေါင်းနေဆဲမို့ ပြီးအောင် ခဏစောင့်ပေးပါ");
@@ -1722,6 +2170,53 @@
         $("clearSearchBtn").classList.toggle("hidden", !val);
       }
 
+      async function runSearchWeb(q) {
+        // 1) Try optional VPS public search endpoint if enabled
+        const pub = await fetchJsonWithTimeout(
+          "/api/public/search",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: q, type: state.searchMode }),
+          },
+          2500
+        );
+        if (pub && pub.ok) return pub;
+
+        // 2) By Lyrics mode on Web without public VPS API -> direct Telegram Bot handoff card
+        if (state.searchMode === "lyrics") {
+          return { ok: true, items: [], lyrics_handoff: q };
+        }
+
+        // 3) Free CORS-friendly iTunes Music Search API (Tracks & Artist) with 30s audio previews
+        const base = "https://itunes.apple.com/search?media=music&entity=song&limit=15&term=" + encodeURIComponent(q);
+        const primaryUrl = state.searchMode === "artist" ? base + "&attribute=artistTerm" : base;
+        let res = await fetchJsonWithTimeout(primaryUrl, {}, 5500);
+        if ((!res || !res.results || !res.results.length) && state.searchMode === "artist") {
+          res = await fetchJsonWithTimeout(base, {}, 5500);
+        }
+        if (!res || !Array.isArray(res.results)) {
+          return { ok: false, error: "အင်တာနက်ချိတ်ဆက်မှု စစ်ဆေးပြီး ပြန်ရှာကြည့်ပါ" };
+        }
+        const items = res.results.map((r) => {
+          const title = r.trackName || "Unknown Track";
+          const artist = r.artistName || "";
+          const thumb = (r.artworkUrl100 || "").replace("100x100bb", "300x300bb");
+          const queryText = artist ? `${artist} - ${title}` : title;
+          return {
+            title,
+            channel: artist,
+            duration: formatMillis(r.trackTimeMillis),
+            thumb,
+            url: r.trackViewUrl || queryText,
+            webPayload: queryText,
+            previewUrl: r.previewUrl || "",
+            isItunes: true,
+          };
+        });
+        return { ok: true, items };
+      }
+
       async function runSearch() {
         const q = $("searchInput").value.trim();
         if (q.length < 2) {
@@ -1729,19 +2224,32 @@
           return;
         }
         haptic("light");
+        stopPreviewAudio();
         $("searchInput").blur();
         $("searchEmpty").classList.add("hidden");
         $("searchHintBanner").classList.add("hidden");
         $("searchResults").innerHTML = "";
         $("searchLoading").classList.remove("hidden");
 
-        const data = await api("/api/search", { query: q, type: state.searchMode });
+        const data = isWebMode ? await runSearchWeb(q) : await api("/api/search", { query: q, type: state.searchMode });
         $("searchLoading").classList.add("hidden");
 
-        if (!data.ok) {
+        if (!data || !data.ok) {
           haptic("err");
-          $("searchEmpty").textContent = data.error || "ရှာမတွေ့ပါ";
+          $("searchEmpty").textContent = (data && data.error) || "ရှာမတွေ့ပါ";
           $("searchEmpty").classList.remove("hidden");
+          return;
+        }
+
+        if (data.lyrics_handoff) {
+          $("searchHintBanner").innerHTML =
+            `<div style="font-size:13px;font-weight:650;">AI By-Lyrics ရှာဖွေခြင်း</div>` +
+            `<div style="font-size:12px;color:var(--text-2);margin:4px 0 10px;">သီချင်းစာသားကနေ AI နဲ့ သီချင်းနာမည်ရှာဖို့ Telegram Bot မှာ တိုက်ရိုက်သုံးနိုင်ပါတယ်။</div>` +
+            `<button id="lyricsTgHandoffBtn" class="full-btn" type="button" style="padding:10px 12px;font-size:13px;">စာသား Copy ယူပြီး Telegram Bot မှာ ရှာမယ်</button>`;
+          $("searchHintBanner").classList.remove("hidden");
+          $("lyricsTgHandoffBtn").addEventListener("click", () => {
+            openWebTgSheet(data.lyrics_handoff, "By Lyrics Search", "AI Lyrics Finder · Telegram Bot");
+          });
           return;
         }
 
@@ -1765,21 +2273,30 @@
           const el = document.createElement("div");
           el.className = "track-item";
           const metaParts = [it.channel, it.duration].filter(Boolean).join(" · ");
+          const hasPreview = isWebMode && it.previewUrl;
           el.innerHTML = `
             <div class="track-thumb">
               ${it.thumb ? `<img src="${escHtml(it.thumb)}" alt="" loading="lazy" />` : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`}
             </div>
             <div class="track-info">
               <div class="track-title">${escHtml(it.title)}</div>
-              <div class="track-meta">${escHtml(metaParts || "YouTube")}</div>
+              <div class="track-meta">${escHtml(metaParts || "Music")}</div>
             </div>
             <div class="track-actions">
-              <button class="chip-btn quick-dl dl-action-btn" type="button" title="Download M4A">M4A</button>
+              ${hasPreview ? `<button class="preview-play-btn" type="button" title="30s Preview"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></button>` : ""}
+              <button class="chip-btn quick-dl dl-action-btn" type="button" title="${isWebMode ? "Download in Telegram" : "Download M4A"}">${isWebMode ? "TG" : "M4A"}</button>
             </div>
           `;
+          if (hasPreview) {
+            const playBtn = el.querySelector(".preview-play-btn");
+            playBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              togglePreviewAudio(it.previewUrl, playBtn);
+            });
+          }
           el.querySelector(".quick-dl").addEventListener("click", (ev) => {
             ev.stopPropagation();
-            triggerDownload(it.url, "mp3", "m4a", it.title);
+            triggerDownload(it.url, "mp3", "m4a", it.title, it.webPayload || it.url);
           });
           el.addEventListener("click", () => openTrackSheet(it));
           frag.appendChild(el);
@@ -1801,7 +2318,56 @@
         $("trackSheet").classList.remove("open");
       }
 
-      // ---- Tab 3: Lyric Card Studio ----
+      // ---- Tab 3: Lyric Card Studio (Live Preview + Client-side High-Res PNG Export) ----
+      function applyCardTheme(themeKey) {
+        const key = CARD_THEMES[themeKey] ? themeKey : "slate";
+        state.cardTheme = key;
+        const t = CARD_THEMES[key];
+        const box = $("cardPreviewBox");
+        if (box) {
+          box.style.background = `linear-gradient(145deg, ${t.bg1}, ${t.bg2})`;
+          box.style.borderColor = t.border;
+          box.style.color = t.text;
+        }
+        $("lpArtist").style.color = t.artist;
+        $("lpCols").style.color = t.subtext;
+        $("lpFoot").style.color = t.foot;
+        document.querySelectorAll("#cardThemeSwatches .swatch-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.ctheme === key);
+        });
+      }
+
+      function splitLyricColumns(raw) {
+        const stanzas = raw.split(/
+\s*
++/).filter((s) => s.trim());
+        if (stanzas.length >= 2) {
+          const mid = Math.ceil(stanzas.length / 2);
+          return {
+            twoCol: true,
+            left: stanzas.slice(0, mid).join("
+
+"),
+            right: stanzas.slice(mid).join("
+
+"),
+          };
+        }
+        const lines = raw.split("
+");
+        if (lines.length >= 10) {
+          const mid = Math.ceil(lines.length / 2);
+          return {
+            twoCol: true,
+            left: lines.slice(0, mid).join("
+"),
+            right: lines.slice(mid).join("
+"),
+          };
+        }
+        return { twoCol: false, left: raw, right: "" };
+      }
+
       function updateCardPreview() {
         const title = $("cardTitle").value.trim() || "Song Title";
         const artist = $("cardArtist").value.trim();
@@ -1822,39 +2388,284 @@
           return;
         }
         left.style.opacity = "1";
-        const stanzas = raw.split(/\n\s*\n+/).filter((s) => s.trim());
-        if (stanzas.length >= 2) {
-          const mid = Math.ceil(stanzas.length / 2);
+        const split = splitLyricColumns(raw);
+        if (split.twoCol) {
           cols.classList.remove("single");
-          left.textContent = stanzas.slice(0, mid).join("\n\n");
-          right.textContent = stanzas.slice(mid).join("\n\n");
+          left.textContent = split.left;
+          right.textContent = split.right;
           right.classList.remove("hidden");
         } else {
-          const lines = raw.split("\n");
-          if (lines.length >= 10) {
-            const mid = Math.ceil(lines.length / 2);
-            cols.classList.remove("single");
-            left.textContent = lines.slice(0, mid).join("\n");
-            right.textContent = lines.slice(mid).join("\n");
-            right.classList.remove("hidden");
-          } else {
-            cols.classList.add("single");
-            left.textContent = raw;
-            right.classList.add("hidden");
-          }
+          cols.classList.add("single");
+          left.textContent = split.left;
+          right.classList.add("hidden");
         }
       }
 
-      // ---- Tab 4: Library ----
+      function splitGraphemes(str) {
+        if (typeof Intl !== "undefined" && Intl.Segmenter) {
+          try {
+            const seg = new Intl.Segmenter("my", { granularity: "grapheme" });
+            return Array.from(seg.segment(str), (s) => s.segment);
+          } catch (_) {}
+        }
+        return Array.from(str);
+      }
+
+      function wrapCanvasLine(ctx, text, maxWidth) {
+        if (!text) return [""];
+        if (ctx.measureText(text).width <= maxWidth) return [text];
+        const hasSpaces = /\s/.test(text);
+        const tokens = hasSpaces ? text.split(/(\s+)/) : splitGraphemes(text);
+        const out = [];
+        let cur = "";
+        for (const tok of tokens) {
+          const next = cur + tok;
+          if (cur && ctx.measureText(next).width > maxWidth) {
+            out.push(cur.trimEnd());
+            const trimmed = tok.trimStart();
+            if (ctx.measureText(trimmed).width > maxWidth) {
+              // Grapheme-safe wrap for very long unbroken words / Burmese lines
+              let part = "";
+              for (const g of splitGraphemes(trimmed)) {
+                if (part && ctx.measureText(part + g).width > maxWidth) {
+                  out.push(part);
+                  part = g;
+                } else {
+                  part += g;
+                }
+              }
+              cur = part;
+            } else {
+              cur = trimmed;
+            }
+          } else {
+            cur = next;
+          }
+        }
+        if (cur.trimEnd() || !out.length) out.push(cur.trimEnd());
+        return out;
+      }
+
+      function wrapParagraphs(ctx, text, maxWidth) {
+        const result = [];
+        const rawLines = String(text || "").split("
+");
+        for (const line of rawLines) {
+          if (!line.trim()) {
+            result.push("");
+          } else {
+            result.push(...wrapCanvasLine(ctx, line.trim(), maxWidth));
+          }
+        }
+        return result;
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      async function downloadLyricCardPng(title, artist, lyrics) {
+        const theme = CARD_THEMES[state.cardTheme] || CARD_THEMES.slate;
+        const fontStack = '"Pyidaungsu", "Noto Sans Myanmar", "Padauk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        const W = 1200;
+        const PAD_X = 76;
+        const PAD_TOP = 72;
+        const PAD_BOT = 64;
+        const COL_GAP = 56;
+
+        const split = splitLyricColumns(lyrics);
+        const isTwoCol = split.twoCol;
+
+        // Measure pass
+        const mCanvas = document.createElement("canvas");
+        const mCtx = mCanvas.getContext("2d");
+
+        const titleFont = `700 44px ${fontStack}`;
+        const artistFont = `600 24px ${fontStack}`;
+        const bodyFontSize = isTwoCol ? 23 : 26;
+        const bodyLineH = isTwoCol ? 42 : 46;
+        const bodyFont = `400 ${bodyFontSize}px ${fontStack}`;
+        const footFont = `500 20px ${fontStack}`;
+
+        mCtx.font = titleFont;
+        const titleLines = wrapCanvasLine(mCtx, title, W - PAD_X * 2);
+
+        const artistLines = artist
+          ? artist.split(/
+/).map((s) => s.trim()).filter(Boolean)
+          : [];
+
+        mCtx.font = bodyFont;
+        const colW = isTwoCol ? (W - PAD_X * 2 - COL_GAP) / 2 : (W - PAD_X * 2 - 80);
+        const leftLines = wrapParagraphs(mCtx, split.left, colW);
+        const rightLines = isTwoCol ? wrapParagraphs(mCtx, split.right, colW) : [];
+        const maxBodyLines = Math.max(leftLines.length, rightLines.length, 1);
+
+        const headerH = titleLines.length * 56 + (artistLines.length ? artistLines.length * 34 + 10 : 0);
+        const bodyH = maxBodyLines * bodyLineH;
+        const dividerBlock = 48;
+        const footerBlock = 72;
+        const H = Math.max(720, PAD_TOP + headerH + dividerBlock + bodyH + footerBlock + PAD_BOT);
+
+        // Render pass (2x crisp export capped safely)
+        const scale = H > 2600 ? 1 : 2;
+        const canvas = document.createElement("canvas");
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+
+        // Background gradient
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, theme.bg1);
+        grad.addColorStop(1, theme.bg2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle inner frame
+        drawRoundedRect(ctx, 26, 26, W - 52, H - 52, 28);
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Title
+        let y = PAD_TOP + 36;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = theme.text;
+        ctx.font = titleFont;
+        for (const tl of titleLines) {
+          ctx.fillText(tl, W / 2, y);
+          y += 56;
+        }
+
+        // Artist
+        if (artistLines.length) {
+          y += 4;
+          ctx.fillStyle = theme.artist;
+          ctx.font = artistFont;
+          for (const al of artistLines) {
+            ctx.fillText(al, W / 2, y);
+            y += 34;
+          }
+        }
+
+        // Top Divider
+        y += 14;
+        ctx.strokeStyle = theme.divider;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(PAD_X, y);
+        ctx.lineTo(W - PAD_X, y);
+        ctx.stroke();
+        y += 44;
+
+        // Lyrics Body
+        ctx.fillStyle = theme.subtext;
+        ctx.font = bodyFont;
+        if (isTwoCol) {
+          ctx.textAlign = "left";
+          const leftX = PAD_X;
+          const rightX = PAD_X + colW + COL_GAP;
+          let ly = y;
+          for (const ln of leftLines) {
+            if (ln) ctx.fillText(ln, leftX, ly);
+            ly += bodyLineH;
+          }
+          let ry = y;
+          for (const ln of rightLines) {
+            if (ln) ctx.fillText(ln, rightX, ry);
+            ry += bodyLineH;
+          }
+          // Subtle center vertical hairline
+          ctx.strokeStyle = theme.divider;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(W / 2, y - 22);
+          ctx.lineTo(W / 2, y + bodyH - 18);
+          ctx.stroke();
+        } else {
+          ctx.textAlign = "center";
+          let cy = y;
+          for (const ln of leftLines) {
+            if (ln) ctx.fillText(ln, W / 2, cy);
+            cy += bodyLineH;
+          }
+        }
+
+        // Bottom Divider & Footer
+        const footDividerY = H - PAD_BOT - 44;
+        ctx.strokeStyle = theme.divider;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(PAD_X, footDividerY);
+        ctx.lineTo(W - PAD_X, footDividerY);
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = theme.foot;
+        ctx.font = footFont;
+        const footText = $("lpFoot").textContent.trim() || "t.me/MelodyScript";
+        ctx.fillText(footText, W / 2, footDividerY + 38);
+
+        return new Promise((resolve) => {
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              resolve(false);
+              return;
+            }
+            const safeName = (title || "lyric_card")
+              .replace(/[\/:*?"<>|]+/g, "")
+              .trim()
+              .replace(/\s+/g, "_")
+              .slice(0, 48) || "lyric_card";
+            const a = document.createElement("a");
+            const objUrl = URL.createObjectURL(blob);
+            a.href = objUrl;
+            a.download = `${safeName}_lyric_card.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(objUrl), 2500);
+            resolve(true);
+          }, "image/png");
+        });
+      }
+
+      // ---- Tab 4: Library (Server in TG Mode, LocalStorage in Web Mode) ----
+      function readWebFavs() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(WEB_FAVS_KEY) || "[]");
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function writeWebFavs(arr) {
+        try { localStorage.setItem(WEB_FAVS_KEY, JSON.stringify(arr.slice(0, 100))); } catch (_) {}
+      }
+
       async function loadFavorites() {
         $("favEmpty").classList.add("hidden");
-        $("favLoading").classList.remove("hidden");
-        const data = await api("/api/favorites/list", {});
-        $("favLoading").classList.add("hidden");
-        if (!data.ok) return;
+        if (isWebMode) {
+          state.favorites = readWebFavs();
+          $("statFavorites").textContent = state.favorites.length;
+        } else {
+          $("favLoading").classList.remove("hidden");
+          const data = await api("/api/favorites/list", {});
+          $("favLoading").classList.add("hidden");
+          if (!data.ok) return;
+          state.favorites = data.items || [];
+          $("statFavorites").textContent = state.favorites.length;
+        }
 
-        state.favorites = data.items || [];
-        $("statFavorites").textContent = state.favorites.length;
         const list = $("favList");
         list.innerHTML = "";
 
@@ -1873,10 +2684,10 @@
             </div>
             <div class="track-info">
               <div class="track-title">${escHtml(it.title)}</div>
-              <div class="track-meta">Saved Track</div>
+              <div class="track-meta">${isWebMode ? "Saved in Browser" : "Saved Track"}</div>
             </div>
             <div class="track-actions">
-              <button class="chip-btn fav-dl dl-action-btn" type="button">M4A</button>
+              <button class="chip-btn fav-dl dl-action-btn" type="button">${isWebMode ? "TG" : "M4A"}</button>
               <button class="icon-btn fav-rm" type="button" title="Remove">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
               </button>
@@ -1884,25 +2695,59 @@
           `;
           el.querySelector(".fav-dl").addEventListener("click", (ev) => {
             ev.stopPropagation();
-            triggerDownload(it.url, "mp3", "m4a", it.title);
+            triggerDownload(it.url, "mp3", "m4a", it.title, it.webPayload || it.url);
           });
           el.querySelector(".fav-rm").addEventListener("click", async (ev) => {
             ev.stopPropagation();
             haptic("light");
-            const r = await api("/api/favorites/remove", { id: it.id });
-            if (r.ok) {
+            if (isWebMode) {
+              const next = readWebFavs().filter((x) => x.id !== it.id);
+              writeWebFavs(next);
               showToast("Playlist ထဲမှ ဖျက်လိုက်ပါပြီ");
               loadFavorites();
+            } else {
+              const r = await api("/api/favorites/remove", { id: it.id });
+              if (r.ok) {
+                showToast("Playlist ထဲမှ ဖျက်လိုက်ပါပြီ");
+                loadFavorites();
+              }
             }
           });
-          el.addEventListener("click", () => openTrackSheet({ url: it.url, title: it.title, channel: "Saved Playlist", duration: "" }));
+          el.addEventListener("click", () =>
+            openTrackSheet({
+              url: it.url,
+              webPayload: it.webPayload || it.url,
+              title: it.title,
+              channel: isWebMode ? "Saved in Browser" : "Saved Playlist",
+              duration: "",
+              thumb: it.thumb || "",
+            })
+          );
           frag.appendChild(el);
         });
         list.appendChild(frag);
       }
 
-      async function saveFavorite(url, title) {
+      async function saveFavorite(url, title, thumb, webPayload) {
         haptic("light");
+        if (isWebMode) {
+          const favs = readWebFavs();
+          const key = webPayload || url || title;
+          const exists = favs.some((x) => (x.webPayload || x.url) === key);
+          if (!exists) {
+            favs.unshift({
+              id: "wf_" + Date.now(),
+              url: url || key,
+              webPayload: key,
+              title: title || url || "Saved Item",
+              thumb: thumb || "",
+            });
+            writeWebFavs(favs);
+          }
+          $("statFavorites").textContent = favs.length;
+          showToast(exists ? "Library ထဲမှာ ရှိပြီးသားပါ" : "Browser Library ထဲ သိမ်းလိုက်ပါပြီ");
+          return true;
+        }
         const r = await api("/api/favorites/add", { url, title: title || "" });
         if (r.ok) {
           haptic("ok");
@@ -1920,8 +2765,26 @@
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
       });
 
+      $("webThemeBtn").addEventListener("click", () => {
+        const isLight = document.documentElement.classList.contains("light");
+        applyWebTheme(isLight ? "dark" : "light");
+      });
+
+      $("webBannerCloseBtn").addEventListener("click", () => {
+        $("webModeBanner").classList.add("hidden");
+      });
+
       $("dlBannerCloseBtn").addEventListener("click", () => {
         $("dlBanner").classList.add("hidden");
+      });
+
+      $("webTgCloseBtn").addEventListener("click", closeWebTgSheet);
+      $("webTgSheet").addEventListener("click", (e) => {
+        if (e.target === $("webTgSheet")) closeWebTgSheet();
+      });
+      $("webTgCopyBtn").addEventListener("click", async () => {
+        const ok = await copyTextSafe(state.handoffPayload);
+        showToast(ok ? "Copy ယူပြီးပါပြီ — Telegram Bot Chat ထဲ Paste ချပေးပါ" : "Copy မအောင်မြင်ပါ");
       });
 
       $("urlInput").addEventListener("input", () => {
@@ -1982,7 +2845,6 @@
           return true;
         };
 
-        // 1) Try standard Clipboard API synchronously inside user click gesture first (works on Desktop WebView2 & Mobile)
         if (navigator.clipboard && typeof navigator.clipboard.readText === "function") {
           try {
             const clipTxt = await navigator.clipboard.readText();
@@ -1993,7 +2855,6 @@
           } catch (_) {}
         }
 
-        // 2) Fallback to Telegram WebApp Clipboard API with timeout guard (never hangs silently on Desktop)
         if (tg && typeof tg.readTextFromClipboard === "function") {
           let settled = false;
           const timer = setTimeout(() => {
@@ -2020,7 +2881,6 @@
           }
         }
 
-        // 3) Final fallback: focus input immediately with clear guidance
         $("urlInput").focus();
         showToast("Input ထဲ Ctrl+V (သို့) ဖိနှိပ်ပြီး Paste ချပေးပါ");
       });
@@ -2048,7 +2908,12 @@
       $("previewFavBtn").addEventListener("click", async () => {
         const url = $("urlInput").value.trim();
         if (!url) return;
-        const ok = await saveFavorite(url, state.currentMedia ? state.currentMedia.title : "");
+        const ok = await saveFavorite(
+          url,
+          state.currentMedia ? state.currentMedia.title : "",
+          state.currentMedia ? state.currentMedia.thumb : "",
+          url
+        );
         if (ok) $("previewFavBtn").classList.add("active-heart");
       });
 
@@ -2091,14 +2956,14 @@
       document.querySelectorAll("[data-sheet-mode]").forEach((btn) => {
         btn.addEventListener("click", () => {
           if (!state.sheetTrack) return;
-          if (state.busy) {
+          if (!isWebMode && state.busy) {
             haptic("err");
             showToast("လက်ရှိ ၁ ပုဒ် ဒေါင်းနေဆဲမို့ ပြီးအောင် ခဏစောင့်ပေးပါ");
             return;
           }
           const t = state.sheetTrack;
           closeTrackSheet();
-          triggerDownload(t.url, btn.dataset.sheetMode, btn.dataset.sheetQuality, t.title);
+          triggerDownload(t.url, btn.dataset.sheetMode, btn.dataset.sheetQuality, t.title, t.webPayload || t.url);
         });
       });
 
@@ -2106,11 +2971,18 @@
         if (!state.sheetTrack) return;
         const t = state.sheetTrack;
         closeTrackSheet();
-        await saveFavorite(t.url, t.title);
+        await saveFavorite(t.url, t.title, t.thumb || "", t.webPayload || t.url);
       });
 
       ["cardTitle", "cardArtist", "cardLyrics"].forEach((id) => {
         $(id).addEventListener("input", updateCardPreview);
+      });
+
+      document.querySelectorAll("#cardThemeSwatches .swatch-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          haptic("light");
+          applyCardTheme(btn.dataset.ctheme);
+        });
       });
 
       $("sendCardBtn").addEventListener("click", async () => {
@@ -2124,6 +2996,15 @@
         haptic("light");
         const btn = $("sendCardBtn");
         btn.disabled = true;
+
+        if (isWebMode) {
+          showToast("PNG Lyric Card ဖန်တီးနေပါတယ်...");
+          const ok = await downloadLyricCardPng(title, artist, lyrics);
+          btn.disabled = false;
+          showToast(ok ? "Lyric Card PNG ကို ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ" : "PNG ထုတ်မရပါ");
+          return;
+        }
+
         showToast("Lyric Card ဖန်တီးနေပါတယ်...");
         const data = await api("/api/lyric-card", { title, artist, lyrics });
         btn.disabled = false;
@@ -2142,14 +3023,16 @@
       });
 
       $("copyInviteBtn").addEventListener("click", async () => {
+        if (isWebMode) {
+          const botUrl = "https://t.me/" + state.botUsername;
+          const ok = await copyTextSafe(botUrl);
+          showToast(ok ? "Telegram Bot Link ကို Copy ယူပြီးပါပြီ" : botUrl);
+          return;
+        }
         if (!state.me || !state.me.invite_link) return;
         haptic("ok");
-        try {
-          await navigator.clipboard.writeText(state.me.invite_link);
-          showToast("Invite Link ကို Copy ယူပြီးပါပြီ");
-        } catch (_) {
-          showToast(state.me.invite_link);
-        }
+        const ok = await copyTextSafe(state.me.invite_link);
+        showToast(ok ? "Invite Link ကို Copy ယူပြီးပါပြီ" : state.me.invite_link);
       });
 
       $("joinChannelBtn").addEventListener("click", () => {
@@ -2162,11 +3045,35 @@
       // ---- Bootstrap ----
       async function boot() {
         applyTelegramTheme();
-        if (!initData) {
-          $("browserLanding").classList.remove("hidden");
+        applyCardTheme("slate");
+
+        if (isWebMode) {
+          $("userPill").classList.add("hidden");
+          $("webThemeBtn").classList.remove("hidden");
+          $("webTgTopBtn").classList.remove("hidden");
+          $("webModeBanner").classList.remove("hidden");
+          $("studioSub").textContent = "2-Column PNG Lyric Card ဖန်တီးပြီး တိုက်ရိုက်ဒေါင်းမယ်";
+          $("sendCardBtnText").textContent = "Lyric Card PNG ဒေါင်းမယ်";
+          $("statDownloads").textContent = "2GB";
+          $("statDownloadsLbl").textContent = "Telegram Bot Limit";
+          $("inviteCardTitle").textContent = "Telegram Bot (@mm_videosaver_bot)";
+          $("refCountText").textContent = "2GB Video, MP3, Karaoke, Bass Boost များသုံးရန်";
+          $("copyInviteBtn").textContent = "Copy Bot Link";
+
+          mountCustomLogoIfAvailable(true);
+          showMainApp();
+          loadFavorites();
+
           try {
-            const h = await fetch("/health").then((r) => r.json());
-            if (h && h.bot) $("openTgLink").href = "https://t.me/" + h.bot;
+            const h = await fetchJsonWithTimeout("/health", {}, 3500);
+            if (h && h.bot) {
+              state.botUsername = h.bot;
+              const botUrl = "https://t.me/" + h.bot;
+              $("webTgTopBtn").href = botUrl;
+              $("webTgOpenBtn").href = botUrl;
+              $("openTgLink").href = botUrl;
+              $("inviteCardTitle").textContent = `Telegram Bot (@${h.bot})`;
+            }
           } catch (_) {}
           return;
         }
