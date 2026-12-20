@@ -2780,6 +2780,7 @@
             rel: 0,
             modestbranding: 1,
             enablejsapi: 1,
+            origin: window.location.origin,
             start: resumeAtSec ? Math.floor(resumeAtSec) : 0,
           },
           events: {
@@ -2837,6 +2838,75 @@
           },
         });
         return true;
+      }
+
+      function isAppleMusicUrl(url) {
+        return /^https?:\/\/(?:music|itunes)\.apple\.com\//i.test(String(url || ""));
+      }
+
+      function extractAppleTrackId(url) {
+        const s = String(url || "");
+        const qi = s.match(/[?&]i=(\d{5,})/);
+        if (qi) return qi[1];
+        const pathId = s.match(/\/song\/[^/?#]+\/(\d{5,})/i);
+        if (pathId) return pathId[1];
+        return "";
+      }
+
+      async function resolveItunesPreview(item) {
+        if (!item) return "";
+        if (item.previewUrl) return item.previewUrl;
+        const appleId = extractAppleTrackId(item.url || "");
+        if (appleId) {
+          const lk = await fetchJsonWithTimeout(
+            "https://itunes.apple.com/lookup?id=" + encodeURIComponent(appleId),
+            {},
+            4500
+          );
+          const hit = lk && Array.isArray(lk.results)
+            ? lk.results.find((r) => r && r.previewUrl)
+            : null;
+          if (hit && hit.previewUrl) return hit.previewUrl;
+        }
+        const term = (
+          item.webPayload ||
+          [item.channel, item.title].filter(Boolean).join(" ") ||
+          item.title ||
+          ""
+        ).trim();
+        if (!term || /^https?:\/\//i.test(term)) return "";
+        const sr = await fetchJsonWithTimeout(
+          "https://itunes.apple.com/search?media=music&entity=song&limit=3&term=" + encodeURIComponent(term),
+          {},
+          4500
+        );
+        const hit = sr && Array.isArray(sr.results)
+          ? sr.results.find((r) => r && r.previewUrl)
+          : null;
+        return hit && hit.previewUrl ? hit.previewUrl : "";
+      }
+
+      function backfillWebFavPreview(item, previewUrl) {
+        if (!isWebMode || !item || !previewUrl) return;
+        try {
+          const favs = readWebFavs();
+          let changed = false;
+          for (let i = 0; i < favs.length; i++) {
+            const f = favs[i];
+            if (
+              (item.id && f.id === item.id) ||
+              (item.url && f.url === item.url) ||
+              (item.title && f.title === item.title)
+            ) {
+              if (!f.previewUrl) {
+                f.previewUrl = previewUrl;
+                f.isItunes = true;
+                changed = true;
+              }
+            }
+          }
+          if (changed) writeWebFavs(favs);
+        } catch (_) {}
       }
 
       async function playTrackPreview(item, btnEl, preferredMode, resumeAtSec) {
@@ -2910,23 +2980,40 @@
         document.body.classList.add("has-mini-player");
         syncSaveStreamButtons(item, mode);
 
-        // 1) Direct iTunes 30s audio preview (Web Mode Search) — instant playback
-        if (item.isItunes && item.previewUrl && mode === "audio") {
+        // 1) Direct Audio Preview (iTunes / Saved Browser Library) — instant playback
+        const isAppleTrack = isAppleMusicUrl(item.url || "") || !!item.isItunes;
+        if ((item.previewUrl || isAppleTrack) && !ytId && mode === "audio") {
           updateStreamModeButtons("audio", false);
-          const audio = new Audio(item.previewUrl);
-          audio.preload = "auto";
-          state.previewAudio = audio;
-          state.previewMediaEl = audio;
-          bindMediaElementEvents(audio, reqId, "30s Audio Preview", 0);
-          updateMediaSession(item);
-          audio.play().catch(() => {
+          let audioUrl = item.previewUrl || "";
+          if (!audioUrl) {
+            $("miniPlayerSub").textContent = "သီချင်းနမူနာ ရှာနေပါတယ်...";
+            audioUrl = await resolveItunesPreview(item);
             if (state.streamReqSeq !== reqId) return;
-            updatePlayButtonVisual(false);
-          });
+            if (audioUrl) {
+              item.previewUrl = audioUrl;
+              backfillWebFavPreview(item, audioUrl);
+            }
+          }
+          if (audioUrl) {
+            const audio = new Audio(audioUrl);
+            audio.preload = "auto";
+            state.previewAudio = audio;
+            state.previewMediaEl = audio;
+            bindMediaElementEvents(audio, reqId, "30s Audio Preview", 0);
+            updateMediaSession(item);
+            audio.play().catch(() => {
+              if (state.streamReqSeq !== reqId) return;
+              updatePlayButtonVisual(false);
+              showToast("Audio စဖွင့်ဖို့ ▶ ခလုတ်ကို နှိပ်ပေးပါ");
+            });
+            return;
+          }
+          stopPreviewAudio();
+          showToast("ဒီသီချင်းအတွက် Web Preview မရှိပါ — TG ခလုတ်နဲ့ Bot မှာ ဖွင့်နိုင်ပါတယ်");
           return;
         }
 
-        updateStreamModeButtons(mode, !!(ytId || hasHttpUrl));
+        updateStreamModeButtons(mode, !!(ytId || (hasHttpUrl && !isAppleTrack)));
 
         // 2) YouTube links: Instant ~1s YouTube IFrame API (Audio-only compact bar + 0ms Video toggle!)
         //    Automatically falls back to VPS Stream if Embed is disabled or blocked.
@@ -2938,9 +3025,31 @@
         if (state.streamReqSeq !== reqId) return;
 
         // 3) Non-YouTube links (TikTok, FB, IG, SoundCloud, etc.) or YouTube API fallback -> VPS Stream
-        if (hasHttpUrl) {
+        if (hasHttpUrl && !isAppleTrack) {
           const ok = await startVpsNativeStream(item, mode, reqId, resumeAtSec || 0);
           if (ok) return;
+        }
+
+        // 4) Last-resort iTunes preview lookup by title (e.g. non-URL saved browser items)
+        if (!ytId) {
+          const fallbackAudioUrl = await resolveItunesPreview(item);
+          if (state.streamReqSeq !== reqId) return;
+          if (fallbackAudioUrl) {
+            item.previewUrl = fallbackAudioUrl;
+            backfillWebFavPreview(item, fallbackAudioUrl);
+            updateStreamModeButtons("audio", false);
+            const audio = new Audio(fallbackAudioUrl);
+            audio.preload = "auto";
+            state.previewAudio = audio;
+            state.previewMediaEl = audio;
+            bindMediaElementEvents(audio, reqId, "30s Audio Preview", 0);
+            updateMediaSession(item);
+            audio.play().catch(() => {
+              if (state.streamReqSeq !== reqId) return;
+              updatePlayButtonVisual(false);
+            });
+            return;
+          }
         }
 
         if (state.streamReqSeq !== reqId) return;
@@ -3790,7 +3899,7 @@
             </div>
             <div class="track-info">
               <div class="track-title">${escHtml(it.title)}</div>
-              <div class="track-meta">${isWebMode ? "Saved in Browser" : "Saved Track"}</div>
+              <div class="track-meta">${escHtml(it.channel ? (it.channel + (it.duration ? " · " + it.duration : "")) : (isWebMode ? "Saved in Browser" : "Saved Track"))}</div>
             </div>
             <div class="track-actions">
               ${hasPreview ? `<button class="preview-play-btn fav-play${isPlayingThis ? " playing" : ""}" type="button" title="Play Preview">${isPlayingThis ? PAUSE_ICON_SVG : PLAY_ICON_SVG}</button>` : ""}
@@ -3833,9 +3942,11 @@
               url: it.url,
               webPayload: it.webPayload || it.url,
               title: it.title,
-              channel: isWebMode ? "Saved in Browser" : "Saved Playlist",
-              duration: "",
+              channel: it.channel || (isWebMode ? "Saved in Browser" : "Saved Playlist"),
+              duration: it.duration || "",
               thumb: it.thumb || "",
+              previewUrl: it.previewUrl || "",
+              isItunes: !!it.isItunes,
             })
           );
           frag.appendChild(el);
@@ -3843,22 +3954,33 @@
         list.appendChild(frag);
       }
 
-      async function saveFavorite(url, title, thumb, webPayload) {
+      async function saveFavorite(url, title, thumb, webPayload, extraMeta) {
         haptic("light");
         if (isWebMode) {
+          const meta = extraMeta || {};
           const favs = readWebFavs();
           const key = webPayload || url || title;
-          const exists = favs.some((x) => (x.webPayload || x.url) === key);
-          if (!exists) {
+          const existing = favs.find((x) => (x.webPayload || x.url) === key);
+          if (!existing) {
             favs.unshift({
               id: "wf_" + Date.now(),
               url: url || key,
               webPayload: key,
               title: title || url || "Saved Item",
               thumb: thumb || "",
+              channel: meta.channel || "",
+              duration: meta.duration || "",
+              previewUrl: meta.previewUrl || "",
+              isItunes: !!meta.isItunes,
             });
             writeWebFavs(favs);
+          } else if (meta.previewUrl && !existing.previewUrl) {
+            existing.previewUrl = meta.previewUrl;
+            existing.isItunes = !!meta.isItunes;
+            if (meta.channel && !existing.channel) existing.channel = meta.channel;
+            writeWebFavs(favs);
           }
+          const exists = !!existing;
           $("statFavorites").textContent = favs.length;
           showToast(exists ? "Library ထဲမှာ ရှိပြီးသားပါ" : "Browser Library ထဲ သိမ်းလိုက်ပါပြီ");
           return true;
@@ -4165,7 +4287,7 @@
         if (!state.sheetTrack) return;
         const t = state.sheetTrack;
         closeTrackSheet();
-        await saveFavorite(t.url, t.title, t.thumb || "", t.webPayload || t.url);
+        await saveFavorite(t.url, t.title, t.thumb || "", t.webPayload || t.url, { previewUrl: t.previewUrl || "", isItunes: !!t.isItunes, channel: t.channel || "", duration: t.duration || "" });
       });
 
       ["cardTitle", "cardArtist", "cardLyrics"].forEach((id) => {
