@@ -1371,6 +1371,120 @@
       line-height: 1.55;
     }
 
+    /* Floating Crystal Liquid Glass Mini-Player (YouTube & Audio Preview) */
+    .mini-player-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(82px + var(--safe-bottom));
+      padding: 0 14px;
+      pointer-events: none;
+      z-index: 45;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .mini-player-wrap.hidden {
+      display: none !important;
+    }
+
+    .mini-player {
+      pointer-events: auto;
+      max-width: 440px;
+      margin: 0 auto;
+      border-radius: 20px;
+      background: var(--glass-dock);
+      -webkit-backdrop-filter: blur(6px) saturate(150%);
+      backdrop-filter: blur(6px) saturate(150%);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--glass-rim), 0 14px 34px rgba(0, 0, 0, 0.34);
+      padding: 8px 10px;
+      animation: fadeSlide 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateZ(0);
+    }
+
+    .mini-player-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-player-media {
+      width: 88px;
+      height: 50px;
+      border-radius: 11px;
+      overflow: hidden;
+      background: #060b16;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .mini-player-media iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .mini-player-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .mini-player.expanded .mini-player-row {
+      flex-wrap: wrap;
+    }
+
+    .mini-player.expanded .mini-player-media {
+      width: 100%;
+      height: 206px;
+      border-radius: 14px;
+      order: -1;
+      margin-bottom: 4px;
+    }
+
+    .mini-player-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mini-player-title {
+      font-size: 12.5px;
+      font-weight: 650;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-player-sub {
+      font-size: 11px;
+      color: var(--text-2);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-player-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    body.has-mini-player .app-shell {
+      padding-bottom: calc(184px + var(--safe-bottom));
+    }
+
+    body.has-mini-player .toast {
+      bottom: calc(162px + var(--safe-bottom));
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1696,6 +1810,27 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- Floating Crystal Liquid Glass Mini-Player -->
+  <div id="miniPlayerWrap" class="mini-player-wrap hidden">
+    <div id="miniPlayerCard" class="mini-player">
+      <div class="mini-player-row">
+        <div id="miniPlayerMedia" class="mini-player-media"></div>
+        <div class="mini-player-info">
+          <div id="miniPlayerTitle" class="mini-player-title">Playing...</div>
+          <div id="miniPlayerSub" class="mini-player-sub">Audio Preview</div>
+        </div>
+        <div class="mini-player-controls">
+          <button id="miniPlayerExpandBtn" class="icon-btn hidden" type="button" title="Expand Video" style="width:30px;height:30px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          </button>
+          <button id="miniPlayerCloseBtn" class="icon-btn" type="button" title="Stop" style="width:30px;height:30px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Bottom Navigation Bar -->
@@ -2034,6 +2169,10 @@
         });
       }
 
+      const PLAY_ICON_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+      const STOP_ICON_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>';
+      const PAUSE_ICON_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+
       function stopPreviewAudio() {
         if (state.previewAudio) {
           try { state.previewAudio.pause(); } catch (_) {}
@@ -2041,39 +2180,104 @@
         }
         if (state.playingBtnEl) {
           state.playingBtnEl.classList.remove("playing");
-          state.playingBtnEl.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+          state.playingBtnEl.innerHTML = PLAY_ICON_SVG;
           state.playingBtnEl = null;
         }
         state.playingPreviewUrl = "";
+        const wrap = $("miniPlayerWrap");
+        if (wrap) wrap.classList.add("hidden");
+        const media = $("miniPlayerMedia");
+        if (media) media.innerHTML = "";
+        const card = $("miniPlayerCard");
+        if (card) card.classList.remove("expanded");
+        document.body.classList.remove("has-mini-player");
       }
 
-      function togglePreviewAudio(previewUrl, btnEl) {
-        if (!previewUrl) return;
-        if (state.playingPreviewUrl === previewUrl && state.previewAudio) {
+      async function playTrackPreview(item, btnEl) {
+        if (!item) return;
+        const ytId = extractYoutubeId(item.url || "");
+        const trackKey = item.previewUrl || (ytId ? "yt:" + ytId : (item.url || item.title || ""));
+        if (!trackKey) return;
+
+        // Toggle off if tapping the currently playing track
+        if (state.playingPreviewUrl === trackKey) {
           stopPreviewAudio();
           return;
         }
+
+        haptic("light");
         stopPreviewAudio();
-        const audio = new Audio(previewUrl);
-        state.previewAudio = audio;
-        state.playingPreviewUrl = previewUrl;
-        state.playingBtnEl = btnEl;
-        btnEl.classList.add("playing");
-        btnEl.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
-        audio.addEventListener("ended", stopPreviewAudio);
-        audio.addEventListener("error", () => {
-          stopPreviewAudio();
-          showToast("Audio preview ဖွင့်မရပါ");
-        });
-        audio.play().catch(() => {
-          stopPreviewAudio();
-          showToast("Audio preview ဖွင့်မရပါ");
-        });
+
+        // Case 1: Direct HTML5 30s Audio Preview (iTunes / Web Mode)
+        if (item.previewUrl) {
+          const audio = new Audio(item.previewUrl);
+          state.previewAudio = audio;
+          state.playingPreviewUrl = trackKey;
+          state.playingBtnEl = btnEl;
+          if (btnEl) {
+            btnEl.classList.add("playing");
+            btnEl.innerHTML = PAUSE_ICON_SVG;
+          }
+          $("miniPlayerTitle").textContent = item.title || "Track";
+          $("miniPlayerSub").textContent = (item.channel ? item.channel + " · " : "") + "30s Preview";
+          $("miniPlayerMedia").innerHTML = item.thumb
+            ? `<img src="${escHtml(item.thumb)}" alt="" />`
+            : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
+          $("miniPlayerExpandBtn").classList.add("hidden");
+          $("miniPlayerCard").classList.remove("expanded");
+          $("miniPlayerWrap").classList.remove("hidden");
+          document.body.classList.add("has-mini-player");
+
+          audio.addEventListener("ended", stopPreviewAudio);
+          audio.addEventListener("error", () => {
+            stopPreviewAudio();
+            showToast("Audio preview ဖွင့်မရပါ");
+          });
+          audio.play().catch(() => {
+            stopPreviewAudio();
+            showToast("Audio preview ဖွင့်မရပါ");
+          });
+          return;
+        }
+
+        // Case 2: YouTube Track (Telegram Mini App Search & Library) -> Live Liquid Glass Mini-Player
+        if (ytId) {
+          state.playingPreviewUrl = trackKey;
+          state.playingBtnEl = btnEl;
+          if (btnEl) {
+            btnEl.classList.add("playing");
+            btnEl.innerHTML = STOP_ICON_SVG;
+          }
+          $("miniPlayerTitle").textContent = item.title || "YouTube Audio";
+          $("miniPlayerSub").textContent = (item.channel ? item.channel + " · " : "") + "Playing Preview";
+          $("miniPlayerExpandBtn").classList.remove("hidden");
+          $("miniPlayerCard").classList.remove("expanded");
+          const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
+          $("miniPlayerMedia").innerHTML = `<iframe src="${embedSrc}" title="Preview Player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+          $("miniPlayerWrap").classList.remove("hidden");
+          document.body.classList.add("has-mini-player");
+          return;
+        }
+
+        // Case 3: Fallback iTunes 30s lookup by title for non-YouTube items
+        const q = [item.channel, item.title].filter(Boolean).join(" ").trim();
+        if (!q) return;
+        showToast("သီချင်းနမူနာ ရှာနေပါတယ်...");
+        const res = await fetchJsonWithTimeout(
+          "https://itunes.apple.com/search?media=music&entity=song&limit=1&term=" + encodeURIComponent(q),
+          {},
+          4500
+        );
+        const hit = res && Array.isArray(res.results) ? res.results[0] : null;
+        if (hit && hit.previewUrl) {
+          playTrackPreview({ ...item, previewUrl: hit.previewUrl }, btnEl);
+        } else {
+          showToast("ဒီသီချင်းအတွက် Preview ဖွင့်မရပါ");
+        }
       }
 
       function switchTab(tab) {
         haptic("light");
-        if (tab !== "search") stopPreviewAudio();
         document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
         const target = $("view-" + tab);
         if (target) target.classList.add("active");
@@ -2504,7 +2708,10 @@
           const el = document.createElement("div");
           el.className = "track-item";
           const metaParts = [it.channel, it.duration].filter(Boolean).join(" · ");
-          const hasPreview = isWebMode && it.previewUrl;
+          const ytId = extractYoutubeId(it.url || "");
+          const hasPreview = !!(it.previewUrl || ytId);
+          const trackKey = it.previewUrl || (ytId ? "yt:" + ytId : "");
+          const isPlayingThis = !!(trackKey && state.playingPreviewUrl === trackKey);
           el.innerHTML = `
             <div class="track-thumb">
               ${it.thumb ? `<img src="${escHtml(it.thumb)}" alt="" loading="lazy" />` : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`}
@@ -2514,15 +2721,16 @@
               <div class="track-meta">${escHtml(metaParts || "Music")}</div>
             </div>
             <div class="track-actions">
-              ${hasPreview ? `<button class="preview-play-btn" type="button" title="30s Preview"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></button>` : ""}
+              ${hasPreview ? `<button class="preview-play-btn${isPlayingThis ? " playing" : ""}" type="button" title="Play Preview">${isPlayingThis ? (it.previewUrl ? PAUSE_ICON_SVG : STOP_ICON_SVG) : PLAY_ICON_SVG}</button>` : ""}
               <button class="chip-btn quick-dl dl-action-btn" type="button" title="${isWebMode ? "Download in Telegram" : "Download M4A"}">${isWebMode ? "TG" : "M4A"}</button>
             </div>
           `;
           if (hasPreview) {
             const playBtn = el.querySelector(".preview-play-btn");
+            if (isPlayingThis) state.playingBtnEl = playBtn;
             playBtn.addEventListener("click", (ev) => {
               ev.stopPropagation();
-              togglePreviewAudio(it.previewUrl, playBtn);
+              playTrackPreview(it, playBtn);
             });
           }
           el.querySelector(".quick-dl").addEventListener("click", (ev) => {
@@ -2898,6 +3106,10 @@
         state.favorites.forEach((it) => {
           const el = document.createElement("div");
           el.className = "track-item";
+          const ytId = extractYoutubeId(it.url || "");
+          const hasPreview = !!(it.previewUrl || ytId);
+          const trackKey = it.previewUrl || (ytId ? "yt:" + ytId : "");
+          const isPlayingThis = !!(trackKey && state.playingPreviewUrl === trackKey);
           el.innerHTML = `
             <div class="track-thumb">
               ${it.thumb ? `<img src="${escHtml(it.thumb)}" alt="" loading="lazy" />` : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`}
@@ -2907,12 +3119,21 @@
               <div class="track-meta">${isWebMode ? "Saved in Browser" : "Saved Track"}</div>
             </div>
             <div class="track-actions">
+              ${hasPreview ? `<button class="preview-play-btn fav-play${isPlayingThis ? " playing" : ""}" type="button" title="Play Preview">${isPlayingThis ? (it.previewUrl ? PAUSE_ICON_SVG : STOP_ICON_SVG) : PLAY_ICON_SVG}</button>` : ""}
               <button class="chip-btn fav-dl dl-action-btn" type="button">${isWebMode ? "TG" : "M4A"}</button>
               <button class="icon-btn fav-rm" type="button" title="Remove">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
               </button>
             </div>
           `;
+          if (hasPreview) {
+            const pBtn = el.querySelector(".fav-play");
+            if (isPlayingThis) state.playingBtnEl = pBtn;
+            pBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              playTrackPreview(it, pBtn);
+            });
+          }
           el.querySelector(".fav-dl").addEventListener("click", (ev) => {
             ev.stopPropagation();
             triggerDownload(it.url, "mp3", "m4a", it.title, it.webPayload || it.url);
@@ -2992,6 +3213,16 @@
 
       $("webBannerCloseBtn").addEventListener("click", () => {
         $("webModeBanner").classList.add("hidden");
+      });
+
+      $("miniPlayerCloseBtn").addEventListener("click", () => {
+        haptic("light");
+        stopPreviewAudio();
+      });
+
+      $("miniPlayerExpandBtn").addEventListener("click", () => {
+        haptic("light");
+        $("miniPlayerCard").classList.toggle("expanded");
       });
 
       $("dlBannerCloseBtn").addEventListener("click", () => {
