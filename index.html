@@ -1454,6 +1454,22 @@
       display: none !important;
     }
 
+    /* Keeps YouTube IFrame active & unthrottled in Audio-Only mode with zero visual footprint */
+    .mini-video-stage.audio-hidden {
+      position: absolute !important;
+      top: 0;
+      left: 0;
+      width: 220px !important;
+      height: 124px !important;
+      max-height: 124px !important;
+      margin: 0 !important;
+      border: 0 !important;
+      opacity: 0.001 !important;
+      pointer-events: none !important;
+      clip-path: inset(100%) !important;
+      z-index: -1 !important;
+    }
+
     .mini-video-stage video,
     .mini-video-stage iframe {
       width: 100%;
@@ -2158,6 +2174,10 @@
         streamItem: null,
         streamMode: "audio",
         streamReqSeq: 0,
+        streamWatchdog: null,
+        ytPlayer: null,
+        ytPollTimer: null,
+        ytActiveId: "",
         seeking: false,
       };
 
@@ -2369,16 +2389,82 @@
             artwork: item.thumb ? [{ src: item.thumb, sizes: "512x512", type: "image/jpeg" }] : [],
           });
           navigator.mediaSession.setActionHandler("play", () => {
-            if (state.previewMediaEl) state.previewMediaEl.play().catch(() => {});
+            if (state.ytPlayer) { try { state.ytPlayer.playVideo(); } catch (_) {} }
+            else if (state.previewMediaEl) state.previewMediaEl.play().catch(() => {});
           });
           navigator.mediaSession.setActionHandler("pause", () => {
-            if (state.previewMediaEl) state.previewMediaEl.pause();
+            if (state.ytPlayer) { try { state.ytPlayer.pauseVideo(); } catch (_) {} }
+            else if (state.previewMediaEl) state.previewMediaEl.pause();
           });
           navigator.mediaSession.setActionHandler("stop", () => stopPreviewAudio());
         } catch (_) {}
       }
 
+      let _ytApiPromise = null;
+      function ensureYtApiReady(timeoutMs = 5000) {
+        if (window.YT && typeof window.YT.Player === "function") {
+          return Promise.resolve(true);
+        }
+        if (!_ytApiPromise) {
+          _ytApiPromise = new Promise((resolve) => {
+            let done = false;
+            const finish = (ok) => {
+              if (done) return;
+              done = true;
+              resolve(ok);
+            };
+            const prev = window.onYouTubeIframeAPIReady;
+            window.onYouTubeIframeAPIReady = () => {
+              try { if (typeof prev === "function") prev(); } catch (_) {}
+              finish(true);
+            };
+            if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+              const s = document.createElement("script");
+              s.src = "https://www.youtube.com/iframe_api";
+              s.async = true;
+              s.onerror = () => finish(false);
+              document.head.appendChild(s);
+            }
+            const poll = setInterval(() => {
+              if (window.YT && typeof window.YT.Player === "function") {
+                clearInterval(poll);
+                finish(true);
+              }
+            }, 80);
+            setTimeout(() => {
+              clearInterval(poll);
+              finish(!!(window.YT && typeof window.YT.Player === "function"));
+            }, timeoutMs);
+          });
+        }
+        return _ytApiPromise;
+      }
+
+      // Preload YouTube IFrame API silently at startup so first tap is instant (~1s)
+      setTimeout(() => { ensureYtApiReady(6000); }, 150);
+
+      function clearStreamWatchdog() {
+        if (state.streamWatchdog) {
+          clearTimeout(state.streamWatchdog);
+          state.streamWatchdog = null;
+        }
+      }
+
+      function clearYtPoll() {
+        if (state.ytPollTimer) {
+          clearInterval(state.ytPollTimer);
+          state.ytPollTimer = null;
+        }
+      }
+
       function destroyCurrentMediaElement() {
+        clearStreamWatchdog();
+        clearYtPoll();
+        if (state.ytPlayer) {
+          try { state.ytPlayer.destroy(); } catch (_) {}
+          state.ytPlayer = null;
+        }
+        state.ytActiveId = "";
         if (state.previewAudio) {
           try {
             state.previewAudio.pause();
@@ -2399,6 +2485,7 @@
         if (stage) {
           stage.innerHTML = "";
           stage.classList.add("hidden");
+          stage.classList.remove("audio-hidden");
         }
       }
 
@@ -2424,6 +2511,29 @@
         if (vBtn) vBtn.classList.remove("active-stream");
       }
 
+      function syncSaveStreamButtons(item, mode) {
+        const aBtn = $("previewStreamAudioBtn");
+        const vBtn = $("previewStreamVideoBtn");
+        if (!aBtn || !vBtn) return;
+        const isCurSave = !!item && $("urlInput").value.trim() === (item.url || "");
+        aBtn.classList.toggle("active-stream", isCurSave && mode === "audio");
+        vBtn.classList.toggle("active-stream", isCurSave && mode === "video");
+      }
+
+      function applyYtVisualMode(mode) {
+        state.streamMode = mode;
+        const stage = $("miniVideoStage");
+        if (stage) {
+          stage.classList.remove("hidden");
+          stage.classList.toggle("audio-hidden", mode === "audio");
+        }
+        updateStreamModeButtons(mode, true);
+        syncSaveStreamButtons(state.streamItem, mode);
+        const ch = state.streamItem && (state.streamItem.channel || state.streamItem.author);
+        const label = mode === "video" ? "Video" : "Audio";
+        $("miniPlayerSub").textContent = (ch ? ch + " · " : "") + label;
+      }
+
       function bindMediaElementEvents(mediaEl, reqId, modeLabel, resumeAtSec) {
         const range = $("mpSeekRange");
         const curEl = $("mpTimeCur");
@@ -2437,6 +2547,8 @@
         seekRow.classList.remove("hidden");
 
         let seekApplied = false;
+        let readyFired = false;
+
         const applyResume = () => {
           if (seekApplied || !resumeAtSec || resumeAtSec <= 1) return;
           if (Number.isFinite(mediaEl.duration) && resumeAtSec < mediaEl.duration - 1) {
@@ -2447,20 +2559,39 @@
           }
         };
 
+        const markReady = () => {
+          readyFired = true;
+          clearStreamWatchdog();
+          applyResume();
+          const ch = state.streamItem && (state.streamItem.channel || state.streamItem.author);
+          $("miniPlayerSub").textContent = (ch ? ch + " · " : "") + modeLabel;
+          updatePlayButtonVisual(!mediaEl.paused);
+        };
+
+        clearStreamWatchdog();
+        state.streamWatchdog = setTimeout(() => {
+          if (state.streamReqSeq !== reqId || readyFired) return;
+          updatePlayButtonVisual(false);
+          $("miniPlayerSub").textContent = "ချိတ်ဆက်မှု နှေးနေပါတယ် — ▶ ပြန်နှိပ်စမ်းပါ";
+        }, 12000);
+
         mediaEl.addEventListener("loadedmetadata", () => {
           if (state.streamReqSeq !== reqId) return;
           if (Number.isFinite(mediaEl.duration) && mediaEl.duration > 0) {
             range.max = mediaEl.duration;
             durEl.textContent = fmtSec(mediaEl.duration);
           }
-          applyResume();
+          markReady();
+        });
+
+        mediaEl.addEventListener("loadeddata", () => {
+          if (state.streamReqSeq !== reqId) return;
+          markReady();
         });
 
         mediaEl.addEventListener("canplay", () => {
           if (state.streamReqSeq !== reqId) return;
-          applyResume();
-          const ch = state.streamItem && (state.streamItem.channel || state.streamItem.author);
-          $("miniPlayerSub").textContent = (ch ? ch + " · " : "") + modeLabel;
+          markReady();
         });
 
         mediaEl.addEventListener("waiting", () => {
@@ -2470,6 +2601,8 @@
 
         mediaEl.addEventListener("playing", () => {
           if (state.streamReqSeq !== reqId) return;
+          readyFired = true;
+          clearStreamWatchdog();
           const ch = state.streamItem && (state.streamItem.channel || state.streamItem.author);
           $("miniPlayerSub").textContent = (ch ? ch + " · " : "") + modeLabel;
           updatePlayButtonVisual(true);
@@ -2501,27 +2634,209 @@
 
         mediaEl.addEventListener("error", () => {
           if (state.streamReqSeq !== reqId) return;
-          const ytId = state.streamItem ? extractYoutubeId(state.streamItem.url || "") : "";
-          if (ytId && state.streamMode === "video") {
-            mountYoutubeEmbedFallback(ytId, reqId);
-            return;
-          }
+          clearStreamWatchdog();
           showToast("Stream ဖွင့်မရပါ — ထပ်စမ်းကြည့်ပါ");
           updatePlayButtonVisual(false);
         });
       }
 
-      function mountYoutubeEmbedFallback(ytId, reqId) {
-        if (state.streamReqSeq !== reqId) return;
+      async function startVpsNativeStream(item, mode, reqId, resumeAtSec) {
+        if (state.streamReqSeq !== reqId) return false;
         destroyCurrentMediaElement();
+        $("miniPlayerSub").textContent = mode === "video" ? "Server Video ချိတ်နေပါတယ်..." : "Server Audio ချိတ်နေပါတယ်...";
+        $("mpPlayPauseBtn").classList.remove("hidden");
+        $("mpPlayPauseBtn").innerHTML = '<span class="spinner" style="width:13px;height:13px;border-width:2px;border-color:rgba(0,0,0,0.25);border-top-color:currentColor;"></span>';
+
+        const ctrl = new AbortController();
+        const fetchTimer = setTimeout(() => ctrl.abort(), 14000);
+        try {
+          const resp = await fetch("/api/stream-prepare", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Telegram-Init-Data": initData,
+            },
+            body: JSON.stringify({ url: item.url, mode }),
+            signal: ctrl.signal,
+          });
+          clearTimeout(fetchTimer);
+          let data = null;
+          if (resp.ok) {
+            try { data = await resp.json(); } catch (_) {}
+          }
+          if (state.streamReqSeq !== reqId) return false;
+
+          if (data && data.ok && data.stream_url) {
+            if (data.title && (!item.title || item.title === item.url)) {
+              item.title = data.title;
+              $("miniPlayerTitle").textContent = data.title;
+            }
+            if (data.thumb && !item.thumb) {
+              item.thumb = data.thumb;
+              $("miniPlayerThumb").innerHTML = `<img src="${escHtml(data.thumb)}" alt="" />`;
+            }
+            updateMediaSession(item);
+
+            const actualMode = data.mode === "video" ? "video" : "audio";
+            state.streamMode = actualMode;
+            updateStreamModeButtons(actualMode, true);
+            syncSaveStreamButtons(item, actualMode);
+            $("miniPlayerSub").textContent = actualMode === "video" ? "Video Buffering..." : "Audio Buffering...";
+
+            if (actualMode === "video") {
+              const vid = document.createElement("video");
+              vid.src = data.stream_url;
+              vid.playsInline = true;
+              vid.setAttribute("playsinline", "");
+              vid.setAttribute("webkit-playsinline", "");
+              vid.preload = "auto";
+              vid.controls = false;
+              vid.addEventListener("click", () => {
+                if (vid.paused) vid.play().catch(() => {});
+                else vid.pause();
+              });
+              const stage = $("miniVideoStage");
+              stage.innerHTML = "";
+              stage.classList.remove("audio-hidden", "hidden");
+              stage.appendChild(vid);
+              state.previewMediaEl = vid;
+              bindMediaElementEvents(vid, reqId, "Video Stream", resumeAtSec || 0);
+              vid.play().catch(() => {
+                if (state.streamReqSeq !== reqId) return;
+                updatePlayButtonVisual(false);
+                showToast("Video စဖွင့်ဖို့ ▶ ခလုတ်ကို နှိပ်ပေးပါ");
+              });
+            } else {
+              const audio = new Audio(data.stream_url);
+              audio.preload = "auto";
+              state.previewAudio = audio;
+              state.previewMediaEl = audio;
+              bindMediaElementEvents(audio, reqId, "Audio Stream", resumeAtSec || 0);
+              audio.play().catch(() => {
+                if (state.streamReqSeq !== reqId) return;
+                updatePlayButtonVisual(false);
+                showToast("Audio စဖွင့်ဖို့ ▶ ခလုတ်ကို နှိပ်ပေးပါ");
+              });
+            }
+            return true;
+          }
+        } catch (_) {
+          clearTimeout(fetchTimer);
+        }
+        return false;
+      }
+
+      async function startInstantYoutubePlayer(item, ytId, mode, reqId, resumeAtSec) {
+        const apiReady = await ensureYtApiReady(4500);
+        if (state.streamReqSeq !== reqId) return false;
+        if (!apiReady || !window.YT || typeof window.YT.Player !== "function") {
+          return false;
+        }
+
         const stage = $("miniVideoStage");
-        const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
-        stage.innerHTML = `<iframe src="${embedSrc}" title="YouTube Preview" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+        stage.innerHTML = '<div id="ytPlayerHost" style="width:100%;height:100%;"></div>';
         stage.classList.remove("hidden");
-        $("mpSeekRow").classList.add("hidden");
-        $("mpPlayPauseBtn").classList.add("hidden");
-        $("miniPlayerSub").textContent = "YouTube Embed Player";
-        updateStreamModeButtons("video", false);
+        stage.classList.toggle("audio-hidden", mode === "audio");
+
+        const range = $("mpSeekRange");
+        const curEl = $("mpTimeCur");
+        const durEl = $("mpTimeDur");
+        curEl.textContent = fmtSec(resumeAtSec || 0);
+        durEl.textContent = item.duration || "00:00";
+        range.value = 0;
+        range.max = 100;
+        $("mpSeekRow").classList.remove("hidden");
+
+        let readyFired = false;
+        let fallbackTriggered = false;
+
+        const triggerVpsFallback = async () => {
+          if (fallbackTriggered || state.streamReqSeq !== reqId) return;
+          fallbackTriggered = true;
+          const ok = await startVpsNativeStream(item, state.streamMode, reqId, resumeAtSec || 0);
+          if (!ok && state.streamReqSeq === reqId) {
+            stopPreviewAudio();
+            showToast("ဒီသီချင်း ဖွင့်မရပါ");
+          }
+        };
+
+        // If YouTube IFrame fails to become ready within 6s (e.g. ISP block), auto-fallback to VPS Stream
+        clearStreamWatchdog();
+        state.streamWatchdog = setTimeout(() => {
+          if (state.streamReqSeq === reqId && !readyFired) {
+            triggerVpsFallback();
+          }
+        }, 6000);
+
+        state.ytActiveId = ytId;
+        state.ytPlayer = new window.YT.Player("ytPlayerHost", {
+          videoId: ytId,
+          width: "100%",
+          height: "100%",
+          playerVars: {
+            autoplay: 1,
+            playsinline: 1,
+            controls: 1,
+            rel: 0,
+            modestbranding: 1,
+            enablejsapi: 1,
+            start: resumeAtSec ? Math.floor(resumeAtSec) : 0,
+          },
+          events: {
+            onReady: (ev) => {
+              if (state.streamReqSeq !== reqId) return;
+              readyFired = true;
+              clearStreamWatchdog();
+              applyYtVisualMode(state.streamMode);
+              try {
+                ev.target.unMute();
+                ev.target.playVideo();
+              } catch (_) {}
+              const d = Number(ev.target.getDuration && ev.target.getDuration()) || 0;
+              if (d > 0) {
+                range.max = d;
+                durEl.textContent = fmtSec(d);
+              }
+              updatePlayButtonVisual(true);
+              clearYtPoll();
+              state.ytPollTimer = setInterval(() => {
+                if (state.streamReqSeq !== reqId || !state.ytPlayer || state.seeking) return;
+                try {
+                  const ct = Number(state.ytPlayer.getCurrentTime()) || 0;
+                  const du = Number(state.ytPlayer.getDuration()) || 0;
+                  curEl.textContent = fmtSec(ct);
+                  if (du > 0) {
+                    if (Math.abs(Number(range.max) - du) > 1) {
+                      range.max = du;
+                      durEl.textContent = fmtSec(du);
+                    }
+                    range.value = ct;
+                  }
+                } catch (_) {}
+              }, 400);
+            },
+            onStateChange: (ev) => {
+              if (state.streamReqSeq !== reqId) return;
+              const YTS = window.YT && window.YT.PlayerState;
+              if (!YTS) return;
+              if (ev.data === YTS.PLAYING) {
+                readyFired = true;
+                clearStreamWatchdog();
+                applyYtVisualMode(state.streamMode);
+                updatePlayButtonVisual(true);
+              } else if (ev.data === YTS.PAUSED || ev.data === YTS.ENDED) {
+                updatePlayButtonVisual(false);
+              } else if (ev.data === YTS.BUFFERING) {
+                $("miniPlayerSub").textContent = "Buffering...";
+              }
+            },
+            onError: () => {
+              // Embed disabled (101/150) or playback error -> seamless VPS Stream fallback!
+              triggerVpsFallback();
+            },
+          },
+        });
+        return true;
       }
 
       async function playTrackPreview(item, btnEl, preferredMode, resumeAtSec) {
@@ -2532,7 +2847,27 @@
         const trackKey = item.url || item.previewUrl || item.title || "";
         if (!trackKey) return;
 
-        // If tapping the exact same track button in same mode -> toggle play/pause!
+        // Instant 0ms Audio <-> Video switch on active YouTube player (ZERO reload!)
+        if (ytId && state.ytPlayer && state.ytActiveId === ytId && state.playingPreviewUrl === trackKey) {
+          haptic("light");
+          if (state.streamMode !== mode) {
+            applyYtVisualMode(mode);
+            return;
+          }
+          if (resumeAtSec === undefined) {
+            try {
+              const st = state.ytPlayer.getPlayerState();
+              if (window.YT && st === window.YT.PlayerState.PLAYING) {
+                state.ytPlayer.pauseVideo();
+              } else {
+                state.ytPlayer.playVideo();
+              }
+            } catch (_) {}
+            return;
+          }
+        }
+
+        // Toggle play/pause if tapping exact same HTML5 audio/video stream in same mode
         if (
           resumeAtSec === undefined &&
           state.playingPreviewUrl === trackKey &&
@@ -2562,9 +2897,9 @@
         state.streamItem = item;
         state.streamMode = mode;
 
-        // Show Mini-Player immediately with loading state
+        // Show Mini-Player immediately
         $("miniPlayerTitle").textContent = item.title || "Media Stream";
-        $("miniPlayerSub").textContent = mode === "video" ? "Video Stream ချိတ်နေပါတယ်..." : "Audio Stream ချိတ်နေပါတယ်...";
+        $("miniPlayerSub").textContent = mode === "video" ? "Video ဖွင့်နေပါတယ်..." : "Audio ဖွင့်နေပါတယ်...";
         $("miniPlayerThumb").innerHTML = item.thumb
           ? `<img src="${escHtml(item.thumb)}" alt="" />`
           : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
@@ -2573,17 +2908,9 @@
         $("mpSeekRow").classList.add("hidden");
         $("miniPlayerWrap").classList.remove("hidden");
         document.body.classList.add("has-mini-player");
+        syncSaveStreamButtons(item, mode);
 
-        // Highlight active stream button in Save tab if applicable
-        const aBtn = $("previewStreamAudioBtn");
-        const vBtn = $("previewStreamVideoBtn");
-        if (aBtn && vBtn) {
-          const isCurSave = $("urlInput").value.trim() === (item.url || "");
-          aBtn.classList.toggle("active-stream", isCurSave && mode === "audio");
-          vBtn.classList.toggle("active-stream", isCurSave && mode === "video");
-        }
-
-        // Direct iTunes 30s audio preview (Web Mode Search results) — instant playback
+        // 1) Direct iTunes 30s audio preview (Web Mode Search) — instant playback
         if (item.isItunes && item.previewUrl && mode === "audio") {
           updateStreamModeButtons("audio", false);
           const audio = new Audio(item.previewUrl);
@@ -2599,90 +2926,26 @@
           return;
         }
 
-        updateStreamModeButtons(mode, hasHttpUrl);
+        updateStreamModeButtons(mode, !!(ytId || hasHttpUrl));
 
-        // Primary Engine: VPS Native Audio + Video Stream (/api/stream-prepare -> /api/stream/{token})
-        if (hasHttpUrl) {
-          try {
-            const resp = await fetch("/api/stream-prepare", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "X-Telegram-Init-Data": initData,
-              },
-              body: JSON.stringify({ url: item.url, mode }),
-            });
-            let data = null;
-            if (resp.ok) {
-              try { data = await resp.json(); } catch (_) {}
-            }
-            if (state.streamReqSeq !== reqId) return;
-
-            if (data && data.ok && data.stream_url) {
-              if (data.title && (!item.title || item.title === item.url)) {
-                item.title = data.title;
-                $("miniPlayerTitle").textContent = data.title;
-              }
-              if (data.thumb && !item.thumb) {
-                item.thumb = data.thumb;
-                $("miniPlayerThumb").innerHTML = `<img src="${escHtml(data.thumb)}" alt="" />`;
-              }
-              updateMediaSession(item);
-
-              const actualMode = data.mode === "video" ? "video" : "audio";
-              state.streamMode = actualMode;
-              updateStreamModeButtons(actualMode, true);
-
-              if (actualMode === "video") {
-                const vid = document.createElement("video");
-                vid.src = data.stream_url;
-                vid.playsInline = true;
-                vid.setAttribute("playsinline", "");
-                vid.setAttribute("webkit-playsinline", "");
-                vid.preload = "auto";
-                vid.controls = false;
-                vid.addEventListener("click", () => {
-                  if (vid.paused) vid.play().catch(() => {});
-                  else vid.pause();
-                });
-                const stage = $("miniVideoStage");
-                stage.innerHTML = "";
-                stage.appendChild(vid);
-                stage.classList.remove("hidden");
-                state.previewMediaEl = vid;
-                bindMediaElementEvents(vid, reqId, "Video Stream", resumeAtSec || 0);
-                vid.play().catch(() => {
-                  if (state.streamReqSeq !== reqId) return;
-                  updatePlayButtonVisual(false);
-                  showToast("Video စဖွင့်ဖို့ ▶ ခလုတ်ကို နှိပ်ပေးပါ");
-                });
-              } else {
-                const audio = new Audio(data.stream_url);
-                audio.preload = "auto";
-                state.previewAudio = audio;
-                state.previewMediaEl = audio;
-                bindMediaElementEvents(audio, reqId, "Audio Stream", resumeAtSec || 0);
-                audio.play().catch(() => {
-                  if (state.streamReqSeq !== reqId) return;
-                  updatePlayButtonVisual(false);
-                  showToast("Audio စဖွင့်ဖို့ ▶ ခလုတ်ကို နှိပ်ပေးပါ");
-                });
-              }
-              return;
-            }
-          } catch (_) {}
+        // 2) YouTube links: Instant ~1s YouTube IFrame API (Audio-only compact bar + 0ms Video toggle!)
+        //    Automatically falls back to VPS Stream if Embed is disabled or blocked.
+        if (ytId) {
+          const startedYt = await startInstantYoutubePlayer(item, ytId, mode, reqId, resumeAtSec || 0);
+          if (startedYt) return;
         }
 
         if (state.streamReqSeq !== reqId) return;
 
-        // Graceful Fallback: YouTube Embed Player (if VPS /api/stream-prepare is not installed yet)
-        if (ytId) {
-          mountYoutubeEmbedFallback(ytId, reqId);
-          return;
+        // 3) Non-YouTube links (TikTok, FB, IG, SoundCloud, etc.) or YouTube API fallback -> VPS Stream
+        if (hasHttpUrl) {
+          const ok = await startVpsNativeStream(item, mode, reqId, resumeAtSec || 0);
+          if (ok) return;
         }
 
+        if (state.streamReqSeq !== reqId) return;
         stopPreviewAudio();
-        showToast("VPS မှာ Stream API မတပ်ရသေးပါ သို့မဟုတ် Link ဖွင့်မရပါ");
+        showToast("Stream ဖွင့်မရပါ — ထပ်စမ်းကြည့်ပါ");
       }
 
       function switchTab(tab) {
@@ -3633,6 +3896,17 @@
 
       $("mpPlayPauseBtn").addEventListener("click", () => {
         haptic("light");
+        if (state.ytPlayer) {
+          try {
+            const st = state.ytPlayer.getPlayerState();
+            if (window.YT && st === window.YT.PlayerState.PLAYING) {
+              state.ytPlayer.pauseVideo();
+            } else {
+              state.ytPlayer.playVideo();
+            }
+          } catch (_) {}
+          return;
+        }
         if (!state.previewMediaEl) return;
         if (state.previewMediaEl.paused) {
           state.previewMediaEl.play().catch(() => {});
@@ -3643,12 +3917,22 @@
 
       $("mpModeAudioBtn").addEventListener("click", () => {
         if (!state.streamItem || state.streamMode === "audio") return;
+        haptic("light");
+        if (state.ytPlayer) {
+          applyYtVisualMode("audio");
+          return;
+        }
         const pos = state.previewMediaEl ? (state.previewMediaEl.currentTime || 0) : 0;
         playTrackPreview(state.streamItem, state.playingBtnEl, "audio", pos);
       });
 
       $("mpModeVideoBtn").addEventListener("click", () => {
         if (!state.streamItem || state.streamMode === "video") return;
+        haptic("light");
+        if (state.ytPlayer) {
+          applyYtVisualMode("video");
+          return;
+        }
         const pos = state.previewMediaEl ? (state.previewMediaEl.currentTime || 0) : 0;
         playTrackPreview(state.streamItem, state.playingBtnEl, "video", pos);
       });
@@ -3658,8 +3942,13 @@
         $("mpTimeCur").textContent = fmtSec($("mpSeekRange").value);
       });
       $("mpSeekRange").addEventListener("change", () => {
-        if (state.previewMediaEl && Number.isFinite(Number($("mpSeekRange").value))) {
-          try { state.previewMediaEl.currentTime = Number($("mpSeekRange").value); } catch (_) {}
+        const targetSec = Number($("mpSeekRange").value);
+        if (Number.isFinite(targetSec)) {
+          if (state.ytPlayer) {
+            try { state.ytPlayer.seekTo(targetSec, true); } catch (_) {}
+          } else if (state.previewMediaEl) {
+            try { state.previewMediaEl.currentTime = targetSec; } catch (_) {}
+          }
         }
         state.seeking = false;
       });
