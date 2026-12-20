@@ -1371,7 +1371,41 @@
       line-height: 1.55;
     }
 
-    /* Floating Crystal Liquid Glass Mini-Player (YouTube & Audio Preview) */
+    /* Save Tab Stream Pill Bar */
+    .preview-stream-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stream-launch-btn {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--glass-bg-soft);
+      box-shadow: var(--glass-rim-soft);
+      border-radius: 13px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .stream-launch-btn:active { transform: scale(0.96); }
+    .stream-launch-btn:hover { border-color: var(--border-strong); }
+    .stream-launch-btn.active-stream {
+      border-color: rgba(56, 189, 248, 0.72);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(99, 102, 241, 0.14));
+    }
+
+    /* Floating Crystal Liquid Glass Audio + Video Stream Mini-Player */
     .mini-player-wrap {
       position: fixed;
       left: 0;
@@ -1391,60 +1425,70 @@
       pointer-events: auto;
       max-width: 440px;
       margin: 0 auto;
-      border-radius: 20px;
+      border-radius: 22px;
       background: var(--glass-dock);
-      -webkit-backdrop-filter: blur(6px) saturate(150%);
-      backdrop-filter: blur(6px) saturate(150%);
+      -webkit-backdrop-filter: blur(8px) saturate(160%);
+      backdrop-filter: blur(8px) saturate(160%);
       border: 1px solid var(--border-strong);
-      box-shadow: var(--glass-rim), 0 14px 34px rgba(0, 0, 0, 0.34);
-      padding: 8px 10px;
+      box-shadow: var(--glass-rim), 0 16px 38px rgba(0, 0, 0, 0.38);
+      padding: 9px 11px;
       animation: fadeSlide 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       transform: translateZ(0);
     }
 
-    .mini-player-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .mini-player-media {
-      width: 88px;
-      height: 50px;
-      border-radius: 11px;
+    .mini-video-stage {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 235px;
+      border-radius: 14px;
       overflow: hidden;
-      background: #060b16;
+      background: #040711;
       border: 1px solid var(--border);
-      flex-shrink: 0;
+      margin-bottom: 8px;
       position: relative;
       display: grid;
       place-items: center;
     }
 
-    .mini-player-media iframe {
+    .mini-video-stage.hidden {
+      display: none !important;
+    }
+
+    .mini-video-stage video,
+    .mini-video-stage iframe {
       width: 100%;
       height: 100%;
       border: 0;
       display: block;
+      object-fit: contain;
+      background: #000;
     }
 
-    .mini-player-media img {
+    .mini-player-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .mini-player-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      overflow: hidden;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      color: var(--text-2);
+      position: relative;
+    }
+
+    .mini-player-thumb img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-    }
-
-    .mini-player.expanded .mini-player-row {
-      flex-wrap: wrap;
-    }
-
-    .mini-player.expanded .mini-player-media {
-      width: 100%;
-      height: 206px;
-      border-radius: 14px;
-      order: -1;
-      margin-bottom: 4px;
     }
 
     .mini-player-info {
@@ -1455,7 +1499,7 @@
     .mini-player-title {
       font-size: 12.5px;
       font-weight: 650;
-      line-height: 1.3;
+      line-height: 1.28;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1477,12 +1521,104 @@
       flex-shrink: 0;
     }
 
+    .mp-mode-switch {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mp-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 10.5px;
+      font-weight: 650;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .mp-mode-btn.active {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+    }
+
+    .mp-play-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition: transform 0.14s ease;
+    }
+
+    .mp-play-btn:active { transform: scale(0.92); }
+
+    .mp-seek-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 7px;
+    }
+
+    .mp-seek-row.hidden {
+      display: none !important;
+    }
+
+    .mp-time {
+      font-size: 10.5px;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+      min-width: 34px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .mp-range {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      outline: none;
+      cursor: pointer;
+      accent-color: var(--accent);
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    html.light .mp-range {
+      background: rgba(15, 23, 42, 0.16);
+    }
+
+    .mp-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+      cursor: pointer;
+    }
+
     body.has-mini-player .app-shell {
-      padding-bottom: calc(184px + var(--safe-bottom));
+      padding-bottom: calc(206px + var(--safe-bottom));
     }
 
     body.has-mini-player .toast {
-      bottom: calc(162px + var(--safe-bottom));
+      bottom: calc(184px + var(--safe-bottom));
     }
 
     .hidden { display: none !important; }
@@ -1626,6 +1762,16 @@
         </div>
 
         <div class="preview-body">
+          <div class="preview-stream-bar">
+            <button id="previewStreamAudioBtn" class="stream-launch-btn" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <span>Audio Stream</span>
+            </button>
+            <button id="previewStreamVideoBtn" class="stream-launch-btn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+              <span>Video Stream</span>
+            </button>
+          </div>
           <div class="segmented" id="formatSeg">
             <div class="seg-liquid-pill"></div>
             <button class="seg-item active" type="button" data-fmt="video">Video</button>
@@ -1812,23 +1958,33 @@
     </section>
   </div>
 
-  <!-- Floating Crystal Liquid Glass Mini-Player -->
+  <!-- Floating Crystal Liquid Glass Audio + Video Stream Mini-Player -->
   <div id="miniPlayerWrap" class="mini-player-wrap hidden">
     <div id="miniPlayerCard" class="mini-player">
+      <div id="miniVideoStage" class="mini-video-stage hidden"></div>
       <div class="mini-player-row">
-        <div id="miniPlayerMedia" class="mini-player-media"></div>
+        <div id="miniPlayerThumb" class="mini-player-thumb"></div>
         <div class="mini-player-info">
           <div id="miniPlayerTitle" class="mini-player-title">Playing...</div>
-          <div id="miniPlayerSub" class="mini-player-sub">Audio Preview</div>
+          <div id="miniPlayerSub" class="mini-player-sub">Audio Stream</div>
         </div>
         <div class="mini-player-controls">
-          <button id="miniPlayerExpandBtn" class="icon-btn hidden" type="button" title="Expand Video" style="width:30px;height:30px;">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <div id="mpModeSwitch" class="mp-mode-switch">
+            <button id="mpModeAudioBtn" class="mp-mode-btn active" type="button">Audio</button>
+            <button id="mpModeVideoBtn" class="mp-mode-btn" type="button">Video</button>
+          </div>
+          <button id="mpPlayPauseBtn" class="mp-play-btn" type="button" title="Play / Pause">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
           </button>
-          <button id="miniPlayerCloseBtn" class="icon-btn" type="button" title="Stop" style="width:30px;height:30px;">
+          <button id="miniPlayerCloseBtn" class="icon-btn" type="button" title="Close Player" style="width:30px;height:30px;">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
+      </div>
+      <div id="mpSeekRow" class="mp-seek-row hidden">
+        <span id="mpTimeCur" class="mp-time">00:00</span>
+        <input id="mpSeekRange" class="mp-range" type="range" min="0" max="100" step="0.1" value="0" />
+        <span id="mpTimeDur" class="mp-time">00:00</span>
       </div>
     </div>
   </div>
@@ -1996,8 +2152,13 @@
         cardTheme: "slate",
         handoffPayload: "",
         previewAudio: null,
+        previewMediaEl: null,
         playingPreviewUrl: "",
         playingBtnEl: null,
+        streamItem: null,
+        streamMode: "audio",
+        streamReqSeq: 0,
+        seeking: false,
       };
 
       const $ = (id) => document.getElementById(id);
@@ -2173,107 +2334,355 @@
       const STOP_ICON_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>';
       const PAUSE_ICON_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
 
-      function stopPreviewAudio() {
+      function fmtSec(sec) {
+        const s = Math.floor(Number(sec) || 0);
+        if (!Number.isFinite(s) || s < 0) return "00:00";
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+        return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+      }
+
+      function updatePlayButtonVisual(isPlaying) {
+        const mpBtn = $("mpPlayPauseBtn");
+        if (mpBtn) mpBtn.innerHTML = isPlaying ? PAUSE_ICON_SVG : PLAY_ICON_SVG;
+        if (state.playingBtnEl) {
+          state.playingBtnEl.classList.toggle("playing", isPlaying);
+          state.playingBtnEl.innerHTML = isPlaying ? PAUSE_ICON_SVG : PLAY_ICON_SVG;
+        }
+      }
+
+      function updateStreamModeButtons(mode, allowToggle) {
+        const sw = $("mpModeSwitch");
+        if (sw) sw.classList.toggle("hidden", !allowToggle);
+        $("mpModeAudioBtn").classList.toggle("active", mode === "audio");
+        $("mpModeVideoBtn").classList.toggle("active", mode === "video");
+      }
+
+      function updateMediaSession(item) {
+        if (!("mediaSession" in navigator) || !item) return;
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: item.title || "MM Video Saver",
+            artist: item.channel || item.author || "mmvideosaver.online",
+            artwork: item.thumb ? [{ src: item.thumb, sizes: "512x512", type: "image/jpeg" }] : [],
+          });
+          navigator.mediaSession.setActionHandler("play", () => {
+            if (state.previewMediaEl) state.previewMediaEl.play().catch(() => {});
+          });
+          navigator.mediaSession.setActionHandler("pause", () => {
+            if (state.previewMediaEl) state.previewMediaEl.pause();
+          });
+          navigator.mediaSession.setActionHandler("stop", () => stopPreviewAudio());
+        } catch (_) {}
+      }
+
+      function destroyCurrentMediaElement() {
         if (state.previewAudio) {
-          try { state.previewAudio.pause(); } catch (_) {}
+          try {
+            state.previewAudio.pause();
+            state.previewAudio.removeAttribute("src");
+            state.previewAudio.load();
+          } catch (_) {}
           state.previewAudio = null;
         }
+        if (state.previewMediaEl) {
+          try {
+            state.previewMediaEl.pause();
+            state.previewMediaEl.removeAttribute("src");
+            state.previewMediaEl.load();
+          } catch (_) {}
+          state.previewMediaEl = null;
+        }
+        const stage = $("miniVideoStage");
+        if (stage) {
+          stage.innerHTML = "";
+          stage.classList.add("hidden");
+        }
+      }
+
+      function stopPreviewAudio() {
+        state.streamReqSeq += 1;
+        destroyCurrentMediaElement();
         if (state.playingBtnEl) {
           state.playingBtnEl.classList.remove("playing");
           state.playingBtnEl.innerHTML = PLAY_ICON_SVG;
           state.playingBtnEl = null;
         }
         state.playingPreviewUrl = "";
+        state.streamItem = null;
+        state.seeking = false;
         const wrap = $("miniPlayerWrap");
         if (wrap) wrap.classList.add("hidden");
-        const media = $("miniPlayerMedia");
-        if (media) media.innerHTML = "";
-        const card = $("miniPlayerCard");
-        if (card) card.classList.remove("expanded");
+        const seekRow = $("mpSeekRow");
+        if (seekRow) seekRow.classList.add("hidden");
         document.body.classList.remove("has-mini-player");
+        const aBtn = $("previewStreamAudioBtn");
+        const vBtn = $("previewStreamVideoBtn");
+        if (aBtn) aBtn.classList.remove("active-stream");
+        if (vBtn) vBtn.classList.remove("active-stream");
       }
 
-      async function playTrackPreview(item, btnEl) {
+      function bindMediaElementEvents(mediaEl, reqId, modeLabel, resumeAtSec) {
+        const range = $("mpSeekRange");
+        const curEl = $("mpTimeCur");
+        const durEl = $("mpTimeDur");
+        const seekRow = $("mpSeekRow");
+
+        curEl.textContent = fmtSec(resumeAtSec || 0);
+        durEl.textContent = "00:00";
+        range.value = 0;
+        range.max = 100;
+        seekRow.classList.remove("hidden");
+
+        let seekApplied = false;
+        const applyResume = () => {
+          if (seekApplied || !resumeAtSec || resumeAtSec <= 1) return;
+          if (Number.isFinite(mediaEl.duration) && resumeAtSec < mediaEl.duration - 1) {
+            try {
+              mediaEl.currentTime = resumeAtSec;
+              seekApplied = true;
+            } catch (_) {}
+          }
+        };
+
+        mediaEl.addEventListener("loadedmetadata", () => {
+          if (state.streamReqSeq !== reqId) return;
+          if (Number.isFinite(mediaEl.duration) && mediaEl.duration > 0) {
+            range.max = mediaEl.duration;
+            durEl.textContent = fmtSec(mediaEl.duration);
+          }
+          applyResume();
+        });
+
+        mediaEl.addEventListener("canplay", () => {
+          if (state.streamReqSeq !== reqId) return;
+          applyResume();
+          const ch = state.streamItem && (state.streamItem.channel || state.streamItem.author);
+          $("miniPlayerSub").textContent = (ch ? ch + " · " : "") + modeLabel;
+        });
+
+        mediaEl.addEventListener("waiting", () => {
+          if (state.streamReqSeq !== reqId) return;
+          $("miniPlayerSub").textContent = "Buffering...";
+        });
+
+        mediaEl.addEventListener("playing", () => {
+          if (state.streamReqSeq !== reqId) return;
+          const ch = state.streamItem && (state.streamItem.channel || state.streamItem.author);
+          $("miniPlayerSub").textContent = (ch ? ch + " · " : "") + modeLabel;
+          updatePlayButtonVisual(true);
+        });
+
+        mediaEl.addEventListener("pause", () => {
+          if (state.streamReqSeq !== reqId) return;
+          updatePlayButtonVisual(false);
+        });
+
+        mediaEl.addEventListener("timeupdate", () => {
+          if (state.streamReqSeq !== reqId || state.seeking) return;
+          const ct = mediaEl.currentTime || 0;
+          const du = mediaEl.duration || 0;
+          curEl.textContent = fmtSec(ct);
+          if (Number.isFinite(du) && du > 0) {
+            if (Math.abs(Number(range.max) - du) > 1) {
+              range.max = du;
+              durEl.textContent = fmtSec(du);
+            }
+            range.value = ct;
+          }
+        });
+
+        mediaEl.addEventListener("ended", () => {
+          if (state.streamReqSeq !== reqId) return;
+          updatePlayButtonVisual(false);
+        });
+
+        mediaEl.addEventListener("error", () => {
+          if (state.streamReqSeq !== reqId) return;
+          const ytId = state.streamItem ? extractYoutubeId(state.streamItem.url || "") : "";
+          if (ytId && state.streamMode === "video") {
+            mountYoutubeEmbedFallback(ytId, reqId);
+            return;
+          }
+          showToast("Stream ဖွင့်မရပါ — ထပ်စမ်းကြည့်ပါ");
+          updatePlayButtonVisual(false);
+        });
+      }
+
+      function mountYoutubeEmbedFallback(ytId, reqId) {
+        if (state.streamReqSeq !== reqId) return;
+        destroyCurrentMediaElement();
+        const stage = $("miniVideoStage");
+        const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
+        stage.innerHTML = `<iframe src="${embedSrc}" title="YouTube Preview" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+        stage.classList.remove("hidden");
+        $("mpSeekRow").classList.add("hidden");
+        $("mpPlayPauseBtn").classList.add("hidden");
+        $("miniPlayerSub").textContent = "YouTube Embed Player";
+        updateStreamModeButtons("video", false);
+      }
+
+      async function playTrackPreview(item, btnEl, preferredMode, resumeAtSec) {
         if (!item) return;
+        const mode = preferredMode === "video" ? "video" : "audio";
         const ytId = extractYoutubeId(item.url || "");
-        const trackKey = item.previewUrl || (ytId ? "yt:" + ytId : (item.url || item.title || ""));
+        const hasHttpUrl = /^https?:\/\/\S+/i.test(item.url || "");
+        const trackKey = item.url || item.previewUrl || item.title || "";
         if (!trackKey) return;
 
-        // Toggle off if tapping the currently playing track
-        if (state.playingPreviewUrl === trackKey) {
-          stopPreviewAudio();
+        // If tapping the exact same track button in same mode -> toggle play/pause!
+        if (
+          resumeAtSec === undefined &&
+          state.playingPreviewUrl === trackKey &&
+          state.streamMode === mode &&
+          state.previewMediaEl
+        ) {
+          haptic("light");
+          if (state.previewMediaEl.paused) {
+            state.previewMediaEl.play().catch(() => {});
+          } else {
+            state.previewMediaEl.pause();
+          }
           return;
         }
 
         haptic("light");
-        stopPreviewAudio();
+        const reqId = ++state.streamReqSeq;
+        destroyCurrentMediaElement();
 
-        // Case 1: Direct HTML5 30s Audio Preview (iTunes / Web Mode)
-        if (item.previewUrl) {
+        if (state.playingBtnEl && state.playingBtnEl !== btnEl) {
+          state.playingBtnEl.classList.remove("playing");
+          state.playingBtnEl.innerHTML = PLAY_ICON_SVG;
+        }
+
+        state.playingPreviewUrl = trackKey;
+        state.playingBtnEl = btnEl || state.playingBtnEl;
+        state.streamItem = item;
+        state.streamMode = mode;
+
+        // Show Mini-Player immediately with loading state
+        $("miniPlayerTitle").textContent = item.title || "Media Stream";
+        $("miniPlayerSub").textContent = mode === "video" ? "Video Stream ချိတ်နေပါတယ်..." : "Audio Stream ချိတ်နေပါတယ်...";
+        $("miniPlayerThumb").innerHTML = item.thumb
+          ? `<img src="${escHtml(item.thumb)}" alt="" />`
+          : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
+        $("mpPlayPauseBtn").classList.remove("hidden");
+        $("mpPlayPauseBtn").innerHTML = '<span class="spinner" style="width:13px;height:13px;border-width:2px;border-color:rgba(0,0,0,0.25);border-top-color:currentColor;"></span>';
+        $("mpSeekRow").classList.add("hidden");
+        $("miniPlayerWrap").classList.remove("hidden");
+        document.body.classList.add("has-mini-player");
+
+        // Highlight active stream button in Save tab if applicable
+        const aBtn = $("previewStreamAudioBtn");
+        const vBtn = $("previewStreamVideoBtn");
+        if (aBtn && vBtn) {
+          const isCurSave = $("urlInput").value.trim() === (item.url || "");
+          aBtn.classList.toggle("active-stream", isCurSave && mode === "audio");
+          vBtn.classList.toggle("active-stream", isCurSave && mode === "video");
+        }
+
+        // Direct iTunes 30s audio preview (Web Mode Search results) — instant playback
+        if (item.isItunes && item.previewUrl && mode === "audio") {
+          updateStreamModeButtons("audio", false);
           const audio = new Audio(item.previewUrl);
+          audio.preload = "auto";
           state.previewAudio = audio;
-          state.playingPreviewUrl = trackKey;
-          state.playingBtnEl = btnEl;
-          if (btnEl) {
-            btnEl.classList.add("playing");
-            btnEl.innerHTML = PAUSE_ICON_SVG;
-          }
-          $("miniPlayerTitle").textContent = item.title || "Track";
-          $("miniPlayerSub").textContent = (item.channel ? item.channel + " · " : "") + "30s Preview";
-          $("miniPlayerMedia").innerHTML = item.thumb
-            ? `<img src="${escHtml(item.thumb)}" alt="" />`
-            : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
-          $("miniPlayerExpandBtn").classList.add("hidden");
-          $("miniPlayerCard").classList.remove("expanded");
-          $("miniPlayerWrap").classList.remove("hidden");
-          document.body.classList.add("has-mini-player");
-
-          audio.addEventListener("ended", stopPreviewAudio);
-          audio.addEventListener("error", () => {
-            stopPreviewAudio();
-            showToast("Audio preview ဖွင့်မရပါ");
-          });
+          state.previewMediaEl = audio;
+          bindMediaElementEvents(audio, reqId, "30s Audio Preview", 0);
+          updateMediaSession(item);
           audio.play().catch(() => {
-            stopPreviewAudio();
-            showToast("Audio preview ဖွင့်မရပါ");
+            if (state.streamReqSeq !== reqId) return;
+            updatePlayButtonVisual(false);
           });
           return;
         }
 
-        // Case 2: YouTube Track (Telegram Mini App Search & Library) -> Live Liquid Glass Mini-Player
+        updateStreamModeButtons(mode, hasHttpUrl);
+
+        // Primary Engine: VPS Native Audio + Video Stream (/api/stream-prepare -> /api/stream/{token})
+        if (hasHttpUrl) {
+          try {
+            const resp = await fetch("/api/stream-prepare", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Telegram-Init-Data": initData,
+              },
+              body: JSON.stringify({ url: item.url, mode }),
+            });
+            let data = null;
+            if (resp.ok) {
+              try { data = await resp.json(); } catch (_) {}
+            }
+            if (state.streamReqSeq !== reqId) return;
+
+            if (data && data.ok && data.stream_url) {
+              if (data.title && (!item.title || item.title === item.url)) {
+                item.title = data.title;
+                $("miniPlayerTitle").textContent = data.title;
+              }
+              if (data.thumb && !item.thumb) {
+                item.thumb = data.thumb;
+                $("miniPlayerThumb").innerHTML = `<img src="${escHtml(data.thumb)}" alt="" />`;
+              }
+              updateMediaSession(item);
+
+              const actualMode = data.mode === "video" ? "video" : "audio";
+              state.streamMode = actualMode;
+              updateStreamModeButtons(actualMode, true);
+
+              if (actualMode === "video") {
+                const vid = document.createElement("video");
+                vid.src = data.stream_url;
+                vid.playsInline = true;
+                vid.setAttribute("playsinline", "");
+                vid.setAttribute("webkit-playsinline", "");
+                vid.preload = "auto";
+                vid.controls = false;
+                vid.addEventListener("click", () => {
+                  if (vid.paused) vid.play().catch(() => {});
+                  else vid.pause();
+                });
+                const stage = $("miniVideoStage");
+                stage.innerHTML = "";
+                stage.appendChild(vid);
+                stage.classList.remove("hidden");
+                state.previewMediaEl = vid;
+                bindMediaElementEvents(vid, reqId, "Video Stream", resumeAtSec || 0);
+                vid.play().catch(() => {
+                  if (state.streamReqSeq !== reqId) return;
+                  updatePlayButtonVisual(false);
+                  showToast("Video စဖွင့်ဖို့ ▶ ခလုတ်ကို နှိပ်ပေးပါ");
+                });
+              } else {
+                const audio = new Audio(data.stream_url);
+                audio.preload = "auto";
+                state.previewAudio = audio;
+                state.previewMediaEl = audio;
+                bindMediaElementEvents(audio, reqId, "Audio Stream", resumeAtSec || 0);
+                audio.play().catch(() => {
+                  if (state.streamReqSeq !== reqId) return;
+                  updatePlayButtonVisual(false);
+                  showToast("Audio စဖွင့်ဖို့ ▶ ခလုတ်ကို နှိပ်ပေးပါ");
+                });
+              }
+              return;
+            }
+          } catch (_) {}
+        }
+
+        if (state.streamReqSeq !== reqId) return;
+
+        // Graceful Fallback: YouTube Embed Player (if VPS /api/stream-prepare is not installed yet)
         if (ytId) {
-          state.playingPreviewUrl = trackKey;
-          state.playingBtnEl = btnEl;
-          if (btnEl) {
-            btnEl.classList.add("playing");
-            btnEl.innerHTML = STOP_ICON_SVG;
-          }
-          $("miniPlayerTitle").textContent = item.title || "YouTube Audio";
-          $("miniPlayerSub").textContent = (item.channel ? item.channel + " · " : "") + "Playing Preview";
-          $("miniPlayerExpandBtn").classList.remove("hidden");
-          $("miniPlayerCard").classList.remove("expanded");
-          const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
-          $("miniPlayerMedia").innerHTML = `<iframe src="${embedSrc}" title="Preview Player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
-          $("miniPlayerWrap").classList.remove("hidden");
-          document.body.classList.add("has-mini-player");
+          mountYoutubeEmbedFallback(ytId, reqId);
           return;
         }
 
-        // Case 3: Fallback iTunes 30s lookup by title for non-YouTube items
-        const q = [item.channel, item.title].filter(Boolean).join(" ").trim();
-        if (!q) return;
-        showToast("သီချင်းနမူနာ ရှာနေပါတယ်...");
-        const res = await fetchJsonWithTimeout(
-          "https://itunes.apple.com/search?media=music&entity=song&limit=1&term=" + encodeURIComponent(q),
-          {},
-          4500
-        );
-        const hit = res && Array.isArray(res.results) ? res.results[0] : null;
-        if (hit && hit.previewUrl) {
-          playTrackPreview({ ...item, previewUrl: hit.previewUrl }, btnEl);
-        } else {
-          showToast("ဒီသီချင်းအတွက် Preview ဖွင့်မရပါ");
-        }
+        stopPreviewAudio();
+        showToast("VPS မှာ Stream API မတပ်ရသေးပါ သို့မဟုတ် Link ဖွင့်မရပါ");
       }
 
       function switchTab(tab) {
@@ -2709,8 +3118,9 @@
           el.className = "track-item";
           const metaParts = [it.channel, it.duration].filter(Boolean).join(" · ");
           const ytId = extractYoutubeId(it.url || "");
-          const hasPreview = !!(it.previewUrl || ytId);
-          const trackKey = it.previewUrl || (ytId ? "yt:" + ytId : "");
+          const hasHttp = /^https?:\/\/\S+/i.test(it.url || "");
+          const hasPreview = !!(it.previewUrl || ytId || hasHttp);
+          const trackKey = it.url || it.previewUrl || it.title || "";
           const isPlayingThis = !!(trackKey && state.playingPreviewUrl === trackKey);
           el.innerHTML = `
             <div class="track-thumb">
@@ -2721,7 +3131,7 @@
               <div class="track-meta">${escHtml(metaParts || "Music")}</div>
             </div>
             <div class="track-actions">
-              ${hasPreview ? `<button class="preview-play-btn${isPlayingThis ? " playing" : ""}" type="button" title="Play Preview">${isPlayingThis ? (it.previewUrl ? PAUSE_ICON_SVG : STOP_ICON_SVG) : PLAY_ICON_SVG}</button>` : ""}
+              ${hasPreview ? `<button class="preview-play-btn${isPlayingThis ? " playing" : ""}" type="button" title="Play Preview">${isPlayingThis ? PAUSE_ICON_SVG : PLAY_ICON_SVG}</button>` : ""}
               <button class="chip-btn quick-dl dl-action-btn" type="button" title="${isWebMode ? "Download in Telegram" : "Download M4A"}">${isWebMode ? "TG" : "M4A"}</button>
             </div>
           `;
@@ -3107,8 +3517,9 @@
           const el = document.createElement("div");
           el.className = "track-item";
           const ytId = extractYoutubeId(it.url || "");
-          const hasPreview = !!(it.previewUrl || ytId);
-          const trackKey = it.previewUrl || (ytId ? "yt:" + ytId : "");
+          const hasHttp = /^https?:\/\/\S+/i.test(it.url || "");
+          const hasPreview = !!(it.previewUrl || ytId || hasHttp);
+          const trackKey = it.url || it.previewUrl || it.title || "";
           const isPlayingThis = !!(trackKey && state.playingPreviewUrl === trackKey);
           el.innerHTML = `
             <div class="track-thumb">
@@ -3119,7 +3530,7 @@
               <div class="track-meta">${isWebMode ? "Saved in Browser" : "Saved Track"}</div>
             </div>
             <div class="track-actions">
-              ${hasPreview ? `<button class="preview-play-btn fav-play${isPlayingThis ? " playing" : ""}" type="button" title="Play Preview">${isPlayingThis ? (it.previewUrl ? PAUSE_ICON_SVG : STOP_ICON_SVG) : PLAY_ICON_SVG}</button>` : ""}
+              ${hasPreview ? `<button class="preview-play-btn fav-play${isPlayingThis ? " playing" : ""}" type="button" title="Play Preview">${isPlayingThis ? PAUSE_ICON_SVG : PLAY_ICON_SVG}</button>` : ""}
               <button class="chip-btn fav-dl dl-action-btn" type="button">${isWebMode ? "TG" : "M4A"}</button>
               <button class="icon-btn fav-rm" type="button" title="Remove">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
@@ -3220,9 +3631,52 @@
         stopPreviewAudio();
       });
 
-      $("miniPlayerExpandBtn").addEventListener("click", () => {
+      $("mpPlayPauseBtn").addEventListener("click", () => {
         haptic("light");
-        $("miniPlayerCard").classList.toggle("expanded");
+        if (!state.previewMediaEl) return;
+        if (state.previewMediaEl.paused) {
+          state.previewMediaEl.play().catch(() => {});
+        } else {
+          state.previewMediaEl.pause();
+        }
+      });
+
+      $("mpModeAudioBtn").addEventListener("click", () => {
+        if (!state.streamItem || state.streamMode === "audio") return;
+        const pos = state.previewMediaEl ? (state.previewMediaEl.currentTime || 0) : 0;
+        playTrackPreview(state.streamItem, state.playingBtnEl, "audio", pos);
+      });
+
+      $("mpModeVideoBtn").addEventListener("click", () => {
+        if (!state.streamItem || state.streamMode === "video") return;
+        const pos = state.previewMediaEl ? (state.previewMediaEl.currentTime || 0) : 0;
+        playTrackPreview(state.streamItem, state.playingBtnEl, "video", pos);
+      });
+
+      $("mpSeekRange").addEventListener("pointerdown", () => { state.seeking = true; });
+      $("mpSeekRange").addEventListener("input", () => {
+        $("mpTimeCur").textContent = fmtSec($("mpSeekRange").value);
+      });
+      $("mpSeekRange").addEventListener("change", () => {
+        if (state.previewMediaEl && Number.isFinite(Number($("mpSeekRange").value))) {
+          try { state.previewMediaEl.currentTime = Number($("mpSeekRange").value); } catch (_) {}
+        }
+        state.seeking = false;
+      });
+      $("mpSeekRange").addEventListener("pointerup", () => { state.seeking = false; });
+
+      $("previewStreamAudioBtn").addEventListener("click", () => {
+        const url = $("urlInput").value.trim();
+        if (!url) return;
+        const m = state.currentMedia || {};
+        playTrackPreview({ url, title: m.title || url, channel: m.author || m.platform || "", thumb: m.thumb || "" }, null, "audio");
+      });
+
+      $("previewStreamVideoBtn").addEventListener("click", () => {
+        const url = $("urlInput").value.trim();
+        if (!url) return;
+        const m = state.currentMedia || {};
+        playTrackPreview({ url, title: m.title || url, channel: m.author || m.platform || "", thumb: m.thumb || "" }, null, "video");
       });
 
       $("dlBannerCloseBtn").addEventListener("click", () => {
