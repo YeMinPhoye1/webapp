@@ -2235,27 +2235,63 @@
       display: none !important;
     }
 
-    /* ---- Adaptive Glass Glow (from active track cover) ---- */
+    /* ---- Live Beat-Reactive Glass Glow + Spectrum Visualizer ---- */
     :root {
       --glow-rgb: 56, 189, 248;
+      --glow-rgb2: 168, 85, 247;
       --glow-active: 0;
+      --beat-energy: 0;
     }
 
     .liquid-bg::after {
       content: "";
       position: absolute;
-      inset: 0;
+      inset: -8%;
       pointer-events: none;
       background:
-        radial-gradient(72% 54% at 50% 82%, rgba(var(--glow-rgb), 0.44) 0%, rgba(var(--glow-rgb), 0.16) 46%, transparent 76%),
-        radial-gradient(54% 42% at 82% 18%, rgba(var(--glow-rgb), 0.28) 0%, transparent 72%);
-      opacity: var(--glow-active);
-      transition: opacity 0.85s ease;
+        radial-gradient(74% 58% at 50% 80%, rgba(var(--glow-rgb), 0.60) 0%, rgba(var(--glow-rgb), 0.24) 44%, transparent 74%),
+        radial-gradient(58% 46% at 18% 22%, rgba(var(--glow-rgb2), 0.48) 0%, rgba(var(--glow-rgb2), 0.14) 48%, transparent 74%),
+        radial-gradient(52% 44% at 84% 26%, rgba(var(--glow-rgb), 0.40) 0%, transparent 70%);
+      opacity: calc(var(--glow-active) * (0.58 + var(--beat-energy) * 0.42));
+      transform: scale(calc(1 + var(--beat-energy) * 0.08)) translateZ(0);
+      will-change: opacity, transform;
+      transition: opacity 0.12s linear;
     }
 
     body.has-adaptive-glow .mini-player {
-      border-color: rgba(var(--glow-rgb), 0.62);
-      box-shadow: var(--glass-rim), 0 16px 38px rgba(0, 0, 0, 0.42), 0 0 32px rgba(var(--glow-rgb), 0.30);
+      border-color: rgba(var(--glow-rgb), calc(0.46 + var(--beat-energy) * 0.48));
+      box-shadow:
+        var(--glass-rim),
+        0 16px 38px rgba(0, 0, 0, 0.42),
+        0 0 calc(22px + var(--beat-energy) * 34px) rgba(var(--glow-rgb), calc(0.24 + var(--beat-energy) * 0.42));
+    }
+
+    .mp-beat-viz {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 3px;
+      height: 18px;
+      margin-top: 6px;
+      padding: 0 4px;
+      pointer-events: none;
+    }
+
+    .mp-beat-viz.hidden,
+    .mini-player.collapsed .mp-beat-viz {
+      display: none !important;
+    }
+
+    .mp-viz-bar {
+      flex: 1;
+      max-width: 14px;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(180deg, rgba(var(--glow-rgb), 0.95) 0%, rgba(var(--glow-rgb2), 0.85) 100%);
+      transform-origin: bottom center;
+      transform: scaleY(0.16);
+      will-change: transform;
+      box-shadow: 0 0 8px rgba(var(--glow-rgb), 0.45);
     }
 
     body.has-mini-player .app-shell {
@@ -2394,9 +2430,9 @@
 
     /* ---- Live Synced Lyrics Sheet (Karaoke Mode) ---- */
     .lyrics-scroll {
-      max-height: 52vh;
+      max-height: 39vh;
       overflow-y: auto;
-      padding: 16px 8px 28px;
+      padding: 12px 8px 18px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -3223,6 +3259,11 @@
           </button>
         </div>
       </div>
+      <div id="mpBeatViz" class="mp-beat-viz hidden" aria-hidden="true">
+        <span class="mp-viz-bar"></span><span class="mp-viz-bar"></span><span class="mp-viz-bar"></span><span class="mp-viz-bar"></span>
+        <span class="mp-viz-bar"></span><span class="mp-viz-bar"></span><span class="mp-viz-bar"></span><span class="mp-viz-bar"></span>
+        <span class="mp-viz-bar"></span><span class="mp-viz-bar"></span><span class="mp-viz-bar"></span><span class="mp-viz-bar"></span>
+      </div>
       <div id="mpSeekRow" class="mp-seek-row hidden">
         <span id="mpTimeCur" class="mp-time">00:00</span>
         <input id="mpSeekRange" class="mp-range" type="range" min="0" max="100" step="0.1" value="0" />
@@ -3277,8 +3318,8 @@
           <span id="fxBassVal" class="mp-fx-lbl" style="font-variant-numeric:tabular-nums;">+8dB</span>
         </div>
         <div id="fxServerNote" class="mp-fx-note hidden">
-          <span>Bass / Reverb FX ကို Server Stream မှာ တိုက်ရိုက်သုံးနိုင်ပါတယ်</span>
-          <button id="fxSwitchVpsBtn" class="mp-pill-btn active" type="button" style="flex-shrink:0;">Server Stream</button>
+          <span>တီးလုံးအစစ်လိုက် Live Beat + Bass/Reverb FX ဖွင့်ရန်</span>
+          <button id="fxSwitchVpsBtn" class="mp-pill-btn active" type="button" style="flex-shrink:0;">Live Beat / FX</button>
         </div>
       </div>
     </div>
@@ -7790,58 +7831,211 @@
       // FEATURE PACK 1, 2 & OWNER DASHBOARD
       // ================================================================
 
+      function _normCmp(s) {
+        return String(s || "").toLowerCase().replace(/[\s_\W]+/g, "");
+      }
+
       function cleanTrackMeta(rawTitle, rawArtist) {
         let t = String(rawTitle || "").trim();
         let a = String(rawArtist || "").trim();
+
+        a = a.replace(/\s*-\s*Topic$/i, "").replace(/\s*VEVO$/i, "").replace(/\s*Official$/i, "").trim();
         t = t.split(/\s+\|\s+/)[0].trim();
-        t = t.replace(/(\(|\[|\{)\s*(official\s*(music\s*)?(video|audio|mv|lyric\s*video|lyrics?|visualizer|hd|4k)|lyrics?|audio|music\s*video|mv|hd|4k|live|perf(?:ormance)?|ver(?:sion)?\.?|color\s*coded|eng\s*sub|myanmar\s*sub|mm\s*sub|feat\.?[^\)\]]*|ft\.?[^\)\]]*)(\)|\]|\})/gi, "").trim();
+        t = t.replace(/[\(\[\{]\s*[^\)\]\}]*(?:official|music\s*video|lyric\s*video|lyrics?|audio|mv|hd|4k|live|perf(?:ormance)?|ver(?:sion)?\.?|acoustic|unplugged|cover|remix|slowed|reverb|nightcore|sped\s*up|visualizer|instrumental|karaoke|studio|session|piano|guitar|color\s*coded|eng\s*sub|myanmar\s*sub|mm\s*sub|ost|feat\.?|ft\.?|prod\.?)[^\)\]\}]*[\)\]\}]?/gi, "").trim();
+        t = t.replace(/\s+(?:feat\.?|ft\.?|featuring)\s+.*$/i, "").trim();
         t = t.replace(/\s{2,}/g, " ").replace(/^[\s\-–—]+|[\s\-–—]+$/g, "");
+
         const generic = /^(youtube|media|music|vevo|topic|official|saved\s.*)?$/i;
-        if (generic.test(a) && /\s+[-–—]\s+/.test(t)) {
+        if (/\s+[-–—]\s+/.test(t)) {
           const parts = t.split(/\s+[-–—]\s+/);
-          if (parts.length >= 2 && parts[0].trim()) {
-            a = parts[0].trim();
-            t = parts.slice(1).join(" - ").trim();
+          const left = (parts[0] || "").trim();
+          const right = parts.slice(1).join(" - ").trim();
+          const aNorm = _normCmp(a);
+          const lNorm = _normCmp(left);
+          if (left && right) {
+            if (generic.test(a)) {
+              a = left;
+              t = right;
+            } else if (aNorm && (lNorm === aNorm || aNorm.includes(lNorm) || lNorm.includes(aNorm))) {
+              a = left.length >= a.length ? left : a;
+              t = right;
+            }
           }
         }
-        a = a.replace(/\s*-\s*Topic$/i, "").replace(/\s*VEVO$/i, "").trim();
+        if (a && t.toLowerCase().startsWith(a.toLowerCase() + " - ")) {
+          t = t.slice(a.length + 3).trim();
+        }
         if (generic.test(a)) a = "";
+        t = t.replace(/\s+(?:feat\.?|ft\.?|featuring)\s+.*$/i, "").replace(/^[\s\-–—]+|[\s\-–—]+$/g, "");
         return { title: t || String(rawTitle || "").trim(), artist: a };
       }
 
-      // ---- 1B. Adaptive Glass Glow ----
-      function deterministicRgbFromText(str) {
-        let h = 0;
-        const s = String(str || "MMVS");
-        for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-        const palettes = [
-          "56, 189, 248",
-          "129, 140, 248",
-          "192, 132, 252",
-          "45, 212, 191",
-          "251, 113, 133",
-          "52, 211, 153",
-          "96, 165, 250",
-        ];
-        return palettes[Math.abs(h) % palettes.length];
+      // ---- 1B. Live Beat-Reactive Color Glow + Spectrum Engine ----
+      const BEAT_PALETTES = [
+        ["56, 189, 248", "129, 140, 248"],   // Electric Cyan + Indigo
+        ["192, 132, 252", "244, 114, 182"],  // Neon Violet + Rose
+        ["251, 113, 133", "251, 191, 36"],   // Crimson + Gold
+        ["52, 211, 153", "56, 189, 248"],    // Emerald + Aqua
+        ["96, 165, 250", "192, 132, 252"],   // Sapphire + Purple
+        ["45, 212, 191", "167, 139, 250"],   // Teal + Lavender
+      ];
+
+      function hslToRgbStr(h, s, l) {
+        h = ((h % 360) + 360) % 360;
+        const c = (1 - Math.abs(2 * l - 1)) * s;
+        const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+        const m = l - c / 2;
+        let r = 0, g = 0, b = 0;
+        if (h < 60) { r = c; g = x; }
+        else if (h < 120) { r = x; g = c; }
+        else if (h < 180) { g = c; b = x; }
+        else if (h < 240) { g = x; b = c; }
+        else if (h < 300) { r = x; b = c; }
+        else { r = c; b = x; }
+        return `${Math.round((r + m) * 255)}, ${Math.round((g + m) * 255)}, ${Math.round((b + m) * 255)}`;
       }
 
-      function setAdaptiveGlowRgb(rgbStr) {
-        document.documentElement.style.setProperty("--glow-rgb", rgbStr || "56, 189, 248");
+      const _beat = {
+        raf: 0,
+        hue: 198,
+        targetHue: 198,
+        energy: 0,
+        bassAvg: 0.22,
+        lastHitAt: 0,
+        bins: null,
+        bars: null,
+        lastCssAt: 0,
+      };
+
+      function setAdaptiveGlowRgb(rgb1, rgb2) {
+        document.documentElement.style.setProperty("--glow-rgb", rgb1 || "56, 189, 248");
+        if (rgb2) document.documentElement.style.setProperty("--glow-rgb2", rgb2);
         document.documentElement.style.setProperty("--glow-active", "1");
         document.body.classList.add("has-adaptive-glow");
       }
 
+      function stopBeatGlowLoop() {
+        if (_beat.raf) {
+          cancelAnimationFrame(_beat.raf);
+          _beat.raf = 0;
+        }
+        const viz = $("mpBeatViz");
+        if (viz) viz.classList.add("hidden");
+        document.documentElement.style.setProperty("--beat-energy", "0");
+      }
+
       function resetAdaptiveGlow() {
+        stopBeatGlowLoop();
         document.documentElement.style.setProperty("--glow-active", "0");
         document.body.classList.remove("has-adaptive-glow");
+      }
+
+      function startBeatGlowLoop() {
+        if (_beat.raf) return;
+        const viz = $("mpBeatViz");
+        if (viz) {
+          viz.classList.remove("hidden");
+          _beat.bars = Array.from(viz.querySelectorAll(".mp-viz-bar"));
+        }
+
+        const step = (now) => {
+          if (!state.streamItem || $("miniPlayerWrap").classList.contains("hidden")) {
+            stopBeatGlowLoop();
+            return;
+          }
+
+          const playing = isTrackActuallyPlaying();
+          let energy = 0;
+          const barVals = new Array(12).fill(0.14);
+
+          if (playing && _wa.analyser && _wa.activeEl && !_wa.activeEl.paused) {
+            // 100% REAL-TIME FFT AUDIO BEAT ANALYSIS (Server Stream)
+            if (!_beat.bins || _beat.bins.length !== _wa.analyser.frequencyBinCount) {
+              _beat.bins = new Uint8Array(_wa.analyser.frequencyBinCount);
+            }
+            _wa.analyser.getByteFrequencyData(_beat.bins);
+
+            let bassSum = 0, midSum = 0, highSum = 0;
+            for (let i = 0; i < 6; i++) bassSum += _beat.bins[i];
+            for (let i = 6; i < 22; i++) midSum += _beat.bins[i];
+            for (let i = 22; i < 54; i++) highSum += _beat.bins[i];
+
+            const bass = bassSum / (6 * 255);
+            const mid = midSum / (16 * 255);
+            const high = highSum / (32 * 255);
+
+            _beat.bassAvg = _beat.bassAvg * 0.92 + bass * 0.08;
+            if (bass > Math.max(0.24, _beat.bassAvg * 1.15) && (now - _beat.lastHitAt) > 260) {
+              _beat.lastHitAt = now;
+              _beat.targetHue = (_beat.targetHue + 38 + Math.round(high * 46)) % 360;
+            }
+            _beat.targetHue = (_beat.targetHue + 0.18 + mid * 0.55) % 360;
+            energy = Math.min(1, bass * 1.35 + mid * 0.35);
+
+            for (let b = 0; b < 12; b++) {
+              const startBin = Math.floor((b / 12) * 44);
+              const endBin = Math.max(startBin + 1, Math.floor(((b + 1) / 12) * 44));
+              let s = 0;
+              for (let k = startBin; k < endBin; k++) s += _beat.bins[k] || 0;
+              const v = s / ((endBin - startBin) * 255);
+              barVals[b] = Math.max(0.14, Math.min(1, v * 1.35));
+            }
+          } else if (playing) {
+            // Smooth Live Rhythm Aura (while on YouTube IFrame before Server Stream FX)
+            const tSec = now * 0.001;
+            const rate = Number(state.playbackRate) || 1.0;
+            const pulse = 0.5 + 0.5 * Math.sin(tSec * 4.2 * rate);
+            const sub = 0.5 + 0.5 * Math.sin(tSec * 2.1 * rate + 1.2);
+            energy = 0.25 + pulse * 0.45 + sub * 0.18;
+            _beat.targetHue = (_beat.targetHue + 0.42 * rate) % 360;
+            for (let b = 0; b < 12; b++) {
+              const wave = 0.5 + 0.5 * Math.sin(tSec * (5.2 + (b % 4) * 1.1) * rate + b * 0.72);
+              const env = 1 - Math.abs(b - 5.5) / 8.5;
+              barVals[b] = Math.max(0.15, Math.min(0.95, (0.22 + wave * 0.68) * env));
+            }
+          } else {
+            energy = 0.08;
+          }
+
+          // Smooth interpolation
+          let diff = ((_beat.targetHue - _beat.hue + 540) % 360) - 180;
+          _beat.hue = (_beat.hue + diff * 0.09 + 360) % 360;
+          _beat.energy = _beat.energy * 0.72 + energy * 0.28;
+
+          if (_beat.bars) {
+            for (let b = 0; b < _beat.bars.length; b++) {
+              _beat.bars[b].style.transform = `scaleY(${barVals[b].toFixed(3)})`;
+            }
+          }
+
+          if (now - _beat.lastCssAt >= 33) {
+            _beat.lastCssAt = now;
+            const rgb1 = hslToRgbStr(_beat.hue, 0.88, 0.60);
+            const rgb2 = hslToRgbStr(_beat.hue + 55, 0.84, 0.58);
+            document.documentElement.style.setProperty("--glow-rgb", rgb1);
+            document.documentElement.style.setProperty("--glow-rgb2", rgb2);
+            document.documentElement.style.setProperty("--glow-active", "1");
+            document.documentElement.style.setProperty("--beat-energy", _beat.energy.toFixed(3));
+            document.body.classList.add("has-adaptive-glow");
+          }
+
+          _beat.raf = requestAnimationFrame(step);
+        };
+        _beat.raf = requestAnimationFrame(step);
       }
 
       let _glowSeq = 0;
       async function applyAdaptiveGlowForItem(item) {
         if (!item) { resetAdaptiveGlow(); return; }
         const seq = ++_glowSeq;
-        setAdaptiveGlowRgb(deterministicRgbFromText(item.title || item.channel || ""));
+        let h = 0;
+        const s = String(item.title || "MMVS");
+        for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+        const pal = BEAT_PALETTES[Math.abs(h) % BEAT_PALETTES.length];
+        _beat.hue = (Math.abs(h) * 47) % 360;
+        _beat.targetHue = _beat.hue;
+        setAdaptiveGlowRgb(pal[0], pal[1]);
+        startBeatGlowLoop();
         const thumb = item.thumb || "";
         if (!thumb) return;
         const img = await loadCoverImageForCanvas(thumb);
@@ -7862,31 +8056,31 @@
             const lum = (r + g + b) / 3;
             if (lum < 25 || lum > 235) continue;
             const w = 0.25 + sat * 2.2;
-            rSum += r * w;
-            gSum += g * w;
-            bSum += b * w;
-            wt += w;
+            rSum += r * w; gSum += g * w; bSum += b * w; wt += w;
           }
           if (wt > 0) {
-            let r = Math.round(rSum / wt), g = Math.round(gSum / wt), b = Math.round(bSum / wt);
-            const mx = Math.max(r, g, b, 1);
-            if (mx < 165) {
-              const boost = 190 / mx;
-              r = Math.min(255, Math.round(r * boost));
-              g = Math.min(255, Math.round(g * boost));
-              b = Math.min(255, Math.round(b * boost));
+            const rn = (rSum / wt) / 255, gn = (gSum / wt) / 255, bn = (bSum / wt) / 255;
+            const mx = Math.max(rn, gn, bn), mn = Math.min(rn, gn, bn);
+            const d = mx - mn;
+            if (d > 0.05) {
+              let hue = 0;
+              if (mx === rn) hue = 60 * (((gn - bn) / d) % 6);
+              else if (mx === gn) hue = 60 * ((bn - rn) / d + 2);
+              else hue = 60 * ((rn - gn) / d + 4);
+              _beat.hue = (hue + 360) % 360;
+              _beat.targetHue = _beat.hue;
             }
-            setAdaptiveGlowRgb(`${r}, ${g}, ${b}`);
           }
         } catch (_) {}
       }
 
-      // ---- 1C. Web Audio Live FX Engine (Same-Origin /api/stream/ only) ----
+      // ---- 1C. Web Audio Live FX + Real-Time Beat Analyser (Same-Origin /api/stream/ only) ----
       const _wa = {
         ctx: null,
         srcMap: typeof WeakMap !== "undefined" ? new WeakMap() : null,
         activeEl: null,
         bassFilter: null,
+        analyser: null,
         convolver: null,
         dryGain: null,
         wetGain: null,
@@ -7925,8 +8119,12 @@
             _wa.ctx = new AudioCtx();
             _wa.bassFilter = _wa.ctx.createBiquadFilter();
             _wa.bassFilter.type = "lowshelf";
-            _wa.bassFilter.frequency.value = 105;
+            _wa.bassFilter.frequency.value = 110;
             _wa.bassFilter.gain.value = 0;
+
+            _wa.analyser = _wa.ctx.createAnalyser();
+            _wa.analyser.fftSize = 256;
+            _wa.analyser.smoothingTimeConstant = 0.76;
 
             _wa.convolver = _wa.ctx.createConvolver();
             _wa.convolver.buffer = buildReverbImpulse(_wa.ctx, 1.9, 2.6);
@@ -7936,9 +8134,10 @@
             _wa.dryGain.gain.value = 1.0;
             _wa.wetGain.gain.value = 0.0;
 
-            _wa.bassFilter.connect(_wa.dryGain);
+            _wa.bassFilter.connect(_wa.analyser);
+            _wa.analyser.connect(_wa.dryGain);
             _wa.dryGain.connect(_wa.ctx.destination);
-            _wa.bassFilter.connect(_wa.convolver);
+            _wa.analyser.connect(_wa.convolver);
             _wa.convolver.connect(_wa.wetGain);
             _wa.wetGain.connect(_wa.ctx.destination);
           }
@@ -7953,6 +8152,7 @@
           _wa.activeEl = el;
           syncWebAudioParams();
           updateFxAvailabilityUi();
+          startBeatGlowLoop();
           return true;
         } catch (_) {
           return false;
@@ -7963,8 +8163,8 @@
         if (_wa.ctx && _wa.bassFilter && _wa.wetGain && _wa.dryGain) {
           const now = _wa.ctx.currentTime;
           _wa.bassFilter.gain.setTargetAtTime(state.fxBassOn ? state.fxBassDb : 0, now, 0.04);
-          _wa.wetGain.gain.setTargetAtTime(state.fxReverbOn ? 0.36 : 0.0, now, 0.06);
-          _wa.dryGain.gain.setTargetAtTime(state.fxReverbOn ? 0.88 : 1.0, now, 0.06);
+          _wa.wetGain.gain.setTargetAtTime(state.fxReverbOn ? 0.38 : 0.0, now, 0.06);
+          _wa.dryGain.gain.setTargetAtTime(state.fxReverbOn ? 0.86 : 1.0, now, 0.06);
         }
         if (state.previewMediaEl) {
           const preserve = !state.fxPitchShift;
@@ -8003,6 +8203,23 @@
         if ($("fxPitchBtn")) $("fxPitchBtn").classList.toggle("active", state.fxPitchShift);
         if ($("fxBassSliderRow")) $("fxBassSliderRow").classList.toggle("hidden", !state.fxBassOn);
         if ($("fxBassVal")) $("fxBassVal").textContent = `+${state.fxBassDb}dB`;
+      }
+
+      async function ensureServerStreamForFx(reasonLabel) {
+        if (isSameOriginStreamEl(state.previewMediaEl)) return true;
+        if (!state.streamItem || !/^https?:\/\/\S+/i.test(state.streamItem.url || "") || isAppleMusicUrl(state.streamItem.url || "")) {
+          return false;
+        }
+        const pos = getCurrentPlaybackSec();
+        const reqId = ++state.streamReqSeq;
+        showToast(`${reasonLabel} ဖွင့်ဖို့ Server Stream ပြောင်းပေးနေပါတယ်...`);
+        const ok = await startVpsNativeStream(state.streamItem, state.streamMode === "video" ? "video" : "audio", reqId, pos);
+        if (ok) {
+          showToast(`${reasonLabel} + Live Beat Sync ဖွင့်ပြီးပါပြီ!`);
+        } else {
+          showToast("Server Stream ပြောင်းမရပါ");
+        }
+        return ok;
       }
 
       // ---- 1D. Repeat Toggle & Sleep Timer ----
@@ -8133,29 +8350,39 @@
         );
         if (pub && pub.ok) return pub;
 
+        const pickHit = (arr) => {
+          if (!Array.isArray(arr) || !arr.length) return null;
+          const synced = arr.filter((x) => x && x.syncedLyrics);
+          const plain = arr.filter((x) => x && x.plainLyrics);
+          if (synced.length) {
+            if (durationSec >= 20) synced.sort((a, b) => Math.abs((a.duration || 0) - durationSec) - Math.abs((b.duration || 0) - durationSec));
+            return synced[0];
+          }
+          if (plain.length) {
+            if (durationSec >= 20) plain.sort((a, b) => Math.abs((a.duration || 0) - durationSec) - Math.abs((b.duration || 0) - durationSec));
+            return plain[0];
+          }
+          return null;
+        };
+
         try {
           let best = null;
           if (cleaned.artist && cleaned.title) {
             const p = new URLSearchParams({ track_name: cleaned.title, artist_name: cleaned.artist });
             if (durationSec >= 20 && durationSec <= 1200) p.set("duration", String(Math.round(durationSec)));
-            const g = await fetchJsonWithTimeout("https://lrclib.net/api/get?" + p.toString(), {}, 6500);
+            const g = await fetchJsonWithTimeout("https://lrclib.net/api/get?" + p.toString(), {}, 6000);
             if (g && (g.syncedLyrics || g.plainLyrics)) best = g;
           }
           if (!best || !best.syncedLyrics) {
             const q = [cleaned.artist, cleaned.title].filter(Boolean).join(" ").trim();
             if (q) {
-              const arr = await fetchJsonWithTimeout("https://lrclib.net/api/search?q=" + encodeURIComponent(q), {}, 6500);
-              if (Array.isArray(arr) && arr.length) {
-                const synced = arr.filter((x) => x && x.syncedLyrics);
-                const plain = arr.filter((x) => x && x.plainLyrics);
-                if (synced.length) {
-                  if (durationSec >= 20) synced.sort((a, b) => Math.abs((a.duration || 0) - durationSec) - Math.abs((b.duration || 0) - durationSec));
-                  best = synced[0];
-                } else if (!best && plain.length) {
-                  best = plain[0];
-                }
-              }
+              const hit = pickHit(await fetchJsonWithTimeout("https://lrclib.net/api/search?q=" + encodeURIComponent(q), {}, 6000));
+              if (hit && (!best || hit.syncedLyrics)) best = hit;
             }
+          }
+          if ((!best || !best.syncedLyrics) && cleaned.artist && cleaned.title && cleaned.title.length >= 2) {
+            const hit = pickHit(await fetchJsonWithTimeout("https://lrclib.net/api/search?q=" + encodeURIComponent(cleaned.title), {}, 6000));
+            if (hit && (!best || hit.syncedLyrics)) best = hit;
           }
           if (best) {
             return {
@@ -8207,7 +8434,25 @@
         }
 
         $("lrcBadge").textContent = "Lyrics Not Found";
-        body.innerHTML = '<div class="empty-state" style="padding:24px 12px;">ဒီသီချင်းအတွက် Synced Lyrics မတွေ့သေးပါဘူး။<br/>အပေါ် Search အကွက်မှာ သီချင်းနာမည်အတိအကျ ပြင်ရှာကြည့်နိုင်ပါတယ်။</div>';
+        const box = document.createElement("div");
+        box.className = "empty-state";
+        box.style.padding = "18px 10px";
+        box.innerHTML =
+          '<div>ဒီသီချင်းအတွက် Live Synced Lyrics Database (LRCLIB) ထဲမှာ မရှိသေးပါဘူး။<br/><span style="font-size:12px;opacity:0.78;">မြန်မာသီချင်းအချို့က LRCLIB ထဲ မတင်ရသေးလို့ပါ — Bot Chat မှာ စာသားအပြည့်အစုံ တိုက်ရိုက်ရှာနိုင်ပါတယ်။</span></div>';
+        if (state.streamItem && state.streamItem.url) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip-btn primary";
+          btn.style.marginTop = "12px";
+          btn.textContent = "Bot Chat မှာ Full Lyrics ရှာမယ်";
+          btn.addEventListener("click", () => {
+            const it = state.streamItem;
+            closeLyricsSheet();
+            triggerDownload(it.url, "lyrics", "full", it.title || "", it.webPayload || it.url);
+          });
+          box.appendChild(btn);
+        }
+        body.appendChild(box);
         $("lrcSearchBox").classList.remove("hidden");
       }
 
@@ -8497,13 +8742,16 @@
           });
         });
 
-        $("fxBassBtn").addEventListener("click", () => {
+        $("fxBassBtn").addEventListener("click", async () => {
           haptic("light");
           state.fxBassOn = !state.fxBassOn;
           if (_wa.ctx && _wa.ctx.state === "suspended") _wa.ctx.resume().catch(() => {});
           syncWebAudioParams();
           applyPlaybackRateToCurrent();
           updateFxAvailabilityUi();
+          if (state.fxBassOn && !isSameOriginStreamEl(state.previewMediaEl)) {
+            await ensureServerStreamForFx("Bass Boost");
+          }
         });
 
         $("fxBassRange").addEventListener("input", () => {
@@ -8512,34 +8760,33 @@
           syncWebAudioParams();
         });
 
-        $("fxReverbBtn").addEventListener("click", () => {
+        $("fxReverbBtn").addEventListener("click", async () => {
           haptic("light");
           state.fxReverbOn = !state.fxReverbOn;
           if (_wa.ctx && _wa.ctx.state === "suspended") _wa.ctx.resume().catch(() => {});
           syncWebAudioParams();
           applyPlaybackRateToCurrent();
           updateFxAvailabilityUi();
+          if (state.fxReverbOn && !isSameOriginStreamEl(state.previewMediaEl)) {
+            await ensureServerStreamForFx("Reverb FX");
+          }
         });
 
-        $("fxPitchBtn").addEventListener("click", () => {
+        $("fxPitchBtn").addEventListener("click", async () => {
           haptic("light");
           state.fxPitchShift = !state.fxPitchShift;
           syncWebAudioParams();
           applyPlaybackRateToCurrent();
           updateFxAvailabilityUi();
+          if (state.fxPitchShift && !isSameOriginStreamEl(state.previewMediaEl)) {
+            await ensureServerStreamForFx("Pitch FX");
+          }
         });
 
         $("fxSwitchVpsBtn").addEventListener("click", async () => {
           if (!state.streamItem) return;
           haptic("light");
-          const pos = getCurrentPlaybackSec();
-          const reqId = ++state.streamReqSeq;
-          const ok = await startVpsNativeStream(state.streamItem, "audio", reqId, pos);
-          if (ok) {
-            showToast("Server Stream ပြောင်းပြီး FX အသင့်ဖြစ်ပါပြီ!");
-          } else {
-            showToast("Server Stream ပြောင်းမရပါ");
-          }
+          await ensureServerStreamForFx("Live Beat & Audio FX");
         });
 
         $("lyricsSheetCloseBtn").addEventListener("click", closeLyricsSheet);

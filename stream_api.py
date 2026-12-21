@@ -1007,32 +1007,69 @@ async def handle_clip_download(request: web.Request) -> web.StreamResponse:
 
 
 # ============================================================
-# 6) SYNCED LYRICS (POST /api/public/lyrics-sync) via LRCLIB
+# 6) SYNCED LYRICS (POST /api/public/lyrics-sync) via LRCLIB + Fallback
 # ============================================================
-_NOISE_TITLE_RE = re.compile(
-    r"(\(|\[|\{)\s*(official\s*(music\s*)?(video|audio|mv|lyric\s*video|lyrics?|visualizer|hd|4k)|"
-    r"lyrics?|audio|music\s*video|mv|hd|4k|live|perf(?:ormance)?|ver(?:sion)?\.?|color\s*coded|"
-    r"eng\s*sub|myanmar\s*sub|mm\s*sub|feat\.?[^\)\]]*|ft\.?[^\)\]]*)(\)|\]|\})",
+_NOISE_BRACKET_RE = re.compile(
+    r"[\(\[\{]\s*[^\)\]\}]*(?:official|music\s*video|lyric\s*video|lyrics?|audio|mv|hd|4k|"
+    r"live|perf(?:ormance)?|ver(?:sion)?\.?|acoustic|unplugged|cover|remix|slowed|reverb|"
+    r"nightcore|sped\s*up|visualizer|instrumental|karaoke|studio|session|piano|guitar|"
+    r"color\s*coded|eng\s*sub|myanmar\s*sub|mm\s*sub|ost|feat\.?|ft\.?|prod\.?)[^\)\]\}]*[\)\]\}]",
     re.I,
 )
+_TRAILING_FEAT_RE = re.compile(r"\s+(?:feat\.?|ft\.?|featuring)\s+.*$", re.I)
+
+
+def _norm_cmp(s: str) -> str:
+    return re.sub(r"[\s_\W]+", "", str(s or "").lower())
 
 
 def _clean_track_query(title: str, artist: str):
     t = str(title or "").strip()
     a = str(artist or "").strip()
-    # Remove common trailing noise after pipe or slash
-    t = re.split(r"\s+\|\s+", t)[0].strip()
-    t = _NOISE_TITLE_RE.sub("", t).strip()
-    t = re.sub(r"\s{2,}", " ", t).strip(" -–—")
-    # If artist is blank or generic, try splitting "Artist - Title"
-    generic_artists = ("youtube", "media", "music", "vevo", "topic", "official", "")
-    if (a.lower() in generic_artists or a.lower().startswith("saved ")) and re.search(r"\s+[-–—]\s+", t):
-        parts = re.split(r"\s+[-–—]\s+", t, maxsplit=1)
-        if len(parts) == 2 and parts[0].strip() and parts[1].strip():
-            a, t = parts[0].strip(), parts[1].strip()
+
     a = re.sub(r"\s*-\s*Topic$", "", a, flags=re.I).strip()
     a = re.sub(r"\s*VEVO$", "", a, flags=re.I).strip()
+    a = re.sub(r"\s*Official$", "", a, flags=re.I).strip()
+
+    t = re.split(r"\s+\|\s+", t)[0].strip()
+    t = _NOISE_BRACKET_RE.sub("", t).strip()
+    t = re.sub(r"[\(\[\{]\s*(?:official|acoustic|lyric|mv|audio|live|cover|remix|ver).*$", "", t, flags=re.I).strip()
+    t = _TRAILING_FEAT_RE.sub("", t).strip()
+    t = re.sub(r"\s{2,}", " ", t).strip(" -–—")
+
+    if re.search(r"\s+[-–—]\s+", t):
+        left, right = re.split(r"\s+[-–—]\s+", t, maxsplit=1)
+        left, right = left.strip(), right.strip()
+        generic_artists = ("youtube", "media", "music", "vevo", "topic", "official", "")
+        a_norm = _norm_cmp(a)
+        l_norm = _norm_cmp(left)
+        if left and right:
+            if (a.lower() in generic_artists or a.lower().startswith("saved ")):
+                a, t = left, right
+            elif a_norm and (l_norm == a_norm or a_norm in l_norm or l_norm in a_norm):
+                a = left if len(left) >= len(a) else a
+                t = right
+
+    if a and t.lower().startswith(a.lower() + " - "):
+        t = t[len(a) + 3:].strip()
+    t = _TRAILING_FEAT_RE.sub("", t).strip(" -–—")
     return t[:120], a[:80]
+
+
+def _pick_lrclib_hit(arr: list, duration: int):
+    if not isinstance(arr, list) or not arr:
+        return None
+    synced = [x for x in arr if isinstance(x, dict) and x.get("syncedLyrics")]
+    plain = [x for x in arr if isinstance(x, dict) and x.get("plainLyrics")]
+    if synced:
+        if 20 <= duration <= 1200:
+            synced.sort(key=lambda x: abs(float(x.get("duration") or 0) - duration))
+        return synced[0]
+    if plain:
+        if 20 <= duration <= 1200:
+            plain.sort(key=lambda x: abs(float(x.get("duration") or 0) - duration))
+        return plain[0]
+    return None
 
 
 async def handle_public_lyrics_sync(request: web.Request) -> web.Response:
@@ -1071,38 +1108,57 @@ async def handle_public_lyrics_sync(request: web.Request) -> web.Response:
     best = None
 
     try:
-        # Step 1: exact /api/get if artist + title available
+        # Step 1: exact LRCLIB /api/get
         if artist and title:
             params = {"track_name": title, "artist_name": artist}
             if 20 <= duration <= 1200:
                 params["duration"] = str(duration)
-            async with session.get("https://lrclib.net/api/get", params=params, headers=headers, timeout=ClientTimeout(total=8)) as resp:
+            async with session.get("https://lrclib.net/api/get", params=params, headers=headers, timeout=ClientTimeout(total=7)) as resp:
                 if resp.status == 200:
                     j = await resp.json()
                     if isinstance(j, dict) and (j.get("syncedLyrics") or j.get("plainLyrics")):
                         best = j
 
-        # Step 2: /api/search fallback (prefer syncedLyrics)
+        # Step 2: LRCLIB /api/search with artist + title
         if not best or not best.get("syncedLyrics"):
             q = f"{artist} {title}".strip() if artist else title
-            async with session.get("https://lrclib.net/api/search", params={"q": q}, headers=headers, timeout=ClientTimeout(total=8)) as resp:
+            async with session.get("https://lrclib.net/api/search", params={"q": q}, headers=headers, timeout=ClientTimeout(total=7)) as resp:
                 if resp.status == 200:
-                    arr = await resp.json()
-                    if isinstance(arr, list) and arr:
-                        synced_hits = [x for x in arr if isinstance(x, dict) and x.get("syncedLyrics")]
-                        plain_hits = [x for x in arr if isinstance(x, dict) and x.get("plainLyrics")]
-                        if synced_hits:
-                            if 20 <= duration <= 1200:
-                                synced_hits.sort(key=lambda x: abs(float(x.get("duration") or 0) - duration))
-                            best = synced_hits[0]
-                        elif not best and plain_hits:
-                            if 20 <= duration <= 1200:
-                                plain_hits.sort(key=lambda x: abs(float(x.get("duration") or 0) - duration))
-                            best = plain_hits[0]
+                    hit = _pick_lrclib_hit(await resp.json(), duration)
+                    if hit and (not best or hit.get("syncedLyrics")):
+                        best = hit
+
+        # Step 3: LRCLIB title-only fallback (critical for Burmese songs)
+        if (not best or not best.get("syncedLyrics")) and artist and title and len(title) >= 2:
+            async with session.get("https://lrclib.net/api/search", params={"q": title}, headers=headers, timeout=ClientTimeout(total=7)) as resp:
+                if resp.status == 200:
+                    hit = _pick_lrclib_hit(await resp.json(), duration)
+                    if hit and (not best or hit.get("syncedLyrics")):
+                        best = hit
+
+        # Step 4: lyrics.ovh plain lyrics fallback
+        if not best and artist and title:
+            try:
+                ovh_url = f"https://api.lyrics.ovh/v1/{quote(artist)}/{quote(title)}"
+                async with session.get(ovh_url, headers=headers, timeout=ClientTimeout(total=4)) as resp:
+                    if resp.status == 200:
+                        j = await resp.json()
+                        plain = (j.get("lyrics") or "").strip() if isinstance(j, dict) else ""
+                        if len(plain) > 20:
+                            best = {
+                                "trackName": title,
+                                "artistName": artist,
+                                "albumName": "",
+                                "duration": duration,
+                                "syncedLyrics": "",
+                                "plainLyrics": plain,
+                            }
+            except Exception:
+                pass
 
         if not best:
-            payload = {"ok": False, "error": "Synced lyrics မတွေ့ပါ"}
-            _LYRICS_CACHE[cache_key] = {"data": payload, "exp": now + 600}
+            payload = {"ok": False, "error": "Synced lyrics မတွေ့ပါ", "cleaned_title": title, "cleaned_artist": artist}
+            _LYRICS_CACHE[cache_key] = {"data": payload, "exp": now + 300}
             return web.json_response(payload, status=404, headers={"Cache-Control": "no-store"})
 
         payload = {
