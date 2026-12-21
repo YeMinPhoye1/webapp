@@ -6,6 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>MM Video Saver</title>
   <meta name="theme-color" content="#040814" />
+  <meta name="author" content="Ye Min Phoye" />
+  <meta name="copyright" content="© 2026 Ye Min Phoye. All Rights Reserved." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&display=swap" />
   <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22%2338bdf8%22/%3E%3Cstop%20offset=%2252%25%22%20stop-color=%22%236366f1%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22%23c084fc%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22bg%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22%230b1730%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22%23171236%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x=%222%22%20y=%222%22%20width=%2260%22%20height=%2260%22%20rx=%2216%22%20fill=%22url%28%23bg%29%22%20stroke=%22url%28%23g%29%22%20stroke-width=%223.5%22/%3E%3Cpath%20d=%22M32%2016v22m0%200-10-10m10%2010%2010-10%22%20fill=%22none%22%20stroke=%22%23ffffff%22%20stroke-width=%225%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M18%2047h28%22%20fill=%22none%22%20stroke=%22url%28%23g%29%22%20stroke-width=%225%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
@@ -2833,6 +2838,49 @@
       color: #fbbf24;
     }
 
+    /* ---- Copyright & Creator Signature Footer ---- */
+    .app-credit-footer {
+      margin-top: 26px;
+      padding: 16px 8px 6px;
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html.light .app-credit-footer {
+      border-top-color: rgba(15, 23, 42, 0.10);
+    }
+
+    .credit-sig {
+      font-family: "Gabriola", "Cormorant Garamond", Georgia, serif;
+      font-size: 27px;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, #ffffff 0%, #bae6fd 52%, #ddd6fe 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 2px 16px rgba(56, 189, 248, 0.24);
+      display: inline-block;
+    }
+
+    html.light .credit-sig {
+      background: linear-gradient(135deg, #0f172a 0%, #0284c7 55%, #4f46e5 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: none;
+    }
+
+    .credit-meta {
+      margin-top: 3px;
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      color: var(--text-3);
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -2857,6 +2905,10 @@
         Open in Telegram
       </a>
     </div>
+    <footer class="app-credit-footer" aria-label="Copyright" oncontextmenu="return false;">
+      <div class="credit-sig">Ye Min Phoye</div>
+      <div class="credit-meta">© 2026 MM Video Saver · All Rights Reserved</div>
+    </footer>
   </div>
 
   <!-- Force-Sub Gate inside Telegram -->
@@ -3310,6 +3362,11 @@
         </div>
       </div>
     </section>
+
+    <footer class="app-credit-footer" aria-label="Copyright" oncontextmenu="return false;">
+      <div class="credit-sig">Ye Min Phoye</div>
+      <div class="credit-meta">© 2026 MM Video Saver · All Rights Reserved</div>
+    </footer>
   </div>
 
   <!-- Floating Crystal Liquid Glass Audio + Video Stream Mini-Player -->
