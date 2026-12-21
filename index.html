@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- MM Video Saver · Feature Pack 3 & 4 (Clip Trimmer, Playlist Picker, Folders, Sync) -->
 <html lang="my">
 <head>
   <meta charset="UTF-8" />
@@ -1757,6 +1758,483 @@
       }
     }
 
+    /* ---- Recent History Chips (Save & Search) ---- */
+    .history-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .history-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 100%;
+      padding: 4px 8px 4px 10px;
+      border-radius: 999px;
+      background: var(--glass-bg-soft);
+      border: 1px solid var(--border);
+      box-shadow: var(--glass-rim-soft);
+      font-size: 11.5px;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.14s ease, color 0.15s ease;
+    }
+
+    .history-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .history-chip:active {
+      transform: scale(0.95);
+    }
+
+    .history-chip-label {
+      max-width: 170px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-chip-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .history-chip-x {
+      width: 16px;
+      height: 16px;
+      border: none;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      color: var(--text-2);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .history-chip-x:hover {
+      background: rgba(251, 113, 133, 0.25);
+      color: var(--text);
+    }
+
+    .history-clear {
+      border: none;
+      background: transparent;
+      color: var(--text-3);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    .history-clear:hover {
+      color: var(--danger);
+    }
+
+    /* ---- Visual Clip Trimmer (Save Tab -> Clip) ---- */
+    .clip-panel {
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .clip-time-badges {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .clip-badge {
+      background: var(--glass-bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .clip-badge.len {
+      border-color: rgba(56, 189, 248, 0.55);
+      color: var(--accent);
+    }
+
+    .clip-dual-wrap {
+      position: relative;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      margin: 4px 0 10px;
+    }
+
+    .clip-dual-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    html.light .clip-dual-track {
+      background: rgba(15, 23, 42, 0.14);
+    }
+
+    .clip-dual-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+    }
+
+    .clip-dual-range {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      margin: 0;
+      background: transparent !important;
+      pointer-events: none;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 30px;
+      outline: none;
+    }
+
+    .clip-dual-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      pointer-events: auto;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      cursor: grab;
+    }
+
+    .clip-dual-range::-moz-range-thumb {
+      pointer-events: auto;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      cursor: grab;
+    }
+
+    .clip-preset-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .clip-preset-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .clip-preset-btn {
+      border: 1px solid var(--border);
+      background: var(--glass-bg-soft);
+      color: var(--text-2);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+    }
+
+    .clip-preset-btn:hover,
+    .clip-preset-btn.active {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .clip-preset-btn:active {
+      transform: scale(0.94);
+    }
+
+    .clip-status {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ---- YouTube Playlist Batch Picker ---- */
+    .playlist-detect-bar {
+      margin-top: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(99, 102, 241, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 16px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .playlist-card {
+      margin-top: 12px;
+      background: var(--glass-bg);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--glass-rim), var(--glass-shadow);
+      border-radius: var(--radius);
+      overflow: hidden;
+      animation: fadeSlide 0.22s ease-out;
+    }
+
+    .playlist-head {
+      padding: 13px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .playlist-scroll {
+      max-height: 310px;
+      overflow-y: auto;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pl-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 8px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .pl-item.checked {
+      background: rgba(56, 189, 248, 0.10);
+      border-color: rgba(56, 189, 248, 0.42);
+    }
+
+    .pl-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.05);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: transparent;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .pl-item.checked .pl-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #04101d;
+    }
+
+    .pl-thumb {
+      width: 46px;
+      height: 34px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .pl-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .playlist-foot {
+      padding: 10px 12px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .playlist-foot-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .playlist-foot-btns .chip-btn {
+      justify-content: center;
+      padding: 8px 6px;
+      font-size: 11.5px;
+    }
+
+    /* ---- Library Custom Folders & Smart Sync ---- */
+    .folder-strip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 4px 2px 6px;
+      margin-top: 14px;
+      scrollbar-width: none;
+    }
+
+    .folder-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .folder-chip {
+      border: 1px solid var(--border);
+      background: var(--glass-bg-soft);
+      box-shadow: var(--glass-rim-soft);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+
+    .folder-chip:active {
+      transform: scale(0.95);
+    }
+
+    .folder-chip.active {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border-color: rgba(255, 255, 255, 0.72);
+    }
+
+    .folder-chip.add-btn {
+      border-style: dashed;
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .folder-count {
+      font-size: 10.5px;
+      opacity: 0.72;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .folder-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .folder-toolbar .chip-btn {
+      padding: 6px 11px;
+      font-size: 11.5px;
+    }
+
+    .folder-pick-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--glass-bg-soft);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .folder-pick-row.selected {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.58);
+    }
+
+    .sync-code-area {
+      width: 100%;
+      min-height: 92px;
+      background: var(--glass-bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text);
+      outline: none;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-all;
+    }
+
+    .sync-code-area:focus {
+      border-color: var(--border-strong);
+    }
+
+    .mp-queue-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--glass-bg-soft);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: transform 0.14s ease;
+    }
+
+    .mp-queue-btn:active {
+      transform: scale(0.9);
+    }
+
+    .mini-player.collapsed .mp-queue-btn {
+      display: none !important;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1877,6 +2355,46 @@
         <button id="pasteUrlBtn" class="chip-btn primary" type="button">Paste</button>
       </div>
 
+      <div id="recentLinksWrap" class="history-strip hidden"></div>
+
+      <div id="playlistDetectBar" class="playlist-detect-bar hidden">
+        <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📋 YouTube Playlist ပါဝင်နေပါတယ်</span>
+        <button id="openPlaylistPickerBtn" class="chip-btn primary" type="button" style="padding:5px 11px;font-size:11.5px;">Playlist ရွေးမယ်</button>
+      </div>
+
+      <div id="playlistLoading" class="subtle-card hidden" style="display:flex;align-items:center;gap:10px;">
+        <span class="spinner"></span>
+        <span style="color:var(--text-2);font-size:13px;">YouTube Playlist စာရင်း ဆွဲယူနေပါတယ်...</span>
+      </div>
+
+      <div id="playlistPickerCard" class="playlist-card hidden">
+        <div class="playlist-head">
+          <div style="min-width:0;flex:1;">
+            <span class="platform-tag" style="margin-bottom:3px;">YOUTUBE PLAYLIST</span>
+            <div id="plPickerTitle" class="preview-title">Playlist</div>
+            <div id="plPickerSub" class="preview-sub">0 tracks</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <button id="plSelectAllBtn" class="chip-btn" type="button" style="padding:5px 10px;font-size:11.5px;">အကုန်ရွေး</button>
+            <button id="plCloseBtn" class="icon-btn" type="button" style="width:28px;height:28px;" title="Close">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="plPickerList" class="playlist-scroll"></div>
+        <div class="playlist-foot">
+          <div class="row-between" style="font-size:11.5px;color:var(--text-2);">
+            <span id="plSelectedCount">0 ပုဒ် ရွေးထားသည်</span>
+            <span>တစ်ခါတည်း သိမ်း / ဖွင့် / ဒေါင်း</span>
+          </div>
+          <div class="playlist-foot-btns">
+            <button id="plSaveFolderBtn" class="chip-btn" type="button">📁 Folder သိမ်း</button>
+            <button id="plPlayQueueBtn" class="chip-btn primary" type="button">▶ တန်းစီဖွင့်</button>
+            <button id="plBatchDlBtn" class="chip-btn" type="button">⬇ တန်းစီဒေါင်း</button>
+          </div>
+        </div>
+      </div>
+
       <div id="inspectLoading" class="subtle-card hidden" style="display:flex;align-items:center;gap:10px;">
         <span class="spinner"></span>
         <span style="color:var(--text-2);font-size:13px;">Link အချက်အလက် စစ်ဆေးနေပါတယ်...</span>
@@ -1912,6 +2430,7 @@
             <div class="seg-liquid-pill"></div>
             <button class="seg-item active" type="button" data-fmt="video">Video</button>
             <button class="seg-item" type="button" data-fmt="audio">Audio</button>
+            <button class="seg-item" type="button" data-fmt="clip">Clip</button>
             <button class="seg-item" type="button" data-fmt="more">More</button>
           </div>
 
@@ -1946,6 +2465,44 @@
               <button class="q-btn dl-action-btn" type="button" data-mode="mp3" data-quality="192">
                 <div><div class="q-main">MP3 192</div><div class="q-sub">Standard</div></div>
               </button>
+            </div>
+          </div>
+
+          <div id="fmt-clip" class="clip-panel hidden">
+            <div class="clip-time-badges">
+              <span class="clip-badge">Start <span id="clipStartLabel">00:00</span></span>
+              <span class="clip-badge len" id="clipLenLabel">30s</span>
+              <span class="clip-badge">End <span id="clipEndLabel">00:30</span></span>
+            </div>
+            <div class="clip-dual-wrap">
+              <div class="clip-dual-track">
+                <div id="clipDualFill" class="clip-dual-fill" style="left:0%;width:20%;"></div>
+              </div>
+              <input id="clipStartRange" class="clip-dual-range" type="range" min="0" max="180" step="1" value="0" />
+              <input id="clipEndRange" class="clip-dual-range" type="range" min="1" max="180" step="1" value="30" />
+            </div>
+            <div class="clip-preset-row">
+              <div class="clip-preset-group">
+                <button class="clip-preset-btn" type="button" data-clip-len="15">15s</button>
+                <button class="clip-preset-btn active" type="button" data-clip-len="30">30s</button>
+                <button class="clip-preset-btn" type="button" data-clip-len="60">60s</button>
+                <button class="clip-preset-btn" type="button" data-clip-len="full">Full</button>
+              </div>
+              <button id="clipPreviewBtn" class="chip-btn" type="button" style="padding:5px 10px;font-size:11.5px;">▶ ဒီအပိုင်းစမ်းဖွင့်</button>
+            </div>
+            <div class="q-grid" style="margin-top:0;">
+              <button id="clipDlAudioBtn" class="q-btn featured" type="button">
+                <div><div class="q-main">MP3 Clip</div><div class="q-sub">Ringtone · 192k</div></div>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+              </button>
+              <button id="clipDlVideoBtn" class="q-btn" type="button">
+                <div><div class="q-main">Video Clip</div><div class="q-sub">Short MP4</div></div>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+              </button>
+            </div>
+            <div id="clipStatus" class="clip-status hidden">
+              <span class="spinner"></span>
+              <span id="clipStatusText">Clip ဖြတ်နေပါတယ်...</span>
             </div>
           </div>
 
@@ -2010,6 +2567,8 @@
         <button class="seg-item" type="button" data-smode="lyrics">By Lyrics</button>
       </div>
 
+      <div id="recentSearchWrap" class="history-strip hidden"></div>
+
       <div id="searchHintBanner" class="subtle-card hidden" style="margin-top:12px;padding:10px 12px;"></div>
       <div id="searchLoading" class="empty-state hidden"><span class="spinner"></span><div style="margin-top:8px;">ရှာဖွေနေပါတယ်...</div></div>
       <div id="searchResults" class="track-list"></div>
@@ -2071,9 +2630,20 @@
         </div>
       </div>
 
-      <div class="row-between" style="margin-top:16px;">
-        <div class="section-label" style="margin:0;">Saved Playlist</div>
-        <button id="refreshFavBtn" class="chip-btn" type="button">Refresh</button>
+      <div id="folderStrip" class="folder-strip"></div>
+
+      <div class="row-between" style="margin-top:10px;">
+        <div id="activeFolderHeading" class="section-label" style="margin:0;">Saved Playlist</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="openSyncSheetBtn" class="chip-btn" type="button" style="padding:5px 10px;font-size:11.5px;">🔗 Share / Sync</button>
+          <button id="refreshFavBtn" class="chip-btn" type="button" style="padding:5px 10px;font-size:11.5px;">Refresh</button>
+        </div>
+      </div>
+
+      <div id="folderToolbar" class="folder-toolbar hidden">
+        <button id="folderPlayAllBtn" class="chip-btn primary" type="button">▶ တန်းစီဖွင့်မယ်</button>
+        <button id="folderShuffleBtn" class="chip-btn" type="button">🔀 Shuffle</button>
+        <button id="folderDeleteBtn" class="chip-btn hidden" type="button" style="color:var(--danger);border-color:rgba(251,113,133,0.4);">🗑 ဖျက်မယ်</button>
       </div>
 
       <div id="favLoading" class="empty-state hidden"><span class="spinner"></span></div>
@@ -2112,8 +2682,14 @@
             <button id="mpModeAudioBtn" class="mp-mode-btn active" type="button">Audio</button>
             <button id="mpModeVideoBtn" class="mp-mode-btn" type="button">Video</button>
           </div>
+          <button id="mpPrevBtn" class="mp-queue-btn hidden" type="button" title="Previous Track">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><rect x="5" y="4" width="2.5" height="16"/></svg>
+          </button>
           <button id="mpPlayPauseBtn" class="mp-play-btn" type="button" title="Play / Pause">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
+          <button id="mpNextBtn" class="mp-queue-btn hidden" type="button" title="Next Track">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="16.5" y="4" width="2.5" height="16"/></svg>
           </button>
           <button id="mpCollapseBtn" class="icon-btn" type="button" title="သေးထား / ချဲ့ထား" style="width:28px;height:28px;">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -2191,7 +2767,7 @@
             <div><div class="q-main">Summary</div><div class="q-sub">မြန်မာလို အနှစ်ချုပ်</div></div>
           </button>
           <button id="sheetSaveFavBtn" class="q-btn" type="button">
-            <div><div class="q-main">Save</div><div class="q-sub">Library ထဲသိမ်း</div></div>
+            <div><div class="q-main">Save / Folder</div><div class="q-sub">Playlist Folder ထဲသိမ်း</div></div>
           </button>
         </div>
       </div>
@@ -2223,6 +2799,88 @@
           Telegram Bot မှာ ဆက်ဒေါင်းမယ်
         </a>
         <button id="webTgCopyBtn" class="full-btn secondary" type="button">Link / စာသား Copy ယူမယ်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Playlist Folder Picker Sheet -->
+  <div id="folderPickerSheet" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="row-between" style="margin-bottom:10px;">
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:15px;font-weight:650;">Playlist Folder ရွေးမယ်</div>
+          <div id="folderPickerSub" style="font-size:12px;color:var(--text-2);margin-top:2px;">သိမ်းထားမယ့် Folder ကို ရွေးပေးပါ</div>
+        </div>
+        <button id="folderPickerCloseBtn" class="icon-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="folderPickerList" class="field-group" style="margin-top:0;max-height:220px;overflow-y:auto;"></div>
+      <div class="input-card" style="margin-top:12px;">
+        <input id="newFolderNameInput" class="text-input" type="text" maxlength="28" autocomplete="off" placeholder="Folder အသစ်နာမည် (ဥပမာ — Night Drive)..." style="padding:8px 8px;" />
+        <button id="createFolderInlineBtn" class="chip-btn primary" type="button">+ ဖွဲ့မယ်</button>
+      </div>
+      <button id="folderPickerDoneBtn" class="full-btn" type="button" style="margin-top:12px;">သိမ်းပြီးပါပြီ</button>
+    </div>
+  </div>
+
+  <!-- Web <-> Telegram Playlist Share / Export / Import Sheet -->
+  <div id="syncSheet" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="row-between" style="margin-bottom:8px;">
+        <div style="min-width:0;flex:1;">
+          <div class="handoff-badge">Web ↔ Telegram Smart Sync</div>
+          <div id="syncSheetTitle" style="font-size:15px;font-weight:650;">Playlist Share &amp; Sync</div>
+        </div>
+        <button id="syncSheetCloseBtn" class="icon-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">
+        လက်ရှိ Playlist ကို Share Link နဲ့ သူငယ်ချင်းဆီပို့တာ (သို့) တခြား Browser / Telegram Mini App ထဲ Sync Code နဲ့ ပြန်ကူးထည့်နိုင်ပါတယ်။
+      </div>
+      <div class="q-grid" style="margin-top:0;margin-bottom:10px;">
+        <button id="syncCopyLinkBtn" class="q-btn featured" type="button">
+          <div><div class="q-main">Share Link</div><div class="q-sub">URL Copy ယူမယ်</div></div>
+        </button>
+        <button id="syncTgShareBtn" class="q-btn" type="button">
+          <div><div class="q-main">Telegram ပို့</div><div class="q-sub">သူငယ်ချင်းဆီ Share</div></div>
+        </button>
+      </div>
+      <button id="syncCopyJsonBtn" class="full-btn secondary" type="button" style="margin-bottom:14px;padding:10px 14px;font-size:13px;">
+        📋 Sync Code (JSON) Copy ယူမယ်
+      </button>
+
+      <div class="section-label" style="margin:6px 2px 6px;">Import Playlist (Link သို့ Sync Code ထည့်ပါ)</div>
+      <textarea id="syncImportInput" class="sync-code-area" placeholder="https://mmvideosaver.online/#pl=... သို့မဟုတ် MMVS1:... / JSON Code ကို Paste ချပါ"></textarea>
+      <button id="syncImportBtn" class="full-btn" type="button" style="margin-top:10px;">📥 Library ထဲ Import ထည့်မယ်</button>
+    </div>
+  </div>
+
+  <!-- Incoming Shared Playlist Preview Sheet (#pl=...) -->
+  <div id="sharedImportSheet" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="row-between" style="margin-bottom:8px;">
+        <div style="min-width:0;flex:1;">
+          <div class="handoff-badge">Shared Playlist</div>
+          <div id="sharedPlTitle" style="font-size:16px;font-weight:700;">Playlist</div>
+          <div id="sharedPlMeta" style="font-size:12px;color:var(--text-2);margin-top:2px;">0 tracks</div>
+        </div>
+        <button id="sharedImportCloseBtn" class="icon-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="sharedPlPreviewList" class="playlist-scroll" style="max-height:220px;margin-bottom:12px;"></div>
+      <div class="q-grid" style="margin-top:0;">
+        <button id="sharedPlSaveBtn" class="q-btn featured" type="button">
+          <div><div class="q-main">Folder သိမ်းမယ်</div><div class="q-sub">Library ထဲထည့်</div></div>
+        </button>
+        <button id="sharedPlPlayBtn" class="q-btn" type="button">
+          <div><div class="q-main">▶ တန်းစီဖွင့်</div><div class="q-sub">ချက်ချင်းနားထောင်</div></div>
+        </button>
       </div>
     </div>
   </div>
@@ -2277,6 +2935,9 @@
       };
 
       const WEB_FAVS_KEY = "mmvs_web_favs_v1";
+      const RECENT_SEARCH_KEY = "mmvs_recent_searches_v1";
+      const RECENT_LINKS_KEY = "mmvs_recent_links_v1";
+      const FOLDERS_KEY = "mmvs_folders_v1";
 
       const state = {
         me: null,
@@ -2308,6 +2969,19 @@
         mpDx: 0,
         mpDy: 0,
         seeking: false,
+        clipDur: 180,
+        clipStart: 0,
+        clipEnd: 30,
+        clipBusy: false,
+        clipPreviewEnd: 0,
+        playlistData: null,
+        playlistSelected: new Set(),
+        activeFolderId: "all",
+        folders: [],
+        folderPickerTracks: [],
+        playQueue: [],
+        queueIndex: -1,
+        pendingSharedPlaylist: null,
       };
 
       const $ = (id) => document.getElementById(id);
@@ -2699,6 +3373,10 @@
         state.playingPreviewUrl = "";
         state.streamItem = null;
         state.seeking = false;
+        state.clipPreviewEnd = 0;
+        state.playQueue = [];
+        state.queueIndex = -1;
+        updateQueueNavButtons();
         const wrap = $("miniPlayerWrap");
         if (wrap) wrap.classList.add("hidden");
         const seekRow = $("mpSeekRow");
@@ -2830,11 +3508,19 @@
             }
             range.value = ct;
           }
+          if (state.clipPreviewEnd > 0 && ct >= state.clipPreviewEnd) {
+            state.clipPreviewEnd = 0;
+            try { mediaEl.pause(); } catch (_) {}
+            showToast("ရွေးထားတဲ့ Clip အပိုင်း ပြီးပါပြီ");
+          }
         });
 
         mediaEl.addEventListener("ended", () => {
           if (state.streamReqSeq !== reqId) return;
           updatePlayButtonVisual(false);
+          if (state.playQueue.length > 1 && state.queueIndex >= 0 && state.queueIndex < state.playQueue.length - 1) {
+            playNextInQueue();
+          }
         });
 
         mediaEl.addEventListener("error", () => {
@@ -3017,6 +3703,14 @@
                       durEl.textContent = fmtSec(du);
                     }
                     range.value = ct;
+                    if (state.currentMedia && state.streamItem && state.streamItem.url === $("urlInput").value.trim() && du > state.clipDur) {
+                      syncClipTrimmerToMedia(du);
+                    }
+                  }
+                  if (state.clipPreviewEnd > 0 && ct >= state.clipPreviewEnd) {
+                    state.clipPreviewEnd = 0;
+                    try { state.ytPlayer.pauseVideo(); } catch (_) {}
+                    showToast("ရွေးထားတဲ့ Clip အပိုင်း ပြီးပါပြီ");
                   }
                 } catch (_) {}
               }, 400);
@@ -3030,8 +3724,13 @@
                 clearStreamWatchdog();
                 applyYtVisualMode(state.streamMode);
                 updatePlayButtonVisual(true);
-              } else if (ev.data === YTS.PAUSED || ev.data === YTS.ENDED) {
+              } else if (ev.data === YTS.PAUSED) {
                 updatePlayButtonVisual(false);
+              } else if (ev.data === YTS.ENDED) {
+                updatePlayButtonVisual(false);
+                if (state.playQueue.length > 1 && state.queueIndex >= 0 && state.queueIndex < state.playQueue.length - 1) {
+                  playNextInQueue();
+                }
               } else if (ev.data === YTS.BUFFERING) {
                 $("miniPlayerSub").textContent = "Buffering...";
               }
@@ -3474,6 +4173,9 @@
           state.currentMedia = null;
           $("previewCard").classList.add("hidden");
           $("inspectLoading").classList.add("hidden");
+          $("playlistDetectBar").classList.add("hidden");
+          $("playlistPickerCard").classList.add("hidden");
+          $("playlistLoading").classList.add("hidden");
         }
       }
 
@@ -3494,6 +4196,13 @@
           wrap.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="5 3 19 12 5 21 5 3"/></svg>`;
         }
         $("previewCard").classList.remove("hidden");
+        const durSec = parseDurationToSec(data.duration_sec || data.duration || 0);
+        syncClipTrimmerToMedia(durSec || 180);
+        pushRecentLink({
+          url: fallbackUrl,
+          title: data.title || fallbackUrl,
+          platform: data.platform || "MEDIA",
+        });
         if (window.__lgSyncSegs) requestAnimationFrame(() => window.__lgSyncSegs(true));
       }
 
@@ -3539,16 +4248,35 @@
       async function inspectUrl(rawUrl) {
         const url = (rawUrl || "").trim();
         if (!/^https?:\/\/\S+/i.test(url)) return;
+        const listId = extractYoutubeListId(url);
+        const isPurePlaylist = isPureYoutubePlaylistUrl(url);
+        $("playlistDetectBar").classList.add("hidden");
+
+        if (isPurePlaylist && listId) {
+          $("previewCard").classList.add("hidden");
+          $("inspectLoading").classList.add("hidden");
+          await loadYoutubePlaylist(url);
+          return;
+        }
+
+        $("playlistPickerCard").classList.add("hidden");
         $("previewCard").classList.add("hidden");
         $("inspectLoading").classList.remove("hidden");
 
         const data = isWebMode ? await inspectUrlWeb(url) : await api("/api/inspect", { url });
         $("inspectLoading").classList.add("hidden");
         if (!data || !data.ok) {
+          if (listId) {
+            await loadYoutubePlaylist(url);
+            return;
+          }
           showToast((data && data.error) || "Link စစ်မရပါ");
           return;
         }
         renderMediaPreview(data, url);
+        if (listId) {
+          $("playlistDetectBar").classList.remove("hidden");
+        }
       }
 
       async function triggerDownload(url, mode, quality, title, webPayloadOverride) {
@@ -3655,6 +4383,7 @@
           showToast("အနည်းဆုံး စာလုံး ၂ လုံး ရိုက်ပါ");
           return;
         }
+        pushRecentSearch(q, state.searchMode);
         haptic("light");
         $("searchInput").blur();
         $("searchEmpty").classList.add("hidden");
@@ -4081,8 +4810,17 @@
         try { localStorage.setItem(WEB_FAVS_KEY, JSON.stringify(arr.slice(0, 100))); } catch (_) {}
       }
 
+      function getActiveFolderItems() {
+        if (state.activeFolderId === "all") {
+          return state.favorites || [];
+        }
+        const f = state.folders.find((x) => x.id === state.activeFolderId);
+        return f && Array.isArray(f.items) ? f.items : [];
+      }
+
       async function loadFavorites() {
         $("favEmpty").classList.add("hidden");
+        loadFoldersFromStorage();
         if (isWebMode) {
           state.favorites = readWebFavs();
           $("statFavorites").textContent = state.favorites.length;
@@ -4090,21 +4828,39 @@
           $("favLoading").classList.remove("hidden");
           const data = await api("/api/favorites/list", {});
           $("favLoading").classList.add("hidden");
-          if (!data.ok) return;
-          state.favorites = data.items || [];
-          $("statFavorites").textContent = state.favorites.length;
+          if (data && data.ok) {
+            state.favorites = data.items || [];
+            $("statFavorites").textContent = state.favorites.length;
+          }
         }
+
+        renderFolderStrip();
+        const isCustom = state.activeFolderId !== "all";
+        const curFolder = isCustom ? state.folders.find((f) => f.id === state.activeFolderId) : null;
+        if (isCustom && !curFolder) {
+          state.activeFolderId = "all";
+          renderFolderStrip();
+        }
+        const items = getActiveFolderItems();
+        $("activeFolderHeading").textContent = curFolder ? `📁 ${curFolder.name}` : "Saved Playlist";
+        $("folderToolbar").classList.toggle("hidden", items.length === 0 && !curFolder);
+        $("folderPlayAllBtn").classList.toggle("hidden", items.length === 0);
+        $("folderShuffleBtn").classList.toggle("hidden", items.length < 2);
+        $("folderDeleteBtn").classList.toggle("hidden", !curFolder);
 
         const list = $("favList");
         list.innerHTML = "";
 
-        if (!state.favorites.length) {
+        if (!items.length) {
+          $("favEmpty").textContent = curFolder
+            ? `「${curFolder.name}」 Folder ထဲ သီချင်းမရှိသေးပါဘူး — Search သို့မဟုတ် Saved Tracks ကနေ 📁 နှိပ်ပြီး ထည့်နိုင်ပါတယ်။`
+            : "သိမ်းထားတဲ့ သီချင်း မရှိသေးပါဘူး။ Search သို့မဟုတ် Save ထဲကနေ Heart ခလုတ်နှိပ်ပြီး သိမ်းထားနိုင်ပါတယ်။";
           $("favEmpty").classList.remove("hidden");
           return;
         }
 
         const frag = document.createDocumentFragment();
-        state.favorites.forEach((it) => {
+        items.forEach((it, idx) => {
           const el = document.createElement("div");
           el.className = "track-item";
           const ytId = extractYoutubeId(it.url || "");
@@ -4122,10 +4878,13 @@
               <div class="track-meta">${escHtml(it.channel ? (it.channel + (it.duration ? " · " + it.duration : "")) : (isWebMode ? "Saved in Browser" : "Saved Track"))}</div>
             </div>
             <div class="track-actions">
-              ${hasPreview ? `<button class="preview-play-btn fav-play${isPlayingThis ? " playing" : ""}" type="button" title="Play Preview">${isPlayingThis ? PAUSE_ICON_SVG : PLAY_ICON_SVG}</button>` : ""}
-              <button class="chip-btn fav-dl dl-action-btn" type="button">${isWebMode ? "TG" : "M4A"}</button>
-              <button class="icon-btn fav-rm" type="button" title="Remove">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              ${hasPreview ? `<button class="preview-play-btn fav-play${isPlayingThis ? " playing" : ""}" type="button" title="Play">${isPlayingThis ? PAUSE_ICON_SVG : PLAY_ICON_SVG}</button>` : ""}
+              <button class="icon-btn fav-folder" type="button" title="Folder ထဲထည့်မယ်" style="width:30px;height:30px;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              </button>
+              <button class="chip-btn fav-dl dl-action-btn" type="button" style="padding:6px 10px;">${isWebMode ? "TG" : "M4A"}</button>
+              <button class="icon-btn fav-rm" type="button" title="Remove" style="width:30px;height:30px;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
               </button>
             </div>
           `;
@@ -4134,9 +4893,13 @@
             if (isThisTrack) state.playingBtnEl = pBtn;
             pBtn.addEventListener("click", (ev) => {
               ev.stopPropagation();
-              playTrackPreview(it, pBtn);
+              startQueuePlayback(items, idx, pBtn);
             });
           }
+          el.querySelector(".fav-folder").addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            openFolderPicker([it]);
+          });
           el.querySelector(".fav-dl").addEventListener("click", (ev) => {
             ev.stopPropagation();
             triggerDownload(it.url, "mp3", "m4a", it.title, it.webPayload || it.url);
@@ -4144,6 +4907,14 @@
           el.querySelector(".fav-rm").addEventListener("click", async (ev) => {
             ev.stopPropagation();
             haptic("light");
+            if (curFolder) {
+              const tKey = it.url || it.webPayload || it.title;
+              curFolder.items = curFolder.items.filter((x) => (x.url || x.webPayload || x.title) !== tKey);
+              saveFoldersToStorage();
+              showToast(`「${curFolder.name}」 ထဲမှ ဖယ်ရှားလိုက်ပါပြီ`);
+              loadFavorites();
+              return;
+            }
             if (isWebMode) {
               const next = readWebFavs().filter((x) => x.id !== it.id);
               writeWebFavs(next);
@@ -4549,7 +5320,9 @@
           const fmt = b.dataset.fmt;
           $("fmt-video").classList.toggle("hidden", fmt !== "video");
           $("fmt-audio").classList.toggle("hidden", fmt !== "audio");
+          $("fmt-clip").classList.toggle("hidden", fmt !== "clip");
           $("fmt-more").classList.toggle("hidden", fmt !== "more");
+          if (fmt === "clip") updateClipVisual();
         });
       });
 
@@ -4628,6 +5401,7 @@
         const t = state.sheetTrack;
         closeTrackSheet();
         await saveFavorite(t.url, t.title, t.thumb || "", t.webPayload || t.url, { previewUrl: t.previewUrl || "", isItunes: !!t.isItunes, channel: t.channel || "", duration: t.duration || "" });
+        openFolderPicker([t]);
       });
 
       ["cardTitle", "cardArtist", "cardLyrics"].forEach((id) => {
@@ -5076,6 +5850,1011 @@
         }, { passive: true });
       }
 
+      // ================================================================
+      // FEATURE PACK 3 & 4:
+      //  - Visual Clip Trimmer (MP3 Ringtone + Short MP4 Clip)
+      //  - YouTube Playlist Batch Picker (Select, Save Folder, Queue, Download)
+      //  - Recent Search & Link History Chips
+      //  - Custom Playlist Folders + Auto-Next Queue
+      //  - Web <-> Telegram Playlist Share / Export / Import (#pl= & Sync Code)
+      // ================================================================
+
+      function parseDurationToSec(val) {
+        if (typeof val === "number" && Number.isFinite(val) && val > 0) return Math.round(val);
+        const s = String(val || "").trim();
+        if (!s) return 0;
+        if (/^\d+(?:\.\d+)?$/.test(s)) return Math.round(Number(s));
+        const parts = s.split(":").map((x) => Number(x));
+        if (parts.some((n) => !Number.isFinite(n))) return 0;
+        if (parts.length === 2) return parts[0] * 60 + parts[1];
+        if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+        return 0;
+      }
+
+      // ---- 3A. Recent Search & Link History Chips ----
+      function readJsonArray(key) {
+        try {
+          const arr = JSON.parse(localStorage.getItem(key) || "[]");
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function writeJsonArray(key, arr) {
+        try { localStorage.setItem(key, JSON.stringify(arr)); } catch (_) {}
+      }
+
+      function pushRecentSearch(query, mode) {
+        const q = String(query || "").trim();
+        if (q.length < 2) return;
+        const list = readJsonArray(RECENT_SEARCH_KEY).filter(
+          (x) => String(x.q || "").toLowerCase() !== q.toLowerCase()
+        );
+        list.unshift({ q, mode: mode || "youtube", ts: Date.now() });
+        writeJsonArray(RECENT_SEARCH_KEY, list.slice(0, 10));
+        renderRecentSearches();
+      }
+
+      function renderRecentSearches() {
+        const wrap = $("recentSearchWrap");
+        if (!wrap) return;
+        const list = readJsonArray(RECENT_SEARCH_KEY);
+        if (!list.length) {
+          wrap.classList.add("hidden");
+          wrap.innerHTML = "";
+          return;
+        }
+        wrap.innerHTML = "";
+        list.forEach((item, idx) => {
+          const chip = document.createElement("div");
+          chip.className = "history-chip";
+          chip.innerHTML = `<span class="history-chip-label">🕒 ${escHtml(item.q)}</span><button class="history-chip-x" type="button" title="Remove">×</button>`;
+          chip.addEventListener("click", (e) => {
+            if (e.target && e.target.classList.contains("history-chip-x")) {
+              e.stopPropagation();
+              const next = readJsonArray(RECENT_SEARCH_KEY);
+              next.splice(idx, 1);
+              writeJsonArray(RECENT_SEARCH_KEY, next);
+              renderRecentSearches();
+              return;
+            }
+            $("searchInput").value = item.q;
+            updateSearchButtons();
+            if (item.mode) {
+              const segBtn = document.querySelector(`#searchModeSeg .seg-item[data-smode="${item.mode}"]`);
+              if (segBtn) segBtn.click();
+            }
+            runSearch();
+          });
+          wrap.appendChild(chip);
+        });
+        const clr = document.createElement("button");
+        clr.className = "history-clear";
+        clr.type = "button";
+        clr.textContent = "Clear";
+        clr.addEventListener("click", () => {
+          writeJsonArray(RECENT_SEARCH_KEY, []);
+          renderRecentSearches();
+        });
+        wrap.appendChild(clr);
+        wrap.classList.remove("hidden");
+      }
+
+      function pushRecentLink(entry) {
+        if (!entry || !entry.url) return;
+        const list = readJsonArray(RECENT_LINKS_KEY).filter((x) => x.url !== entry.url);
+        list.unshift({
+          url: entry.url,
+          title: String(entry.title || entry.url).slice(0, 60),
+          platform: entry.platform || "MEDIA",
+          ts: Date.now(),
+        });
+        writeJsonArray(RECENT_LINKS_KEY, list.slice(0, 8));
+        renderRecentLinks();
+      }
+
+      function renderRecentLinks() {
+        const wrap = $("recentLinksWrap");
+        if (!wrap) return;
+        const list = readJsonArray(RECENT_LINKS_KEY);
+        if (!list.length) {
+          wrap.classList.add("hidden");
+          wrap.innerHTML = "";
+          return;
+        }
+        wrap.innerHTML = "";
+        list.forEach((item, idx) => {
+          const chip = document.createElement("div");
+          chip.className = "history-chip";
+          chip.innerHTML = `<span class="history-chip-tag">${escHtml((item.platform || "LINK").slice(0, 8))}</span><span class="history-chip-label">${escHtml(item.title)}</span><button class="history-chip-x" type="button" title="Remove">×</button>`;
+          chip.addEventListener("click", (e) => {
+            if (e.target && e.target.classList.contains("history-chip-x")) {
+              e.stopPropagation();
+              const next = readJsonArray(RECENT_LINKS_KEY);
+              next.splice(idx, 1);
+              writeJsonArray(RECENT_LINKS_KEY, next);
+              renderRecentLinks();
+              return;
+            }
+            $("urlInput").value = item.url;
+            updateUrlButtons();
+            inspectUrl(item.url);
+          });
+          wrap.appendChild(chip);
+        });
+        const clr = document.createElement("button");
+        clr.className = "history-clear";
+        clr.type = "button";
+        clr.textContent = "Clear";
+        clr.addEventListener("click", () => {
+          writeJsonArray(RECENT_LINKS_KEY, []);
+          renderRecentLinks();
+        });
+        wrap.appendChild(clr);
+        wrap.classList.remove("hidden");
+      }
+
+      // ---- 3B. Visual Clip Trimmer (Ringtone / Short Clip) ----
+      function syncClipTrimmerToMedia(totalSec) {
+        const dur = Math.max(10, Math.min(36000, Math.round(Number(totalSec) || 180)));
+        state.clipDur = dur;
+        state.clipStart = 0;
+        state.clipEnd = Math.min(dur, 30);
+        const sR = $("clipStartRange");
+        const eR = $("clipEndRange");
+        if (sR && eR) {
+          sR.min = 0;
+          sR.max = dur - 1;
+          sR.value = state.clipStart;
+          eR.min = 1;
+          eR.max = dur;
+          eR.value = state.clipEnd;
+        }
+        updateClipVisual();
+      }
+
+      function updateClipVisual() {
+        const dur = Math.max(10, state.clipDur || 180);
+        const start = Math.max(0, Math.min(dur - 1, Math.round(state.clipStart)));
+        const end = Math.max(start + 1, Math.min(dur, Math.round(state.clipEnd)));
+        state.clipStart = start;
+        state.clipEnd = end;
+        const len = end - start;
+        if ($("clipStartLabel")) $("clipStartLabel").textContent = fmtSec(start);
+        if ($("clipEndLabel")) $("clipEndLabel").textContent = fmtSec(end);
+        if ($("clipLenLabel")) $("clipLenLabel").textContent = `${len}s`;
+        const fill = $("clipDualFill");
+        if (fill) {
+          const leftPct = (start / dur) * 100;
+          const widthPct = Math.max(1, ((end - start) / dur) * 100);
+          fill.style.left = `${leftPct.toFixed(2)}%`;
+          fill.style.width = `${widthPct.toFixed(2)}%`;
+        }
+      }
+
+      async function runClipDownload(mode) {
+        if (state.clipBusy) return;
+        const url = $("urlInput").value.trim();
+        if (!/^https?:\/\/\S+/i.test(url)) {
+          showToast("Link ထည့်ပြီးမှ Clip ဖြတ်ပါ");
+          return;
+        }
+        const start = state.clipStart;
+        const end = state.clipEnd;
+        const len = end - start;
+        const maxLen = mode === "video" ? 120 : 180;
+        if (len < 1) {
+          showToast("အနည်းဆုံး ၁ စက္ကန့် ရွေးပေးပါ");
+          return;
+        }
+        if (len > maxLen) {
+          showToast(`${mode === "video" ? "Video" : "MP3"} Clip ကို အများဆုံး ${maxLen} စက္ကန့်အထိပဲ ရွေးနိုင်ပါတယ်`);
+          return;
+        }
+
+        haptic("light");
+        state.clipBusy = true;
+        $("clipDlAudioBtn").disabled = true;
+        $("clipDlVideoBtn").disabled = true;
+        $("clipStatus").classList.remove("hidden");
+        $("clipStatusText").textContent = `${fmtSec(start)} – ${fmtSec(end)} (${len}s) ${mode === "video" ? "MP4" : "MP3"} ဖြတ်နေပါတယ်...`;
+
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 75000);
+        try {
+          const resp = await fetch("/api/public/clip", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              url,
+              start,
+              end,
+              mode,
+              title: state.currentMedia ? state.currentMedia.title : "",
+            }),
+            signal: ctrl.signal,
+          });
+          clearTimeout(timer);
+          let data = null;
+          try { data = await resp.json(); } catch (_) {}
+          if (data && data.ok && data.download_url) {
+            haptic("ok");
+            const absUrl = new URL(data.download_url, window.location.origin).href;
+            if (!isWebMode && tg && typeof tg.openLink === "function") {
+              tg.openLink(absUrl);
+            } else {
+              const a = document.createElement("a");
+              a.href = data.download_url;
+              a.download = data.filename || `clip.${mode === "video" ? "mp4" : "mp3"}`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+            }
+            showToast(`Clip (${len}s) ဒေါင်းလုဒ် စတင်ပါပြီ!`);
+          } else {
+            haptic("err");
+            showToast((data && data.error) || "Clip ဖြတ်မရပါ — VPS stream_api.py Update လုပ်ထားကြောင်း စစ်ပါ");
+          }
+        } catch (_) {
+          clearTimeout(timer);
+          haptic("err");
+          showToast("Clip ဖြတ်ချိန် ကြာနေပါတယ် — စက္ကန့်လျှော့ပြီး ထပ်စမ်းပါ");
+        } finally {
+          state.clipBusy = false;
+          $("clipDlAudioBtn").disabled = false;
+          $("clipDlVideoBtn").disabled = false;
+          $("clipStatus").classList.add("hidden");
+        }
+      }
+
+      // ---- 3C. YouTube Playlist Batch Picker ----
+      function extractYoutubeListId(url) {
+        const s = String(url || "");
+        if (!/youtu\.be|youtube\.com/i.test(s)) return "";
+        const m = s.match(/[?&]list=([A-Za-z0-9_-]{8,})/i);
+        return m ? m[1] : "";
+      }
+
+      function isPureYoutubePlaylistUrl(url) {
+        return /youtube\.com\/playlist\b/i.test(String(url || ""));
+      }
+
+      async function loadYoutubePlaylist(url) {
+        $("playlistPickerCard").classList.add("hidden");
+        $("playlistLoading").classList.remove("hidden");
+        const data = await fetchJsonWithTimeout(
+          "/api/public/playlist",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url }),
+          },
+          15000
+        );
+        $("playlistLoading").classList.add("hidden");
+        if (!data || !data.ok || !Array.isArray(data.items) || !data.items.length) {
+          showToast((data && data.error) || "Playlist ဖတ်မရပါ — Public Playlist ဖြစ်ကြောင်း စစ်ပါ");
+          return;
+        }
+        state.playlistData = data;
+        state.playlistSelected = new Set(data.items.map((_, i) => i));
+        pushRecentLink({
+          url,
+          title: `📋 ${data.playlist_title || "Playlist"} (${data.items.length})`,
+          platform: "PLAYLIST",
+        });
+        renderPlaylistPicker();
+      }
+
+      function updatePlaylistSelectionUi() {
+        const items = (state.playlistData && state.playlistData.items) || [];
+        const selCount = state.playlistSelected.size;
+        $("plSelectedCount").textContent = `${selCount} / ${items.length} ပုဒ် ရွေးထားသည်`;
+        $("plSelectAllBtn").textContent = selCount === items.length && items.length > 0 ? "အကုန်ဖြုတ်" : "အကုန်ရွေး";
+      }
+
+      function renderPlaylistPicker() {
+        const data = state.playlistData;
+        if (!data || !Array.isArray(data.items)) return;
+        $("plPickerTitle").textContent = data.playlist_title || "YouTube Playlist";
+        $("plPickerSub").textContent = `${data.items.length} tracks`;
+        const listEl = $("plPickerList");
+        listEl.innerHTML = "";
+        const frag = document.createDocumentFragment();
+        data.items.forEach((it, idx) => {
+          const row = document.createElement("div");
+          const checked = state.playlistSelected.has(idx);
+          row.className = "pl-item" + (checked ? " checked" : "");
+          row.innerHTML = `
+            <div class="pl-check">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="pl-thumb">
+              ${it.thumb ? `<img src="${escHtml(it.thumb)}" alt="" loading="lazy" />` : ""}
+            </div>
+            <div class="track-info">
+              <div class="track-title" style="font-size:12.5px;">${escHtml(it.title)}</div>
+              <div class="track-meta" style="font-size:11px;">${escHtml([it.channel, it.duration].filter(Boolean).join(" · ") || "YouTube")}</div>
+            </div>
+            <button class="preview-play-btn pl-play" type="button" title="Play" style="width:28px;height:28px;">${PLAY_ICON_SVG}</button>
+          `;
+          row.querySelector(".pl-play").addEventListener("click", (e) => {
+            e.stopPropagation();
+            startQueuePlayback(data.items, idx, row.querySelector(".pl-play"));
+          });
+          row.addEventListener("click", () => {
+            haptic("light");
+            if (state.playlistSelected.has(idx)) {
+              state.playlistSelected.delete(idx);
+              row.classList.remove("checked");
+            } else {
+              state.playlistSelected.add(idx);
+              row.classList.add("checked");
+            }
+            updatePlaylistSelectionUi();
+          });
+          frag.appendChild(row);
+        });
+        listEl.appendChild(frag);
+        updatePlaylistSelectionUi();
+        $("playlistPickerCard").classList.remove("hidden");
+      }
+
+      function getSelectedPlaylistItems() {
+        const items = (state.playlistData && state.playlistData.items) || [];
+        return items.filter((_, i) => state.playlistSelected.has(i));
+      }
+
+      // ---- 4A. Auto-Next Queue Engine ----
+      function updateQueueNavButtons() {
+        const hasQueue = state.playQueue.length > 1 && state.queueIndex >= 0;
+        if ($("mpPrevBtn")) $("mpPrevBtn").classList.toggle("hidden", !hasQueue);
+        if ($("mpNextBtn")) $("mpNextBtn").classList.toggle("hidden", !hasQueue);
+      }
+
+      function startQueuePlayback(items, startIdx, btnEl) {
+        if (!Array.isArray(items) || !items.length) return;
+        const idx = Math.max(0, Math.min(items.length - 1, Number(startIdx) || 0));
+        state.playQueue = items.slice();
+        state.queueIndex = idx;
+        updateQueueNavButtons();
+        playTrackPreview(state.playQueue[idx], btnEl || null, state.streamMode || "audio");
+      }
+
+      function playNextInQueue() {
+        if (!state.playQueue.length) return;
+        const nextIdx = (state.queueIndex + 1) % state.playQueue.length;
+        state.queueIndex = nextIdx;
+        updateQueueNavButtons();
+        playTrackPreview(state.playQueue[nextIdx], null, state.streamMode || "audio");
+      }
+
+      function playPrevInQueue() {
+        if (!state.playQueue.length) return;
+        const prevIdx = (state.queueIndex - 1 + state.playQueue.length) % state.playQueue.length;
+        state.queueIndex = prevIdx;
+        updateQueueNavButtons();
+        playTrackPreview(state.playQueue[prevIdx], null, state.streamMode || "audio");
+      }
+
+      // ---- 4B. Custom Playlist Folders ----
+      function loadFoldersFromStorage() {
+        let raw = null;
+        try { raw = localStorage.getItem(FOLDERS_KEY); } catch (_) {}
+        if (!raw) {
+          state.folders = [
+            { id: "fld_chill", name: "Chill", items: [] },
+            { id: "fld_sad", name: "Sad", items: [] },
+          ];
+          saveFoldersToStorage();
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          state.folders = Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          state.folders = [];
+        }
+      }
+
+      function saveFoldersToStorage() {
+        try { localStorage.setItem(FOLDERS_KEY, JSON.stringify(state.folders.slice(0, 30))); } catch (_) {}
+      }
+
+      function normalizeTrackObj(t) {
+        return {
+          id: t.id || ("tr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+          url: t.url || t.webPayload || "",
+          webPayload: t.webPayload || t.url || t.title || "",
+          title: t.title || t.url || "Untitled",
+          channel: t.channel || t.author || "",
+          duration: t.duration || "",
+          thumb: t.thumb || "",
+          previewUrl: t.previewUrl || "",
+          isItunes: !!t.isItunes,
+        };
+      }
+
+      function addTracksToFolder(folderId, tracks) {
+        const folder = state.folders.find((f) => f.id === folderId);
+        if (!folder || !Array.isArray(tracks)) return 0;
+        let added = 0;
+        tracks.forEach((raw) => {
+          const norm = normalizeTrackObj(raw);
+          const key = norm.url || norm.webPayload || norm.title;
+          if (!key) return;
+          const exists = folder.items.some((x) => (x.url || x.webPayload || x.title) === key);
+          if (!exists) {
+            folder.items.unshift(norm);
+            added += 1;
+          }
+        });
+        folder.items = folder.items.slice(0, 120);
+        saveFoldersToStorage();
+        return added;
+      }
+
+      function createCustomFolder(name) {
+        const clean = String(name || "").trim().slice(0, 28);
+        if (!clean) return null;
+        const existing = state.folders.find((f) => f.name.toLowerCase() === clean.toLowerCase());
+        if (existing) return existing;
+        const f = {
+          id: "fld_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+          name: clean,
+          items: [],
+        };
+        state.folders.push(f);
+        saveFoldersToStorage();
+        return f;
+      }
+
+      function renderFolderStrip() {
+        const strip = $("folderStrip");
+        if (!strip) return;
+        strip.innerHTML = "";
+
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "folder-chip" + (state.activeFolderId === "all" ? " active" : "");
+        allBtn.innerHTML = `All <span class="folder-count">${state.favorites.length}</span>`;
+        allBtn.addEventListener("click", () => {
+          haptic("light");
+          state.activeFolderId = "all";
+          loadFavorites();
+        });
+        strip.appendChild(allBtn);
+
+        state.folders.forEach((f) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "folder-chip" + (state.activeFolderId === f.id ? " active" : "");
+          b.innerHTML = `📁 ${escHtml(f.name)} <span class="folder-count">${(f.items || []).length}</span>`;
+          b.addEventListener("click", () => {
+            haptic("light");
+            state.activeFolderId = f.id;
+            loadFavorites();
+          });
+          strip.appendChild(b);
+        });
+
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "folder-chip add-btn";
+        addBtn.textContent = "+ Folder";
+        addBtn.addEventListener("click", () => {
+          haptic("light");
+          openFolderPicker([]);
+        });
+        strip.appendChild(addBtn);
+      }
+
+      function openFolderPicker(tracks) {
+        loadFoldersFromStorage();
+        state.folderPickerTracks = Array.isArray(tracks) ? tracks : [];
+        const cnt = state.folderPickerTracks.length;
+        $("folderPickerSub").textContent =
+          cnt === 0
+            ? "Folder အသစ်ဖွဲ့ပြီး သီချင်းတွေ ခွဲသိမ်းနိုင်ပါတယ်"
+            : cnt === 1
+            ? `「${state.folderPickerTracks[0].title || "Track"}」 ကို ထည့်မယ့် Folder ရွေးပါ`
+            : `ရွေးထားတဲ့ သီချင်း ${cnt} ပုဒ်ကို ထည့်မယ့် Folder ရွေးပါ`;
+        $("newFolderNameInput").value = "";
+        renderFolderPickerList();
+        $("folderPickerSheet").classList.add("open");
+      }
+
+      function closeFolderPicker() {
+        $("folderPickerSheet").classList.remove("open");
+        loadFavorites();
+      }
+
+      function renderFolderPickerList() {
+        const listEl = $("folderPickerList");
+        listEl.innerHTML = "";
+        const singleTrack = state.folderPickerTracks.length === 1 ? state.folderPickerTracks[0] : null;
+        const singleKey = singleTrack ? (singleTrack.url || singleTrack.webPayload || singleTrack.title) : "";
+
+        state.folders.forEach((f) => {
+          const hasSingle = singleKey
+            ? (f.items || []).some((x) => (x.url || x.webPayload || x.title) === singleKey)
+            : false;
+          const row = document.createElement("div");
+          row.className = "folder-pick-row" + (hasSingle ? " selected" : "");
+          row.innerHTML = `
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <span>📁</span>
+              <span style="font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(f.name)}</span>
+              <span style="font-size:11.5px;color:var(--text-3);">(${(f.items || []).length})</span>
+            </div>
+            <span style="font-size:12px;font-weight:650;color:${hasSingle ? "var(--ok)" : "var(--accent)"};">${hasSingle ? "✓ ထည့်ပြီး" : "+ ထည့်မယ်"}</span>
+          `;
+          row.addEventListener("click", () => {
+            haptic("light");
+            if (!state.folderPickerTracks.length) {
+              state.activeFolderId = f.id;
+              closeFolderPicker();
+              return;
+            }
+            if (singleTrack && hasSingle) {
+              f.items = f.items.filter((x) => (x.url || x.webPayload || x.title) !== singleKey);
+              saveFoldersToStorage();
+              showToast(`「${f.name}」 ထဲမှ ဖယ်ရှားလိုက်ပါပြီ`);
+              renderFolderPickerList();
+              return;
+            }
+            const added = addTracksToFolder(f.id, state.folderPickerTracks);
+            if (isWebMode && state.folderPickerTracks.length > 0) {
+              const favs = readWebFavs();
+              state.folderPickerTracks.forEach((t) => {
+                const n = normalizeTrackObj(t);
+                const k = n.webPayload || n.url || n.title;
+                if (!favs.some((x) => (x.webPayload || x.url || x.title) === k)) {
+                  favs.unshift(n);
+                }
+              });
+              writeWebFavs(favs);
+            }
+            showToast(added > 0 ? `「${f.name}」 ထဲ ${added} ပုဒ် ထည့်ပြီးပါပြီ` : `「${f.name}」 ထဲမှာ ရှိပြီးသားပါ`);
+            renderFolderPickerList();
+          });
+          listEl.appendChild(row);
+        });
+      }
+
+      // ---- 4C. Web <-> Telegram Playlist Share / Export / Import ----
+      function bytesToBase64Url(bytes) {
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      function base64UrlToBytes(b64) {
+        const clean = String(b64 || "").replace(/-/g, "+").replace(/_/g, "/");
+        const pad = clean.length % 4 === 0 ? "" : "=".repeat(4 - (clean.length % 4));
+        const bin = atob(clean + pad);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function encodePlaylistCode(name, items) {
+        const compact = {
+          v: 1,
+          n: String(name || "Shared Playlist").slice(0, 32),
+          i: (items || []).slice(0, 40).map((it) => ({
+            t: String(it.title || "").slice(0, 90),
+            u: String(it.url || it.webPayload || "").slice(0, 260),
+            c: String(it.channel || "").slice(0, 50),
+            d: String(it.duration || "").slice(0, 12),
+            th: String(it.thumb || "").slice(0, 240),
+          })),
+        };
+        const jsonStr = JSON.stringify(compact);
+        const bytes = new TextEncoder().encode(jsonStr);
+        return bytesToBase64Url(bytes);
+      }
+
+      function decodePlaylistRaw(rawInput) {
+        const txt = String(rawInput || "").trim();
+        if (!txt) return null;
+        let payloadObj = null;
+
+        if (txt.startsWith("{") || txt.startsWith("[")) {
+          try {
+            const j = JSON.parse(txt);
+            if (Array.isArray(j)) {
+              payloadObj = { n: "Imported Playlist", i: j };
+            } else if (j && typeof j === "object") {
+              payloadObj = j;
+            }
+          } catch (_) {}
+        }
+
+        if (!payloadObj) {
+          let b64 = "";
+          const hashMatch = txt.match(/[#?&]pl=([A-Za-z0-9_-]+)/);
+          if (hashMatch) {
+            b64 = hashMatch[1];
+          } else if (txt.startsWith("MMVS1:")) {
+            b64 = txt.slice(6).trim();
+          } else if (/^[A-Za-z0-9_-]{16,}$/.test(txt)) {
+            b64 = txt;
+          }
+          if (b64) {
+            try {
+              const decodedStr = new TextDecoder().decode(base64UrlToBytes(b64));
+              payloadObj = JSON.parse(decodedStr);
+            } catch (_) {}
+          }
+        }
+
+        if (!payloadObj) return null;
+        const rawItems = Array.isArray(payloadObj.i)
+          ? payloadObj.i
+          : (Array.isArray(payloadObj.items) ? payloadObj.items : []);
+        if (!rawItems.length) return null;
+
+        const name = String(payloadObj.n || payloadObj.name || "Imported Playlist").trim().slice(0, 32) || "Imported Playlist";
+        const items = rawItems
+          .map((x) => {
+            const url = x.u || x.url || x.webPayload || "";
+            const title = x.t || x.title || url;
+            if (!title) return null;
+            return normalizeTrackObj({
+              title,
+              url,
+              webPayload: url || title,
+              channel: x.c || x.channel || "",
+              duration: x.d || x.duration || "",
+              thumb: x.th || x.thumb || "",
+            });
+          })
+          .filter(Boolean);
+
+        return items.length ? { name, items } : null;
+      }
+
+      function getCurrentExportSpec() {
+        const curFolder = state.activeFolderId !== "all"
+          ? state.folders.find((f) => f.id === state.activeFolderId)
+          : null;
+        const name = curFolder ? curFolder.name : "My MMVS Playlist";
+        const items = getActiveFolderItems();
+        return { name, items };
+      }
+
+      function openSyncSheet() {
+        const spec = getCurrentExportSpec();
+        $("syncSheetTitle").textContent = `Share / Sync · ${spec.name} (${spec.items.length})`;
+        $("syncImportInput").value = "";
+        $("syncSheet").classList.add("open");
+      }
+
+      function closeSyncSheet() {
+        $("syncSheet").classList.remove("open");
+      }
+
+      function importDecodedPlaylist(pl, autoPlay) {
+        if (!pl || !pl.items || !pl.items.length) return;
+        loadFoldersFromStorage();
+        const folder = createCustomFolder(pl.name) || state.folders[0];
+        const added = addTracksToFolder(folder.id, pl.items);
+        if (isWebMode) {
+          const favs = readWebFavs();
+          pl.items.forEach((t) => {
+            const k = t.webPayload || t.url || t.title;
+            if (!favs.some((x) => (x.webPayload || x.url || x.title) === k)) {
+              favs.unshift(t);
+            }
+          });
+          writeWebFavs(favs);
+        }
+        state.activeFolderId = folder.id;
+        switchTab("library");
+        loadFavorites();
+        showToast(`「${folder.name}」 ထဲ ${added || pl.items.length} ပုဒ် Import လုပ်ပြီးပါပြီ!`);
+        if (autoPlay) {
+          startQueuePlayback(pl.items, 0, null);
+        }
+      }
+
+      function checkSharedHashOnBoot() {
+        const h = window.location.hash || "";
+        if (!h.includes("pl=")) return;
+        const decoded = decodePlaylistRaw(h);
+        if (!decoded) return;
+        state.pendingSharedPlaylist = decoded;
+        $("sharedPlTitle").textContent = decoded.name;
+        $("sharedPlMeta").textContent = `${decoded.items.length} tracks · Shared Playlist`;
+        const listEl = $("sharedPlPreviewList");
+        listEl.innerHTML = "";
+        decoded.items.forEach((it) => {
+          const row = document.createElement("div");
+          row.className = "pl-item";
+          row.style.cursor = "default";
+          row.innerHTML = `
+            <div class="pl-thumb">${it.thumb ? `<img src="${escHtml(it.thumb)}" alt="" loading="lazy" />` : ""}</div>
+            <div class="track-info">
+              <div class="track-title" style="font-size:12.5px;">${escHtml(it.title)}</div>
+              <div class="track-meta" style="font-size:11px;">${escHtml([it.channel, it.duration].filter(Boolean).join(" · ") || "Track")}</div>
+            </div>
+          `;
+          listEl.appendChild(row);
+        });
+        $("sharedImportSheet").classList.add("open");
+        try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (_) {}
+      }
+
+      // ---- Wire Feature Pack 3 & 4 Controls ----
+      function wireFeaturePack34() {
+        const sR = $("clipStartRange");
+        const eR = $("clipEndRange");
+        if (sR && eR) {
+          sR.addEventListener("input", () => {
+            let v = Number(sR.value);
+            if (v >= state.clipEnd) {
+              v = Math.max(0, state.clipEnd - 1);
+              sR.value = v;
+            }
+            state.clipStart = v;
+            updateClipVisual();
+          });
+          eR.addEventListener("input", () => {
+            let v = Number(eR.value);
+            if (v <= state.clipStart) {
+              v = Math.min(state.clipDur, state.clipStart + 1);
+              eR.value = v;
+            }
+            state.clipEnd = v;
+            updateClipVisual();
+          });
+        }
+
+        document.querySelectorAll("[data-clip-len]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            haptic("light");
+            document.querySelectorAll("[data-clip-len]").forEach((x) => x.classList.remove("active"));
+            btn.classList.add("active");
+            const val = btn.dataset.clipLen;
+            if (val === "full") {
+              state.clipStart = 0;
+              state.clipEnd = Math.min(state.clipDur, 180);
+            } else {
+              const sec = Number(val) || 30;
+              state.clipEnd = Math.min(state.clipDur, state.clipStart + sec);
+              if (state.clipEnd - state.clipStart < sec && state.clipDur >= sec) {
+                state.clipStart = Math.max(0, state.clipEnd - sec);
+              }
+            }
+            $("clipStartRange").value = state.clipStart;
+            $("clipEndRange").value = state.clipEnd;
+            updateClipVisual();
+          });
+        });
+
+        $("clipPreviewBtn").addEventListener("click", () => {
+          const url = $("urlInput").value.trim();
+          if (!url) return;
+          const m = state.currentMedia || {};
+          state.clipPreviewEnd = state.clipEnd;
+          playTrackPreview(
+            { url, title: m.title || url, channel: m.author || m.platform || "", thumb: m.thumb || "" },
+            null,
+            "audio",
+            state.clipStart
+          );
+          showToast(`Clip Preview: ${fmtSec(state.clipStart)} – ${fmtSec(state.clipEnd)}`);
+        });
+
+        $("clipDlAudioBtn").addEventListener("click", () => runClipDownload("audio"));
+        $("clipDlVideoBtn").addEventListener("click", () => runClipDownload("video"));
+
+        $("openPlaylistPickerBtn").addEventListener("click", () => {
+          const url = $("urlInput").value.trim();
+          if (url) loadYoutubePlaylist(url);
+        });
+        $("plCloseBtn").addEventListener("click", () => {
+          $("playlistPickerCard").classList.add("hidden");
+        });
+        $("plSelectAllBtn").addEventListener("click", () => {
+          const items = (state.playlistData && state.playlistData.items) || [];
+          if (state.playlistSelected.size === items.length) {
+            state.playlistSelected.clear();
+          } else {
+            state.playlistSelected = new Set(items.map((_, i) => i));
+          }
+          renderPlaylistPicker();
+        });
+        $("plSaveFolderBtn").addEventListener("click", () => {
+          const picked = getSelectedPlaylistItems();
+          if (!picked.length) {
+            showToast("အနည်းဆုံး ၁ ပုဒ် ရွေးပေးပါ");
+            return;
+          }
+          openFolderPicker(picked);
+        });
+        $("plPlayQueueBtn").addEventListener("click", () => {
+          const picked = getSelectedPlaylistItems();
+          if (!picked.length) {
+            showToast("အနည်းဆုံး ၁ ပုဒ် ရွေးပေးပါ");
+            return;
+          }
+          startQueuePlayback(picked, 0, null);
+          showToast(`${picked.length} ပုဒ် တန်းစီဖွင့်ပေးနေပါပြီ`);
+        });
+        $("plBatchDlBtn").addEventListener("click", () => {
+          const picked = getSelectedPlaylistItems();
+          if (!picked.length) {
+            showToast("အနည်းဆုံး ၁ ပုဒ် ရွေးပေးပါ");
+            return;
+          }
+          if (isWebMode) {
+            const linksText = picked.map((x) => x.url).join("\n");
+            openWebTgSheet(
+              linksText,
+              `Batch Download (${picked.length} tracks)`,
+              `YouTube Playlist · ${picked.length} Links Ready`
+            );
+            return;
+          }
+          const first = picked[0];
+          triggerDownload(first.url, "mp3", "m4a", first.title, first.url);
+          if (picked.length > 1) {
+            showToast(`ပထမဆုံး ၁ ပုဒ် စဒေါင်းနေပါပြီ (ကျန် ${picked.length - 1} ပုဒ်ကို Folder သိမ်းထားပြီး ဆက်ဒေါင်းနိုင်ပါတယ်)`);
+          }
+        });
+
+        $("mpPrevBtn").addEventListener("click", () => {
+          haptic("light");
+          playPrevInQueue();
+        });
+        $("mpNextBtn").addEventListener("click", () => {
+          haptic("light");
+          playNextInQueue();
+        });
+
+        $("folderPlayAllBtn").addEventListener("click", () => {
+          const items = getActiveFolderItems();
+          if (!items.length) return;
+          startQueuePlayback(items, 0, null);
+          showToast(`${items.length} ပုဒ် တန်းစီဖွင့်နေပါတယ်`);
+        });
+        $("folderShuffleBtn").addEventListener("click", () => {
+          const items = getActiveFolderItems().slice();
+          if (items.length < 2) return;
+          for (let i = items.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = items[i];
+            items[i] = items[j];
+            items[j] = tmp;
+          }
+          startQueuePlayback(items, 0, null);
+          showToast(`🔀 ${items.length} ပုဒ် Shuffle ဖွင့်နေပါတယ်`);
+        });
+        $("folderDeleteBtn").addEventListener("click", () => {
+          if (state.activeFolderId === "all") return;
+          const idx = state.folders.findIndex((f) => f.id === state.activeFolderId);
+          if (idx === -1) return;
+          const name = state.folders[idx].name;
+          state.folders.splice(idx, 1);
+          saveFoldersToStorage();
+          state.activeFolderId = "all";
+          loadFavorites();
+          showToast(`「${name}」 Folder ကို ဖျက်လိုက်ပါပြီ`);
+        });
+
+        $("folderPickerCloseBtn").addEventListener("click", closeFolderPicker);
+        $("folderPickerDoneBtn").addEventListener("click", closeFolderPicker);
+        $("folderPickerSheet").addEventListener("click", (e) => {
+          if (e.target === $("folderPickerSheet")) closeFolderPicker();
+        });
+        $("createFolderInlineBtn").addEventListener("click", () => {
+          const name = $("newFolderNameInput").value.trim();
+          if (!name) {
+            showToast("Folder နာမည် ရိုက်ထည့်ပါ");
+            return;
+          }
+          const created = createCustomFolder(name);
+          if (created) {
+            $("newFolderNameInput").value = "";
+            if (state.folderPickerTracks.length) {
+              const added = addTracksToFolder(created.id, state.folderPickerTracks);
+              showToast(`「${created.name}」 Folder ဖွဲ့ပြီး ${added} ပုဒ် ထည့်ပြီးပါပြီ`);
+            } else {
+              showToast(`「${created.name}」 Folder ဖွဲ့ပြီးပါပြီ`);
+            }
+            renderFolderPickerList();
+          }
+        });
+        $("newFolderNameInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            $("createFolderInlineBtn").click();
+          }
+        });
+
+        $("openSyncSheetBtn").addEventListener("click", openSyncSheet);
+        $("syncSheetCloseBtn").addEventListener("click", closeSyncSheet);
+        $("syncSheet").addEventListener("click", (e) => {
+          if (e.target === $("syncSheet")) closeSyncSheet();
+        });
+        $("syncCopyLinkBtn").addEventListener("click", async () => {
+          const spec = getCurrentExportSpec();
+          if (!spec.items.length) {
+            showToast("Share လုပ်ဖို့ သီချင်းအနည်းဆုံး ၁ ပုဒ် ရှိရပါမယ်");
+            return;
+          }
+          const code = encodePlaylistCode(spec.name, spec.items);
+          const url = `${window.location.origin}/#pl=${code}`;
+          const ok = await copyTextSafe(url);
+          showToast(ok ? "Playlist Share Link Copy ယူပြီးပါပြီ!" : "Copy မအောင်မြင်ပါ");
+        });
+        $("syncTgShareBtn").addEventListener("click", () => {
+          const spec = getCurrentExportSpec();
+          if (!spec.items.length) {
+            showToast("Share လုပ်ဖို့ သီချင်းအနည်းဆုံး ၁ ပုဒ် ရှိရပါမယ်");
+            return;
+          }
+          const code = encodePlaylistCode(spec.name, spec.items);
+          const url = `${window.location.origin}/#pl=${code}`;
+          const shareText = `🎵 ${spec.name} (${spec.items.length} tracks) — MM Video Saver Playlist`;
+          const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(shareText)}`;
+          if (!isWebMode && tg && typeof tg.openTelegramLink === "function") {
+            tg.openTelegramLink(tgShare);
+          } else {
+            window.open(tgShare, "_blank", "noopener");
+          }
+        });
+        $("syncCopyJsonBtn").addEventListener("click", async () => {
+          const spec = getCurrentExportSpec();
+          if (!spec.items.length) {
+            showToast("Export လုပ်ဖို့ သီချင်းအနည်းဆုံး ၁ ပုဒ် ရှိရပါမယ်");
+            return;
+          }
+          const code = "MMVS1:" + encodePlaylistCode(spec.name, spec.items);
+          const ok = await copyTextSafe(code);
+          showToast(ok ? "Sync Code Copy ယူပြီးပါပြီ — တခြား Device မှာ Paste ချ Import လုပ်ပါ" : "Copy မအောင်မြင်ပါ");
+        });
+        $("syncImportBtn").addEventListener("click", () => {
+          const raw = $("syncImportInput").value.trim();
+          if (!raw) {
+            showToast("Share Link သို့မဟုတ် Sync Code Paste ချပေးပါ");
+            return;
+          }
+          const decoded = decodePlaylistRaw(raw);
+          if (!decoded) {
+            showToast("Link သို့မဟုတ် Sync Code ပုံစံ မမှန်ပါ");
+            return;
+          }
+          closeSyncSheet();
+          importDecodedPlaylist(decoded, false);
+        });
+
+        $("sharedImportCloseBtn").addEventListener("click", () => {
+          $("sharedImportSheet").classList.remove("open");
+        });
+        $("sharedImportSheet").addEventListener("click", (e) => {
+          if (e.target === $("sharedImportSheet")) $("sharedImportSheet").classList.remove("open");
+        });
+        $("sharedPlSaveBtn").addEventListener("click", () => {
+          $("sharedImportSheet").classList.remove("open");
+          importDecodedPlaylist(state.pendingSharedPlaylist, false);
+        });
+        $("sharedPlPlayBtn").addEventListener("click", () => {
+          $("sharedImportSheet").classList.remove("open");
+          importDecodedPlaylist(state.pendingSharedPlaylist, true);
+        });
+
+        loadFoldersFromStorage();
+        renderRecentSearches();
+        renderRecentLinks();
+        renderFolderStrip();
+        checkSharedHashOnBoot();
+      }
+
+      wireFeaturePack34();
       initLiquidInteractions();
       boot();
     })();
