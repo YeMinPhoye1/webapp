@@ -277,21 +277,26 @@ def _yt_flat_search(search_expr: str) -> list:
         return []
 
 
-def _public_search_sync(query: str, search_type: str) -> list:
+def _public_search_sync(query: str, search_type: str, resolve_only: bool = False) -> list:
     if yt_dlp is None:
         raise RuntimeError("yt_dlp is not installed")
 
     q_clean = query.strip()
-    if search_type == "lyrics":
-        exprs = [f"ytsearch14:{q_clean} lyrics"]
+    if resolve_only:
+        if _NON_OFFICIAL_INTENT_RE.search(q_clean):
+            exprs = [f"ytsearch5:{q_clean}"]
+        else:
+            exprs = [f"ytsearch5:{q_clean} official audio"]
+    elif search_type == "lyrics":
+        exprs = [f"ytsearch12:{q_clean} lyrics"]
     elif search_type == "artist":
-        exprs = [f"ytsearch14:{q_clean} official"]
+        exprs = [f"ytsearch12:{q_clean} official"]
     else:
         if _NON_OFFICIAL_INTENT_RE.search(q_clean):
-            exprs = [f"ytsearch14:{q_clean}"]
+            exprs = [f"ytsearch12:{q_clean}"]
         else:
             # Fetch normal + official music video results in parallel so Official MV / Topic / VEVO always surface #1
-            exprs = [f"ytsearch12:{q_clean}", f"ytsearch8:{q_clean} official music video"]
+            exprs = [f"ytsearch10:{q_clean}", f"ytsearch5:{q_clean} official music video"]
 
     raw_batches = []
     if len(exprs) == 1:
@@ -363,7 +368,8 @@ def _public_search_sync(query: str, search_type: str) -> list:
 
     candidates.sort(key=lambda x: x["_score"], reverse=True)
     out = []
-    for it in candidates[:12]:
+    max_out = 3 if resolve_only else 12
+    for it in candidates[:max_out]:
         it.pop("_score", None)
         out.append(it)
     return out
@@ -385,15 +391,17 @@ async def handle_public_search(request: web.Request) -> web.Response:
 
     query = str(body.get("query") or "").strip()
     search_type = str(body.get("type") or "youtube").strip().lower()
+    resolve_only = bool(body.get("resolve"))
     if search_type not in ("youtube", "artist", "lyrics"):
         search_type = "youtube"
 
     if len(query) < 2 or len(query) > 200:
         return web.json_response({"ok": False, "error": "အနည်းဆုံး စာလုံး ၂ လုံး ရိုက်ပါ"}, status=400)
 
-    cache_key = (query.lower(), search_type)
+    cache_key = (query.lower(), search_type, "r" if resolve_only else "f")
+    full_cache_key = (query.lower(), search_type, "f")
     now = time.time()
-    cached = _SEARCH_CACHE.get(cache_key)
+    cached = _SEARCH_CACHE.get(cache_key) or (_SEARCH_CACHE.get(full_cache_key) if resolve_only else None)
     if cached and cached["exp"] > now:
         return web.json_response(
             {"ok": True, "items": cached["items"]},
@@ -403,8 +411,8 @@ async def handle_public_search(request: web.Request) -> web.Response:
     loop = asyncio.get_running_loop()
     try:
         items = await asyncio.wait_for(
-            loop.run_in_executor(None, _public_search_sync, query, search_type),
-            timeout=10.0,
+            loop.run_in_executor(None, _public_search_sync, query, search_type, resolve_only),
+            timeout=13.5,
         )
         _SEARCH_CACHE[cache_key] = {"items": items, "exp": now + SEARCH_CACHE_TTL_SEC}
         return web.json_response(

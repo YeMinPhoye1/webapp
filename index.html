@@ -4606,76 +4606,120 @@
         return /^https?:\/\/(?:music|itunes)\.apple\.com\//i.test(String(url || ""));
       }
 
-      function extractAppleTrackId(url) {
-        const s = String(url || "");
-        const qi = s.match(/[?&]i=(\d{5,})/);
-        if (qi) return qi[1];
-        const pathId = s.match(/\/song\/[^/?#]+\/(\d{5,})/i);
-        if (pathId) return pathId[1];
-        return "";
+      function isSpotifyUrl(url) {
+        return /^https?:\/\/(?:open\.|play\.)?spotify\.com\//i.test(String(url || ""));
       }
 
-      async function resolveItunesPreview(item) {
-        if (!item) return "";
-        if (item.previewUrl) return item.previewUrl;
-        const appleId = extractAppleTrackId(item.url || "");
-        if (appleId) {
-          const lk = await fetchJsonWithTimeout(
-            "https://itunes.apple.com/lookup?id=" + encodeURIComponent(appleId),
-            {},
-            4500
+      function backfillWebFavYoutube(item, hit) {
+        if (!item || !hit || !hit.url) return;
+        const matchTrack = (x) =>
+          x && (
+            (item.id && x.id === item.id) ||
+            (item.url && x.url === item.url) ||
+            (item.title && x.title === item.title)
           );
-          const hit = lk && Array.isArray(lk.results)
-            ? lk.results.find((r) => r && r.previewUrl)
-            : null;
-          if (hit && hit.previewUrl) return hit.previewUrl;
-        }
-        const term = (
-          item.webPayload ||
-          [item.channel, item.title].filter(Boolean).join(" ") ||
-          item.title ||
-          ""
-        ).trim();
-        if (!term || /^https?:\/\//i.test(term)) return "";
-        const sr = await fetchJsonWithTimeout(
-          "https://itunes.apple.com/search?media=music&entity=song&limit=3&term=" + encodeURIComponent(term),
-          {},
-          4500
-        );
-        const hit = sr && Array.isArray(sr.results)
-          ? sr.results.find((r) => r && r.previewUrl)
-          : null;
-        return hit && hit.previewUrl ? hit.previewUrl : "";
-      }
-
-      function backfillWebFavPreview(item, previewUrl) {
-        if (!isWebMode || !item || !previewUrl) return;
         try {
-          const favs = readWebFavs();
-          let changed = false;
-          for (let i = 0; i < favs.length; i++) {
-            const f = favs[i];
-            if (
-              (item.id && f.id === item.id) ||
-              (item.url && f.url === item.url) ||
-              (item.title && f.title === item.title)
-            ) {
-              if (!f.previewUrl) {
-                f.previewUrl = previewUrl;
-                f.isItunes = true;
+          if (isWebMode) {
+            const favs = readWebFavs();
+            let changed = false;
+            for (let i = 0; i < favs.length; i++) {
+              if (matchTrack(favs[i])) {
+                favs[i].url = hit.url;
+                favs[i].webPayload = hit.url;
+                favs[i].isItunes = false;
+                delete favs[i].previewUrl;
+                if (hit.duration) favs[i].duration = hit.duration;
+                if (hit.thumb && !favs[i].thumb) favs[i].thumb = hit.thumb;
                 changed = true;
               }
             }
+            if (changed) writeWebFavs(favs);
           }
-          if (changed) writeWebFavs(favs);
+          // Also upgrade any saved track inside Custom Folders
+          loadFoldersFromStorage();
+          let fldChanged = false;
+          state.folders.forEach((f) => {
+            (f.items || []).forEach((t) => {
+              if (matchTrack(t)) {
+                t.url = hit.url;
+                t.webPayload = hit.url;
+                t.isItunes = false;
+                delete t.previewUrl;
+                if (hit.duration) t.duration = hit.duration;
+                if (hit.thumb && !t.thumb) t.thumb = hit.thumb;
+                fldChanged = true;
+              }
+            });
+          });
+          if (fldChanged) saveFoldersToStorage();
         } catch (_) {}
+      }
+
+      async function resolveFullYoutubeTrack(item) {
+        if (!item) return null;
+        if (item._resolvedYtHit && extractYoutubeId(item._resolvedYtHit.url || "")) {
+          return item._resolvedYtHit;
+        }
+
+        // Build the cleanest search query from track metadata
+        const cleaned = cleanTrackMeta(item.title || "", item.channel || item.author || "");
+        let q = [cleaned.artist, cleaned.title].filter(Boolean).join(" - ").trim();
+        if ((!q || /^https?:\/\//i.test(q)) && item.webPayload && !/^https?:\/\//i.test(item.webPayload)) {
+          q = String(item.webPayload).trim();
+        }
+        if ((!q || /^https?:\/\//i.test(q)) && item.url && /^https?:\/\//i.test(item.url)) {
+          const oe = await fetchJsonWithTimeout(
+            "https://noembed.com/embed?url=" + encodeURIComponent(item.url),
+            {},
+            3800
+          );
+          if (oe && !oe.error && oe.title) {
+            const c2 = cleanTrackMeta(oe.title, oe.author_name || "");
+            q = [c2.artist, c2.title].filter(Boolean).join(" - ").trim();
+          }
+        }
+        if (!q || q.length < 2) return null;
+
+        // 1) Fast VPS Official-First YouTube resolver (with 1 retry on transient error)
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const pub = await fetchJsonWithTimeout(
+            "/api/public/search",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ query: q, type: "youtube", resolve: true }),
+            },
+            attempt === 0 ? 10500 : 12000
+          );
+          if (pub && pub.ok && Array.isArray(pub.items) && pub.items.length) {
+            const hit = pub.items.find((x) => x && extractYoutubeId(x.url || ""));
+            if (hit) {
+              item._resolvedYtHit = hit;
+              return hit;
+            }
+          }
+        }
+
+        // 2) Telegram Mini App /api/search fallback
+        if (!isWebMode) {
+          const tgRes = await api("/api/search", { query: q, type: "youtube" });
+          if (tgRes && tgRes.ok && Array.isArray(tgRes.items) && tgRes.items.length) {
+            const ranked = rankOfficialSearchItems(tgRes.items, q, "youtube");
+            const hit = ranked.find((x) => x && extractYoutubeId(x.url || ""));
+            if (hit) {
+              item._resolvedYtHit = hit;
+              return hit;
+            }
+          }
+        }
+        return null;
       }
 
       async function playTrackPreview(item, btnEl, preferredMode, resumeAtSec) {
         if (!item) return;
         const mode = preferredMode === "video" ? "video" : "audio";
-        const ytId = extractYoutubeId(item.url || "");
-        const hasHttpUrl = /^https?:\/\/\S+/i.test(item.url || "");
+        let ytId = extractYoutubeId(item.url || "");
+        let hasHttpUrl = /^https?:\/\/\S+/i.test(item.url || "");
         const trackKey = item.url || item.previewUrl || item.title || "";
         if (!trackKey) return;
 
@@ -4746,42 +4790,45 @@
         requestAnimationFrame(clampMiniPlayerPos);
         syncSaveStreamButtons(item, mode);
 
-        // 1) Direct Audio Preview (iTunes / Saved Browser Library) — instant playback
-        const isAppleTrack = isAppleMusicUrl(item.url || "") || !!item.isItunes;
-        if ((item.previewUrl || isAppleTrack) && !ytId && mode === "audio") {
-          updateStreamModeButtons("audio", false);
-          let audioUrl = item.previewUrl || "";
-          if (!audioUrl) {
-            $("miniPlayerSub").textContent = "သီချင်းနမူနာ ရှာနေပါတယ်...";
-            audioUrl = await resolveItunesPreview(item);
-            if (state.streamReqSeq !== reqId) return;
-            if (audioUrl) {
-              item.previewUrl = audioUrl;
-              backfillWebFavPreview(item, audioUrl);
+        // 1) Resolve Apple Music / iTunes / Spotify / non-URL saved tracks into FULL YouTube tracks (never 30s!)
+        const needsFullResolve = !ytId && (
+          isAppleMusicUrl(item.url || "") ||
+          isSpotifyUrl(item.url || "") ||
+          !!item.isItunes ||
+          !!item.previewUrl ||
+          !hasHttpUrl
+        );
+
+        if (needsFullResolve) {
+          updateStreamModeButtons(mode, true);
+          $("miniPlayerSub").textContent = "သီချင်းအပြည့် ရှာဖွေနေပါတယ်...";
+          const hit = await resolveFullYoutubeTrack(item);
+          if (state.streamReqSeq !== reqId) return;
+          if (hit && extractYoutubeId(hit.url || "")) {
+            backfillWebFavYoutube(item, hit);
+            item.url = hit.url;
+            item.webPayload = hit.url;
+            item.isItunes = false;
+            delete item.previewUrl;
+            if (hit.duration) item.duration = hit.duration;
+            if (hit.thumb && !item.thumb) {
+              item.thumb = hit.thumb;
+              $("miniPlayerThumb").innerHTML = `<img src="${escHtml(hit.thumb)}" alt="" />`;
             }
-          }
-          if (audioUrl) {
-            const audio = new Audio(audioUrl);
-            audio.preload = "auto";
-            state.previewAudio = audio;
-            state.previewMediaEl = audio;
-            bindMediaElementEvents(audio, reqId, "30s Audio Preview", 0);
-            updateMediaSession(item);
-            audio.play().catch(() => {
-              if (state.streamReqSeq !== reqId) return;
-              updatePlayButtonVisual(false);
-              showToast("Audio စဖွင့်ဖို့ ▶ ခလုတ်ကို နှိပ်ပေးပါ");
-            });
+            ytId = extractYoutubeId(hit.url);
+            hasHttpUrl = true;
+            state.playingPreviewUrl = hit.url;
+            updateFxAvailabilityUi();
+          } else {
+            stopPreviewAudio();
+            showToast("သီချင်းအပြည့် ရှာမရသေးပါ — Server ချိတ်ဆက်မှုစစ်ပြီး ပြန်နှိပ်စမ်းပါ");
             return;
           }
-          stopPreviewAudio();
-          showToast("ဒီသီချင်းအတွက် Web Preview မရှိပါ — TG ခလုတ်နဲ့ Bot မှာ ဖွင့်နိုင်ပါတယ်");
-          return;
         }
 
-        updateStreamModeButtons(mode, !!(ytId || (hasHttpUrl && !isAppleTrack)));
+        updateStreamModeButtons(mode, !!(ytId || hasHttpUrl));
 
-        // 2) YouTube links: Instant ~1s YouTube IFrame API (Audio-only compact bar + 0ms Video toggle!)
+        // 2) YouTube links: Instant full-length YouTube IFrame API (Audio + 0ms Video toggle!)
         //    Automatically falls back to VPS Stream if Embed is disabled or blocked.
         if (ytId) {
           const startedYt = await startInstantYoutubePlayer(item, ytId, mode, reqId, resumeAtSec || 0);
@@ -4790,32 +4837,10 @@
 
         if (state.streamReqSeq !== reqId) return;
 
-        // 3) Non-YouTube links (TikTok, FB, IG, SoundCloud, etc.) or YouTube API fallback -> VPS Stream
-        if (hasHttpUrl && !isAppleTrack) {
+        // 3) Non-YouTube links (TikTok, FB, IG, SoundCloud, etc.) or YouTube API fallback -> VPS Full Stream
+        if (hasHttpUrl) {
           const ok = await startVpsNativeStream(item, mode, reqId, resumeAtSec || 0);
           if (ok) return;
-        }
-
-        // 4) Last-resort iTunes preview lookup by title (e.g. non-URL saved browser items)
-        if (!ytId) {
-          const fallbackAudioUrl = await resolveItunesPreview(item);
-          if (state.streamReqSeq !== reqId) return;
-          if (fallbackAudioUrl) {
-            item.previewUrl = fallbackAudioUrl;
-            backfillWebFavPreview(item, fallbackAudioUrl);
-            updateStreamModeButtons("audio", false);
-            const audio = new Audio(fallbackAudioUrl);
-            audio.preload = "auto";
-            state.previewAudio = audio;
-            state.previewMediaEl = audio;
-            bindMediaElementEvents(audio, reqId, "30s Audio Preview", 0);
-            updateMediaSession(item);
-            audio.play().catch(() => {
-              if (state.streamReqSeq !== reqId) return;
-              updatePlayButtonVisual(false);
-            });
-            return;
-          }
         }
 
         if (state.streamReqSeq !== reqId) return;
@@ -5191,7 +5216,7 @@
       }
 
       async function runSearchWeb(q) {
-        // 1) Try optional VPS public search endpoint if enabled
+        // 1) Primary: Official-First Full YouTube Search via VPS
         const pub = await fetchJsonWithTimeout(
           "/api/public/search",
           {
@@ -5199,16 +5224,16 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ query: q, type: state.searchMode }),
           },
-          9500
+          14500
         );
-        if (pub && pub.ok) return pub;
+        if (pub && pub.ok && Array.isArray(pub.items) && pub.items.length) return pub;
 
         // 2) By Lyrics mode on Web without public VPS API -> direct Telegram Bot handoff card
         if (state.searchMode === "lyrics") {
           return { ok: true, items: [], lyrics_handoff: q };
         }
 
-        // 3) Free CORS-friendly iTunes Music Search API (Tracks & Artist) with 30s audio previews
+        // 3) Metadata-only fallback via iTunes Search (Play auto-resolves FULL YouTube song — never 30s!)
         const base = "https://itunes.apple.com/search?media=music&entity=song&limit=15&term=" + encodeURIComponent(q);
         const primaryUrl = state.searchMode === "artist" ? base + "&attribute=artistTerm" : base;
         let res = await fetchJsonWithTimeout(primaryUrl, {}, 5500);
@@ -5230,7 +5255,6 @@
             thumb,
             url: r.trackViewUrl || queryText,
             webPayload: queryText,
-            previewUrl: r.previewUrl || "",
             isItunes: true,
           };
         });
@@ -5322,7 +5346,7 @@
           const metaParts = [it.channel, it.duration].filter(Boolean).join(" · ");
           const ytId = extractYoutubeId(it.url || "");
           const hasHttp = /^https?:\/\/\S+/i.test(it.url || "");
-          const hasPreview = !!(it.previewUrl || ytId || hasHttp);
+          const hasPreview = !!(it.title || it.url || ytId || hasHttp);
           const trackKey = it.url || it.previewUrl || it.title || "";
           const isThisTrack = !!(trackKey && state.playingPreviewUrl === trackKey);
           const isPlayingThis = isThisTrack && isTrackActuallyPlaying();
@@ -5335,7 +5359,7 @@
               <div class="track-meta">${(it.official || /\bofficial\b/i.test(it.title || "") || / - Topic$|VEVO$/i.test(it.channel || "")) ? '<span class="official-tag">Official</span>' : ""}${escHtml(metaParts || "Music")}</div>
             </div>
             <div class="track-actions">
-              ${hasPreview ? `<button class="preview-play-btn${isPlayingThis ? " playing" : ""}" type="button" title="Play Preview">${isPlayingThis ? PAUSE_ICON_SVG : PLAY_ICON_SVG}</button>` : ""}
+              ${hasPreview ? `<button class="preview-play-btn${isPlayingThis ? " playing" : ""}" type="button" title="Play Full Track">${isPlayingThis ? PAUSE_ICON_SVG : PLAY_ICON_SVG}</button>` : ""}
               <button class="chip-btn quick-dl dl-action-btn" type="button" title="${isWebMode ? "Download in Telegram" : "Download M4A"}">${isWebMode ? "TG" : "M4A"}</button>
             </div>
           `;
@@ -5924,7 +5948,7 @@
           el.className = "track-item";
           const ytId = extractYoutubeId(it.url || "");
           const hasHttp = /^https?:\/\/\S+/i.test(it.url || "");
-          const hasPreview = !!(it.previewUrl || ytId || hasHttp);
+          const hasPreview = !!(it.title || it.url || ytId || hasHttp);
           const trackKey = it.url || it.previewUrl || it.title || "";
           const isThisTrack = !!(trackKey && state.playingPreviewUrl === trackKey);
           const isPlayingThis = isThisTrack && isTrackActuallyPlaying();
