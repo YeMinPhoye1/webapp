@@ -2786,6 +2786,96 @@
       color: var(--text-2);
     }
 
+    .owner-web-section {
+      margin: 2px 0 12px;
+      padding: 10px 11px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.10), rgba(139, 92, 246, 0.08));
+      border: 1px solid rgba(56, 189, 248, 0.30);
+    }
+
+    .owner-web-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .owner-web-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .owner-web-tile {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+
+    html.light .owner-web-tile {
+      background: rgba(255, 255, 255, 0.56);
+    }
+
+    .owner-web-val {
+      font-size: 15px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .owner-web-lbl {
+      font-size: 10px;
+      color: var(--text-2);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .owner-web-sub {
+      font-size: 9.5px;
+      color: var(--ok);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
+
+    .cloud-entry-card {
+      margin-top: 12px;
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.14), rgba(56, 189, 248, 0.12));
+      border: 1px solid rgba(52, 211, 153, 0.44);
+      box-shadow: var(--glass-rim-soft), var(--glass-shadow-sm);
+      border-radius: 18px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .cloud-entry-card:active { transform: scale(0.985); }
+
+    .cloud-status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+      margin-right: 5px;
+      vertical-align: 1px;
+    }
+
     .owner-list {
       max-height: 46vh;
       overflow-y: auto;
@@ -3394,9 +3484,20 @@
       <div id="ownerEntryCard" class="owner-entry-card hidden" role="button" tabindex="0">
         <div style="min-width:0;">
           <div style="font-size:13px;font-weight:700;">Owner Dashboard</div>
-          <div id="ownerEntrySub" style="font-size:11.5px;color:var(--text-2);">Users, Downloads &amp; Invites ကြည့်ရန်</div>
+          <div id="ownerEntrySub" style="font-size:11.5px;color:var(--text-2);">Telegram Users &amp; Website Visitor Stats</div>
         </div>
         <span class="chip-btn primary" style="padding:5px 11px;font-size:11.5px;pointer-events:none;">ဖွင့်မယ်</span>
+      </div>
+
+      <div id="webCloudCard" class="cloud-entry-card hidden" role="button" tabindex="0">
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:13px;font-weight:700;display:flex;align-items:center;">
+            <span class="cloud-status-dot"></span>
+            <span id="webCloudTitle">Cloud Auto-Backup</span>
+          </div>
+          <div id="webCloudSub" style="font-size:11.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Storage ပျက်သွားလည်း အလိုအလျောက် ပြန်တင်ပေးမယ်</div>
+        </div>
+        <span id="webCloudActionLbl" class="chip-btn primary" style="padding:5px 11px;font-size:11.5px;pointer-events:none;">Cloud ID</span>
       </div>
 
       <div id="folderStrip" class="folder-strip"></div>
@@ -3783,7 +3884,7 @@
       <div class="owner-kpi-grid">
         <div class="owner-kpi">
           <div id="ownTotalUsers" class="owner-kpi-val">0</div>
-          <div class="owner-kpi-lbl">Total Users</div>
+          <div class="owner-kpi-lbl">TG Users</div>
         </div>
         <div class="owner-kpi">
           <div id="ownVerifiedUsers" class="owner-kpi-val">0</div>
@@ -3799,11 +3900,41 @@
         </div>
       </div>
 
+      <div id="ownerWebStatsWrap" class="owner-web-section hidden">
+        <div class="owner-web-head">
+          <span>Website Anonymous Stats</span>
+          <span id="ownWebDateLbl" style="opacity:0.78;font-weight:600;">MMT</span>
+        </div>
+        <div class="owner-web-grid">
+          <div class="owner-web-tile">
+            <div id="ownWebTotalVis" class="owner-web-val">0</div>
+            <div class="owner-web-lbl">Total Users</div>
+            <div id="ownWebTotalVisitsSub" class="owner-web-sub">0 visits</div>
+          </div>
+          <div class="owner-web-tile">
+            <div id="ownWebTodayVis" class="owner-web-val">0</div>
+            <div class="owner-web-lbl">Today</div>
+            <div id="ownWebTodayVisitsSub" class="owner-web-sub">0 visits</div>
+          </div>
+          <div class="owner-web-tile">
+            <div id="ownWebSearches" class="owner-web-val">0</div>
+            <div class="owner-web-lbl">Searches</div>
+            <div id="ownWebTodaySearchSub" class="owner-web-sub">+0 today</div>
+          </div>
+          <div class="owner-web-tile">
+            <div id="ownWebPlays" class="owner-web-val">0</div>
+            <div class="owner-web-lbl">Plays</div>
+            <div id="ownWebTodayPlaySub" class="owner-web-sub">+0 today</div>
+          </div>
+        </div>
+      </div>
+
       <div class="segmented" id="ownerTabSeg" style="margin-top:4px;margin-bottom:10px;">
         <div class="seg-liquid-pill"></div>
         <button class="seg-item active" type="button" data-otab="invites">Invites</button>
         <button class="seg-item" type="button" data-otab="rank">Top Rank</button>
         <button class="seg-item" type="button" data-otab="users">Users</button>
+        <button class="seg-item" type="button" data-otab="web">Web</button>
       </div>
 
       <div id="ownerLoading" class="empty-state hidden" style="padding:24px 8px;"><span class="spinner"></span></div>
@@ -3833,6 +3964,41 @@
         <button id="sharedPlPlayBtn" class="q-btn" type="button">
           <div><div class="q-main">▶ တန်းစီဖွင့်</div><div class="q-sub">ချက်ချင်းနားထောင်</div></div>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Web Mode Cloud Auto-Restore & Cloud ID/PIN Sheet -->
+  <div id="cloudAccountSheet" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="row-between" style="margin-bottom:8px;">
+        <div style="min-width:0;flex:1;">
+          <div id="cloudStatusBadge" class="handoff-badge">Auto Cloud Backup · Active</div>
+          <div style="font-size:16px;font-weight:700;">Cloud Backup &amp; Restore</div>
+        </div>
+        <button id="cloudSheetCloseBtn" class="icon-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div style="font-size:12px;color:var(--text-2);line-height:1.55;margin-bottom:10px;">
+        Saved Tracks၊ Folders နဲ့ History တွေကို <b>Browser Vault + VPS Cloud</b> ထဲ အလိုအလျောက် Backup သိမ်းထားပေးပါတယ်။ Storage ရှင်းမိရင် အလိုအလျောက် ပြန်တင်ပေးပြီး၊ Cookie ပါဖျက်ပစ် (သို့) ဖုန်း/Browser အသစ်ပြောင်းသုံးရင်တော့ အောက်က <b>Cloud ID + PIN</b> နဲ့ ချက်ချင်း ပြန်ဆွဲယူနိုင်ပါတယ်။
+      </div>
+      <div class="field-group" style="margin-top:0;">
+        <input id="cloudHandleInput" class="field-input" type="text" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cloud ID (ဥပမာ — yemin01 · ၃–၂၄ လုံး)" />
+        <input id="cloudPinInput" class="field-input" type="password" maxlength="20" autocomplete="off" placeholder="PIN / Password (အနည်းဆုံး ၄ လုံး)" />
+        <button id="cloudAccountSubmitBtn" class="full-btn" type="button">☁️ Cloud ID ချိတ် / Restore ယူမယ်</button>
+      </div>
+      <div class="q-grid" style="margin-top:10px;">
+        <button id="cloudBackupNowBtn" class="q-btn" type="button">
+          <div><div class="q-main">Backup Now</div><div class="q-sub">Cloud ထဲ အခုသိမ်း</div></div>
+        </button>
+        <button id="cloudRestoreNowBtn" class="q-btn" type="button">
+          <div><div class="q-main">Restore Now</div><div class="q-sub">Cloud မှ ပြန်ဆွဲ</div></div>
+        </button>
+      </div>
+      <div id="cloudFootNote" style="font-size:11px;color:var(--text-3);margin-top:10px;text-align:center;">
+        Anonymous Device Vault · Zero Personal Data Collected
       </div>
     </div>
   </div>
@@ -3890,6 +4056,8 @@
       const RECENT_SEARCH_KEY = "mmvs_recent_searches_v1";
       const RECENT_LINKS_KEY = "mmvs_recent_links_v1";
       const FOLDERS_KEY = "mmvs_folders_v1";
+      const WEB_PID_KEY = "mmvs_web_pid_v1";
+      const WEB_HANDLE_KEY = "mmvs_web_handle_v1";
 
       const state = {
         me: null,
@@ -3953,7 +4121,13 @@
         cardCoverDim: 62,
         cardWatermark: "t.me/MelodyScript",
         ownerData: null,
+        ownerWebStats: null,
         ownerTab: "invites",
+        webPid: "",
+        webHandle: "",
+        cloudHydrating: false,
+        cloudSaveTimer: null,
+        cloudLastSavedAt: 0,
       };
 
       const $ = (id) => document.getElementById(id);
@@ -3980,6 +4154,7 @@
         const isLight = mode === "light";
         document.documentElement.classList.toggle("light", isLight);
         try { localStorage.setItem("mmvs_theme", isLight ? "light" : "dark"); } catch (_) {}
+        if (isWebMode && !state.cloudHydrating) scheduleCloudBackup();
         const ic = $("webThemeIcon");
         if (ic) {
           ic.innerHTML = isLight
@@ -4900,6 +5075,7 @@
         state.streamMode = mode;
 
         // Show Mini-Player immediately
+        if (isWebMode) trackWebEvent("play", item.title || item.url || "Track");
         $("miniPlayerTitle").textContent = item.title || "Media Stream";
         applyAdaptiveGlowForItem(item);
         updateFxAvailabilityUi();
@@ -5395,6 +5571,7 @@
           return;
         }
         pushRecentSearch(q, state.searchMode);
+        if (isWebMode) trackWebEvent("search", q);
         haptic("light");
         $("searchInput").blur();
         $("searchEmpty").classList.add("hidden");
@@ -6018,6 +6195,7 @@
 
       function writeWebFavs(arr) {
         try { localStorage.setItem(WEB_FAVS_KEY, JSON.stringify(arr.slice(0, 100))); } catch (_) {}
+        if (isWebMode && !state.cloudHydrating) scheduleCloudBackup();
       }
 
       function getActiveFolderItems() {
@@ -6700,9 +6878,12 @@
           $("refCountText").textContent = "2GB Video, MP3, Karaoke, Bass Boost များသုံးရန်";
           $("copyInviteBtn").textContent = "Copy Bot Link";
 
+          $("webCloudCard").classList.remove("hidden");
+          updateCloudCardUi();
           mountCustomLogoIfAvailable(true);
           showMainApp();
           loadFavorites();
+          initWebVaultAndAnalytics();
 
           try {
             const h = await fetchJsonWithTimeout("/health", {}, 3500);
@@ -7098,6 +7279,9 @@
 
       function writeJsonArray(key, arr) {
         try { localStorage.setItem(key, JSON.stringify(arr)); } catch (_) {}
+        if (isWebMode && !state.cloudHydrating && (key === RECENT_SEARCH_KEY || key === RECENT_LINKS_KEY)) {
+          scheduleCloudBackup();
+        }
       }
 
       function pushRecentSearch(query, mode) {
@@ -7502,6 +7686,7 @@
 
       function saveFoldersToStorage() {
         try { localStorage.setItem(FOLDERS_KEY, JSON.stringify(state.folders.slice(0, 30))); } catch (_) {}
+        if (isWebMode && !state.cloudHydrating) scheduleCloudBackup();
       }
 
       function normalizeTrackObj(t) {
@@ -8920,11 +9105,123 @@
         }
       }
 
+      function fmtEpochShort(sec) {
+        if (!sec) return "";
+        try {
+          const d = new Date(Number(sec) * 1000);
+          if (Number.isNaN(d.getTime())) return "";
+          return d.toLocaleString("en-GB", {
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          });
+        } catch (_) {
+          return "";
+        }
+      }
+
+      function renderOwnerWebStatsBanner() {
+        const w = state.ownerWebStats;
+        const wrap = $("ownerWebStatsWrap");
+        if (!wrap) return;
+        if (!w || !w.ok) {
+          wrap.classList.add("hidden");
+          return;
+        }
+        wrap.classList.remove("hidden");
+        $("ownWebDateLbl").textContent = w.today ? `${w.today} · MMT` : "MMT";
+        $("ownWebTotalVis").textContent = Number(w.total_visitors || 0).toLocaleString();
+        $("ownWebTotalVisitsSub").textContent = `${Number(w.total_visits || 0).toLocaleString()} visits`;
+        $("ownWebTodayVis").textContent = Number(w.today_visitors || 0).toLocaleString();
+        $("ownWebTodayVisitsSub").textContent = `${Number(w.today_visits || 0).toLocaleString()} visits`;
+        $("ownWebSearches").textContent = Number(w.total_searches || 0).toLocaleString();
+        $("ownWebTodaySearchSub").textContent = `+${Number(w.today_searches || 0).toLocaleString()} today`;
+        $("ownWebPlays").textContent = Number(w.total_plays || 0).toLocaleString();
+        $("ownWebTodayPlaySub").textContent = `+${Number(w.today_plays || 0).toLocaleString()} today`;
+      }
+
       function renderOwnerTabContent() {
         const list = $("ownerList");
-        if (!list || !state.ownerData) return;
-        const d = state.ownerData;
+        if (!list) return;
         list.innerHTML = "";
+
+        if (state.ownerTab === "web") {
+          const w = state.ownerWebStats;
+          if (!w || !w.ok) {
+            list.innerHTML = `<div class="empty-state" style="padding:20px 10px;">${escHtml((w && w.error) || "VPS stream_api.py Update လုပ်ပြီးမှ Website Stats ကြည့်နိုင်ပါမယ်")}</div>`;
+            return;
+          }
+          const addHdr = (txt) => {
+            const h = document.createElement("div");
+            h.className = "section-label";
+            h.style.margin = "8px 2px 4px";
+            h.textContent = txt;
+            list.appendChild(h);
+          };
+
+          const cloudRow = document.createElement("div");
+          cloudRow.className = "owner-row";
+          cloudRow.innerHTML = `
+            <div class="owner-row-main">
+              <div class="owner-row-title">Web Cloud Vaults</div>
+              <div class="owner-row-sub">Auto-Backup: ${Number(w.cloud_profiles || 0).toLocaleString()} · Linked Cloud ID: ${Number(w.linked_accounts || 0).toLocaleString()}</div>
+            </div>
+            <span class="owner-pill ok">SQLite</span>
+          `;
+          list.appendChild(cloudRow);
+
+          addHdr("Last 7 Days (MMT)");
+          (w.daily_7d || []).forEach((day) => {
+            const r = document.createElement("div");
+            r.className = "owner-row";
+            r.innerHTML = `
+              <div class="owner-row-main">
+                <div class="owner-row-title">${escHtml(day.day)}</div>
+                <div class="owner-row-sub">${Number(day.visits || 0)} visits · ${Number(day.searches || 0)} searches · ${Number(day.plays || 0)} plays</div>
+              </div>
+              <span class="owner-pill">${Number(day.visitors || 0)} ဦး</span>
+            `;
+            list.appendChild(r);
+          });
+
+          addHdr("Recent Web Activity");
+          const evs = Array.isArray(w.recent_activity) ? w.recent_activity : [];
+          if (!evs.length) {
+            const em = document.createElement("div");
+            em.className = "empty-state";
+            em.style.padding = "14px 8px";
+            em.textContent = "Website လှုပ်ရှားမှု မှတ်တမ်း မရှိသေးပါဘူး။";
+            list.appendChild(em);
+          } else {
+            evs.forEach((ev) => {
+              const r = document.createElement("div");
+              r.className = "owner-row";
+              const kind = String(ev.kind || "visit").toLowerCase();
+              const pillCls = kind === "play" ? "ok" : (kind === "search" ? "" : "warn");
+              const pillTxt = kind === "play" ? "Play" : (kind === "search" ? "Search" : "Visit");
+              const titleTxt = ev.detail || (kind === "visit" ? "Opened Website" : pillTxt);
+              const subTxt = `#${ev.vid || "anon"} · ${ev.device || "Web"} · ${fmtEpochShort(ev.ts)}`;
+              r.innerHTML = `
+                <div class="owner-row-main">
+                  <div class="owner-row-title">${escHtml(titleTxt)}</div>
+                  <div class="owner-row-sub">${escHtml(subTxt)}</div>
+                </div>
+                <span class="owner-pill ${pillCls}">${pillTxt}</span>
+              `;
+              list.appendChild(r);
+            });
+          }
+          return;
+        }
+
+        if (!state.ownerData || !state.ownerData.ok) {
+          list.innerHTML = `<div class="empty-state" style="padding:20px 10px;">${escHtml((state.ownerData && state.ownerData.error) || "Telegram Bot Stats မရနိုင်သေးပါ")}</div>`;
+          return;
+        }
+
+        const d = state.ownerData;
 
         if (state.ownerTab === "invites") {
           const rows = Array.isArray(d.recent_invites) ? d.recent_invites : [];
@@ -9007,19 +9304,28 @@
       async function loadOwnerDashboard() {
         $("ownerLoading").classList.remove("hidden");
         $("ownerList").innerHTML = "";
-        const data = await api("/api/owner/dashboard", {});
+        const [tgDash, webStats] = await Promise.all([
+          api("/api/owner/dashboard", {}).catch(() => ({ ok: false })),
+          api("/api/owner/web-stats", {}).catch(() => ({ ok: false })),
+        ]);
         $("ownerLoading").classList.add("hidden");
-        if (!data || !data.ok) {
+
+        state.ownerData = tgDash && tgDash.ok ? tgDash : null;
+        state.ownerWebStats = webStats && webStats.ok ? webStats : null;
+
+        if (state.ownerData) {
+          $("ownerDbBadge").textContent = (state.ownerData.db_mode || "Connected") + (state.ownerWebStats ? " + Web" : "");
+          $("ownTotalUsers").textContent = Number(state.ownerData.total_users || 0).toLocaleString();
+          $("ownVerifiedUsers").textContent = Number(state.ownerData.verified_users || 0).toLocaleString();
+          $("ownTotalDownloads").textContent = Number(state.ownerData.total_downloads || 0).toLocaleString();
+          $("ownTotalInvites").textContent = Number(state.ownerData.total_invites || 0).toLocaleString();
+        } else if (state.ownerWebStats) {
+          $("ownerDbBadge").textContent = "Web Analytics Connected";
+        } else {
           $("ownerDbBadge").textContent = "Unavailable";
-          $("ownerList").innerHTML = `<div class="empty-state" style="padding:20px 10px;">${escHtml((data && data.error) || "VPS bot.py မှာ /api/owner/dashboard ထည့်ပြီးမှ ကြည့်နိုင်ပါမယ်")}</div>`;
-          return;
         }
-        state.ownerData = data;
-        $("ownerDbBadge").textContent = data.db_mode || "Connected";
-        $("ownTotalUsers").textContent = Number(data.total_users || 0).toLocaleString();
-        $("ownVerifiedUsers").textContent = Number(data.verified_users || 0).toLocaleString();
-        $("ownTotalDownloads").textContent = Number(data.total_downloads || 0).toLocaleString();
-        $("ownTotalInvites").textContent = Number(data.total_invites || 0).toLocaleString();
+
+        renderOwnerWebStatsBanner();
         renderOwnerTabContent();
       }
 
@@ -9302,9 +9608,482 @@
         });
       }
 
+      // ================================================================
+      // 4-LAYER PERSISTENT WEB VAULT + ANONYMOUS WEB ANALYTICS
+      // Layers: localStorage -> IndexedDB -> Cache Storage -> VPS Cloud (Cookie + Cloud ID/PIN)
+      // ================================================================
+      function getDeviceLabelShort() {
+        const ua = navigator.userAgent || "";
+        if (/iPhone|iPad|iPod/i.test(ua)) return "iOS";
+        if (/Android/i.test(ua)) return "Android";
+        if (/Windows/i.test(ua)) return "Windows";
+        if (/Macintosh|Mac OS/i.test(ua)) return "macOS";
+        if (/Linux/i.test(ua)) return "Linux";
+        return "Web";
+      }
+
+      function readLocalVaultSnapshot() {
+        const favs = readWebFavs();
+        let folders = [];
+        try {
+          const parsed = JSON.parse(localStorage.getItem(FOLDERS_KEY) || "[]");
+          if (Array.isArray(parsed)) folders = parsed;
+        } catch (_) {}
+        const recentSearches = readJsonArray(RECENT_SEARCH_KEY);
+        const recentLinks = readJsonArray(RECENT_LINKS_KEY);
+        let theme = "dark";
+        let pid = "";
+        let handle = "";
+        try {
+          theme = localStorage.getItem("mmvs_theme") === "light" ? "light" : "dark";
+          pid = localStorage.getItem(WEB_PID_KEY) || "";
+          handle = localStorage.getItem(WEB_HANDLE_KEY) || "";
+        } catch (_) {}
+        return {
+          pid: pid || state.webPid || "",
+          handle: handle || state.webHandle || "",
+          updated_at: Math.floor(Date.now() / 1000),
+          data: {
+            favorites: favs,
+            folders,
+            recent_searches: recentSearches,
+            recent_links: recentLinks,
+            theme,
+          },
+        };
+      }
+
+      function countMeaningfulVaultData(data) {
+        if (!data || typeof data !== "object") return 0;
+        let score = 0;
+        if (Array.isArray(data.favorites)) score += data.favorites.length * 5;
+        if (Array.isArray(data.folders)) {
+          data.folders.forEach((f) => {
+            if (f && Array.isArray(f.items)) score += f.items.length * 4;
+            if (f && f.id !== "fld_chill" && f.id !== "fld_sad") score += 2;
+          });
+        }
+        if (Array.isArray(data.recent_searches)) score += data.recent_searches.length;
+        if (Array.isArray(data.recent_links)) score += data.recent_links.length;
+        return score;
+      }
+
+      function applyVaultDataLocally(data, pid, handle) {
+        state.cloudHydrating = true;
+        try {
+          if (pid) {
+            state.webPid = pid;
+            try { localStorage.setItem(WEB_PID_KEY, pid); } catch (_) {}
+          }
+          if (typeof handle === "string") {
+            state.webHandle = handle;
+            try {
+              if (handle) localStorage.setItem(WEB_HANDLE_KEY, handle);
+              else localStorage.removeItem(WEB_HANDLE_KEY);
+            } catch (_) {}
+          }
+          if (data && typeof data === "object") {
+            if (Array.isArray(data.favorites)) {
+              try { localStorage.setItem(WEB_FAVS_KEY, JSON.stringify(data.favorites.slice(0, 100))); } catch (_) {}
+            }
+            if (Array.isArray(data.folders) && data.folders.length) {
+              state.folders = data.folders.slice(0, 30);
+              try { localStorage.setItem(FOLDERS_KEY, JSON.stringify(state.folders)); } catch (_) {}
+            }
+            if (Array.isArray(data.recent_searches)) {
+              try { localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(data.recent_searches.slice(0, 10))); } catch (_) {}
+            }
+            if (Array.isArray(data.recent_links)) {
+              try { localStorage.setItem(RECENT_LINKS_KEY, JSON.stringify(data.recent_links.slice(0, 8))); } catch (_) {}
+            }
+            if (data.theme === "light" || data.theme === "dark") {
+              applyWebTheme(data.theme);
+            }
+          }
+        } finally {
+          state.cloudHydrating = false;
+        }
+        renderRecentSearches();
+        renderRecentLinks();
+        loadFavorites();
+        updateCloudCardUi();
+      }
+
+      function idbOpenVault() {
+        return new Promise((resolve) => {
+          if (!("indexedDB" in window)) { resolve(null); return; }
+          try {
+            const req = indexedDB.open("mmvs_vault_db", 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+      }
+
+      async function idbReadVault() {
+        const db = await idbOpenVault();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction("kv", "readonly");
+            const req = tx.objectStore("kv").get("snapshot");
+            req.onsuccess = () => { db.close(); resolve(req.result || null); };
+            req.onerror = () => { db.close(); resolve(null); };
+          } catch (_) {
+            try { db.close(); } catch (__) {}
+            resolve(null);
+          }
+        });
+      }
+
+      async function idbWriteVault(snap) {
+        const db = await idbOpenVault();
+        if (!db) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction("kv", "readwrite");
+            tx.objectStore("kv").put(snap, "snapshot");
+            tx.oncomplete = () => { db.close(); resolve(true); };
+            tx.onerror = () => { db.close(); resolve(false); };
+          } catch (_) {
+            try { db.close(); } catch (__) {}
+            resolve(false);
+          }
+        });
+      }
+
+      async function cacheReadVault() {
+        if (!("caches" in window)) return null;
+        try {
+          const cache = await caches.open("mmvs_vault_cache_v1");
+          const resp = await cache.match("/__mmvs_vault_snapshot__");
+          if (!resp) return null;
+          return await resp.json();
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function cacheWriteVault(snap) {
+        if (!("caches" in window)) return false;
+        try {
+          const cache = await caches.open("mmvs_vault_cache_v1");
+          const resp = new Response(JSON.stringify(snap), {
+            headers: { "Content-Type": "application/json" },
+          });
+          await cache.put("/__mmvs_vault_snapshot__", resp);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function persistLocalMirrorLayers(snap) {
+        if (!snap) return;
+        idbWriteVault(snap).catch(() => {});
+        cacheWriteVault(snap).catch(() => {});
+      }
+
+      function updateCloudCardUi() {
+        if (!isWebMode) return;
+        const tEl = $("webCloudTitle");
+        const sEl = $("webCloudSub");
+        const bEl = $("webCloudActionLbl");
+        const badgeEl = $("cloudStatusBadge");
+        const footEl = $("cloudFootNote");
+        if (state.webHandle) {
+          if (tEl) tEl.textContent = `Cloud ID · @${state.webHandle}`;
+          if (sEl) sEl.textContent = "Device ပြောင်း / Storage ရှင်းလည်း အချိန်မရွေး ပြန်ယူနိုင်ပါပြီ";
+          if (bEl) bEl.textContent = "Synced";
+          if (badgeEl) badgeEl.textContent = `Cloud Linked · @${state.webHandle}`;
+          if ($("cloudHandleInput") && !$("cloudHandleInput").value) $("cloudHandleInput").value = state.webHandle;
+        } else {
+          if (tEl) tEl.textContent = "Cloud Auto-Backup Active";
+          if (sEl) sEl.textContent = "Storage ပျက်သွားလည်း အလိုအလျောက် ပြန်တင်ပေးမယ်";
+          if (bEl) bEl.textContent = "Cloud ID";
+          if (badgeEl) badgeEl.textContent = "Auto Cloud Backup · Active";
+        }
+        if (footEl) {
+          const shortPid = state.webPid ? state.webPid.slice(-6) : "auto";
+          const savedTxt = state.cloudLastSavedAt ? ` · Last Sync ${fmtEpochShort(state.cloudLastSavedAt)}` : "";
+          footEl.textContent = `Vault #${shortPid}${savedTxt}`;
+        }
+      }
+
+      async function saveVaultToCloudNow(silent) {
+        if (!isWebMode || state.cloudHydrating) return false;
+        const snap = readLocalVaultSnapshot();
+        persistLocalMirrorLayers(snap);
+        try {
+          const res = await fetchJsonWithTimeout(
+            "/api/public/profile/save",
+            {
+              method: "POST",
+              credentials: "include",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ pid: state.webPid || snap.pid || "", data: snap.data }),
+            },
+            7000
+          );
+          if (res && res.ok) {
+            if (res.pid && res.pid !== state.webPid) {
+              state.webPid = res.pid;
+              try { localStorage.setItem(WEB_PID_KEY, res.pid); } catch (_) {}
+              snap.pid = res.pid;
+              persistLocalMirrorLayers(snap);
+            }
+            state.cloudLastSavedAt = res.updated_at || Math.floor(Date.now() / 1000);
+            updateCloudCardUi();
+            if (!silent) showToast("Cloud ထဲ Backup သိမ်းပြီးပါပြီ!");
+            return true;
+          }
+        } catch (_) {}
+        if (!silent) showToast("Cloud Backup ချိတ်ဆက်မရသေးပါ");
+        return false;
+      }
+
+      function scheduleCloudBackup() {
+        if (!isWebMode || state.cloudHydrating) return;
+        const snap = readLocalVaultSnapshot();
+        persistLocalMirrorLayers(snap);
+        clearTimeout(state.cloudSaveTimer);
+        state.cloudSaveTimer = setTimeout(() => {
+          saveVaultToCloudNow(true);
+        }, 1200);
+      }
+
+      async function trackWebEvent(eventName, detail) {
+        if (!isWebMode) return;
+        try {
+          let pid = state.webPid;
+          if (!pid) {
+            try { pid = localStorage.getItem(WEB_PID_KEY) || ""; } catch (_) {}
+          }
+          const res = await fetchJsonWithTimeout(
+            "/api/public/web-track",
+            {
+              method: "POST",
+              credentials: "include",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                vid: pid || "",
+                event: eventName || "visit",
+                detail: String(detail || "").slice(0, 96),
+                device: getDeviceLabelShort(),
+              }),
+            },
+            5500
+          );
+          if (res && res.ok && res.vid && !state.webPid) {
+            state.webPid = res.vid;
+            try { localStorage.setItem(WEB_PID_KEY, res.vid); } catch (_) {}
+          }
+        } catch (_) {}
+      }
+
+      async function initWebVaultAndAnalytics() {
+        if (!isWebMode) return;
+        const localSnap = readLocalVaultSnapshot();
+        const localScore = countMeaningfulVaultData(localSnap.data);
+
+        // Read IndexedDB + Cache Storage mirrors in parallel
+        const [idbSnap, cacheSnap] = await Promise.all([
+          idbReadVault(),
+          cacheReadVault(),
+        ]);
+
+        const recoveredPid =
+          localSnap.pid ||
+          (idbSnap && idbSnap.pid) ||
+          (cacheSnap && cacheSnap.pid) ||
+          "";
+        const recoveredHandle =
+          localSnap.handle ||
+          (idbSnap && idbSnap.handle) ||
+          (cacheSnap && cacheSnap.handle) ||
+          "";
+
+        if (recoveredPid) state.webPid = recoveredPid;
+        if (recoveredHandle) state.webHandle = recoveredHandle;
+
+        // Ask VPS Cloud (uses recoveredPid OR 400-day HttpOnly cookie mmvs_wid automatically!)
+        const cloudRes = await fetchJsonWithTimeout(
+          "/api/public/profile/load",
+          {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pid: recoveredPid }),
+          },
+          7000
+        );
+
+        const finalPid = (cloudRes && cloudRes.ok && cloudRes.pid) ? cloudRes.pid : recoveredPid;
+        const finalHandle = (cloudRes && cloudRes.ok && cloudRes.handle) ? cloudRes.handle : recoveredHandle;
+        if (finalPid) {
+          state.webPid = finalPid;
+          try { localStorage.setItem(WEB_PID_KEY, finalPid); } catch (_) {}
+        }
+        if (finalHandle) {
+          state.webHandle = finalHandle;
+          try { localStorage.setItem(WEB_HANDLE_KEY, finalHandle); } catch (_) {}
+        }
+        if (cloudRes && cloudRes.updated_at) {
+          state.cloudLastSavedAt = cloudRes.updated_at;
+        }
+
+        const cloudData = cloudRes && cloudRes.ok && cloudRes.data ? cloudRes.data : null;
+        const cloudScore = countMeaningfulVaultData(cloudData);
+        const idbScore = countMeaningfulVaultData(idbSnap && idbSnap.data);
+        const cacheScore = countMeaningfulVaultData(cacheSnap && cacheSnap.data);
+
+        if (localScore === 0) {
+          // Browser localStorage was cleared -> Auto-Restore from best surviving layer!
+          let bestData = null;
+          let sourceLabel = "";
+          if (cloudScore > 0) {
+            bestData = cloudData;
+            sourceLabel = "Cloud";
+          } else if (idbScore >= cacheScore && idbScore > 0) {
+            bestData = idbSnap.data;
+            sourceLabel = "Vault Backup";
+          } else if (cacheScore > 0) {
+            bestData = cacheSnap.data;
+            sourceLabel = "Vault Backup";
+          }
+          if (bestData) {
+            applyVaultDataLocally(bestData, finalPid, finalHandle);
+            const restoredSnap = readLocalVaultSnapshot();
+            persistLocalMirrorLayers(restoredSnap);
+            if (cloudScore === 0) saveVaultToCloudNow(true);
+            showToast(`${sourceLabel} မှ သိမ်းထားသမျှ ပြန်တင်ပြီးပါပြီ`);
+          } else {
+            updateCloudCardUi();
+          }
+        } else {
+          // Local storage has data — keep mirrors & cloud synced so future clears never lose anything
+          persistLocalMirrorLayers(readLocalVaultSnapshot());
+          if (cloudScore === 0) {
+            saveVaultToCloudNow(true);
+          } else {
+            updateCloudCardUi();
+          }
+        }
+
+        // Request persistent browser storage quota silently so browsers don't auto-evict IDB/Cache
+        if (navigator.storage && typeof navigator.storage.persist === "function") {
+          navigator.storage.persist().catch(() => {});
+        }
+
+        // Record anonymous visit once on Web Mode startup
+        trackWebEvent("visit", "home");
+      }
+
+      function wireWebCloudSheet() {
+        const card = $("webCloudCard");
+        const sheet = $("cloudAccountSheet");
+        if (!card || !sheet) return;
+
+        const closeCloud = () => sheet.classList.remove("open");
+        card.addEventListener("click", () => {
+          haptic("light");
+          updateCloudCardUi();
+          sheet.classList.add("open");
+        });
+        $("cloudSheetCloseBtn").addEventListener("click", closeCloud);
+        sheet.addEventListener("click", (e) => {
+          if (e.target === sheet) closeCloud();
+        });
+
+        $("cloudAccountSubmitBtn").addEventListener("click", async () => {
+          const handle = $("cloudHandleInput").value.trim().toLowerCase().replace(/^@+/, "");
+          const pin = $("cloudPinInput").value.trim();
+          if (!/^[a-z0-9_.-]{3,24}$/.test(handle)) {
+            showToast("Cloud ID ကို အင်္ဂလိပ်စာလုံး/ဂဏန်း ၃–၂၄ လုံး ရိုက်ပါ");
+            return;
+          }
+          if (pin.length < 4) {
+            showToast("PIN / Password အနည်းဆုံး ၄ လုံး ရိုက်ပါ");
+            return;
+          }
+          const btn = $("cloudAccountSubmitBtn");
+          btn.disabled = true;
+          const snap = readLocalVaultSnapshot();
+          try {
+            const resp = await fetch("/api/public/profile/account", {
+              method: "POST",
+              credentials: "include",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                pid: state.webPid || snap.pid || "",
+                handle,
+                pin,
+                data: snap.data,
+              }),
+            });
+            let res = null;
+            try { res = await resp.json(); } catch (_) {}
+            if (res && res.ok) {
+              state.cloudLastSavedAt = res.updated_at || Math.floor(Date.now() / 1000);
+              applyVaultDataLocally(res.data || snap.data, res.pid, res.handle);
+              persistLocalMirrorLayers(readLocalVaultSnapshot());
+              $("cloudPinInput").value = "";
+              closeCloud();
+              showToast(
+                res.mode === "restored"
+                  ? `@${res.handle} မှ သိမ်းထားသမျှ ပြန်ဆွဲတင်ပြီးပါပြီ!`
+                  : `Cloud ID @${res.handle} ချိတ်ဆက်သိမ်းဆည်းပြီးပါပြီ!`
+              );
+            } else {
+              showToast((res && res.error) || "Cloud ID ချိတ်ဆက်မရပါ");
+            }
+          } catch (_) {
+            showToast("Server ချိတ်ဆက်မရပါ — ခဏနေ ပြန်စမ်းပါ");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+
+        $("cloudBackupNowBtn").addEventListener("click", async () => {
+          haptic("light");
+          await saveVaultToCloudNow(false);
+        });
+
+        $("cloudRestoreNowBtn").addEventListener("click", async () => {
+          haptic("light");
+          const snap = readLocalVaultSnapshot();
+          const res = await fetchJsonWithTimeout(
+            "/api/public/profile/load",
+            {
+              method: "POST",
+              credentials: "include",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ pid: state.webPid || snap.pid || "" }),
+            },
+            7000
+          );
+          if (res && res.ok && res.data && countMeaningfulVaultData(res.data) > 0) {
+            state.cloudLastSavedAt = res.updated_at || state.cloudLastSavedAt;
+            applyVaultDataLocally(res.data, res.pid, res.handle || state.webHandle);
+            persistLocalMirrorLayers(readLocalVaultSnapshot());
+            closeCloud();
+            showToast("Cloud မှ ဒေတာအားလုံး ပြန်ဆွဲတင်ပြီးပါပြီ!");
+          } else {
+            showToast("Cloud ထဲမှာ သိမ်းထားတဲ့ ဒေတာ မတွေ့သေးပါ — Cloud ID + PIN နဲ့ ဝင်ကြည့်ပါ");
+          }
+        });
+      }
+
       initCopyProtection();
       wireFeaturePack34();
       wireFeaturePack12Owner();
+      wireWebCloudSheet();
       initLiquidInteractions();
       boot();
     })();
