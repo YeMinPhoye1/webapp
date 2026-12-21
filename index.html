@@ -2955,6 +2955,136 @@
       color: #fbbf24;
     }
 
+    /* ---- Feedback & Bug Report + Owner Reports Inbox ---- */
+    #ownerTabSeg .seg-item {
+      font-size: 11.5px;
+      padding: 7px 4px;
+      white-space: nowrap;
+    }
+
+    .owner-tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      margin-left: 3px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 750;
+      line-height: 1;
+      vertical-align: 1px;
+    }
+
+    .owner-fb-card {
+      background: var(--glass-bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .owner-fb-card.resolved {
+      opacity: 0.64;
+    }
+
+    .owner-fb-msg {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .owner-fb-meta {
+      font-size: 10.5px;
+      color: var(--text-2);
+      word-break: break-word;
+    }
+
+    .owner-fb-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .owner-pill.bug {
+      background: rgba(251, 113, 133, 0.18);
+      border-color: rgba(251, 113, 133, 0.46);
+      color: var(--danger);
+    }
+
+    .fb-kind-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .fb-kind-btn {
+      border: 1px solid var(--border);
+      background: var(--glass-bg-soft);
+      box-shadow: var(--glass-rim-soft);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 650;
+      padding: 9px 6px;
+      border-radius: 13px;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.14s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .fb-kind-btn:active { transform: scale(0.95); }
+
+    .fb-kind-btn.active {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border-color: rgba(255, 255, 255, 0.72);
+    }
+
+    .fb-diag-note {
+      font-size: 11px;
+      color: var(--text-3);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 10px;
+      line-height: 1.45;
+      word-break: break-all;
+    }
+
+    .fb-footer-btn {
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      background: var(--glass-bg-soft);
+      box-shadow: var(--glass-rim-soft);
+      color: var(--text-2);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.14s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .fb-footer-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .fb-footer-btn:active { transform: scale(0.95); }
+
     /* ---- Copyright & Creator Signature Footer (Crystal Liquid Glass Text) ---- */
     .app-credit-footer {
       margin-top: 26px;
@@ -3547,11 +3677,24 @@
           <button id="copyInviteBtn" class="chip-btn primary" type="button">Copy Link</button>
         </div>
       </div>
+
+      <div id="openFeedbackCard" class="subtle-card" style="margin-top:11px;cursor:pointer;" role="button" tabindex="0">
+        <div class="row-between">
+          <div style="min-width:0;">
+            <div style="font-size:13px;font-weight:650;">Feedback &amp; Bug Report</div>
+            <div style="font-size:12px;color:var(--text-2);">Error တွေ့တာ (သို့) အကြံပြုချင်တာ ပေးပို့ရန်</div>
+          </div>
+          <span class="chip-btn" style="padding:5px 11px;font-size:11.5px;pointer-events:none;">💬 ပို့မယ်</span>
+        </div>
+      </div>
     </section>
 
     <footer class="app-credit-footer" aria-label="Copyright" oncontextmenu="return false;">
       <div class="credit-sig" data-text="Ye Min Phoye">Ye Min Phoye</div>
       <div class="credit-meta">© 2026 MM Video Saver · All Rights Reserved</div>
+      <div>
+        <button id="footerFeedbackBtn" class="fb-footer-btn" type="button">💬 Feedback / Bug Report</button>
+      </div>
     </footer>
   </div>
 
@@ -3969,9 +4112,10 @@
       <div class="segmented" id="ownerTabSeg" style="margin-top:4px;margin-bottom:10px;">
         <div class="seg-liquid-pill"></div>
         <button class="seg-item active" type="button" data-otab="invites">Invites</button>
-        <button class="seg-item" type="button" data-otab="rank">Top Rank</button>
+        <button class="seg-item" type="button" data-otab="rank">Rank</button>
         <button class="seg-item" type="button" data-otab="users">Users</button>
         <button class="seg-item" type="button" data-otab="web">Web</button>
+        <button class="seg-item" type="button" data-otab="reports">Reports<span id="ownReportsBadge" class="owner-tab-badge hidden">0</span></button>
       </div>
 
       <div id="ownerLoading" class="empty-state hidden" style="padding:24px 8px;"><span class="spinner"></span></div>
@@ -4059,6 +4203,35 @@
       <div class="field-group" style="margin-top:0;">
         <input id="ownerLoginPinInput" class="field-input" type="password" maxlength="32" autocomplete="off" placeholder="Owner PIN / Password" />
         <button id="ownerLoginSubmitBtn" class="full-btn" type="button">🔓 Owner Dashboard ဖွင့်မယ်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback & Bug Report Sheet -->
+  <div id="feedbackSheet" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="row-between" style="margin-bottom:8px;">
+        <div style="min-width:0;flex:1;">
+          <div class="handoff-badge">Direct to Developer</div>
+          <div style="font-size:16px;font-weight:700;">Feedback &amp; Bug Report</div>
+        </div>
+        <button id="feedbackCloseBtn" class="icon-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="fbKindGrid" class="fb-kind-grid">
+        <button class="fb-kind-btn active" type="button" data-fbkind="bug">🐞 Bug Report</button>
+        <button class="fb-kind-btn" type="button" data-fbkind="feature">✨ Feature</button>
+        <button class="fb-kind-btn" type="button" data-fbkind="feedback">💬 Feedback</button>
+      </div>
+
+      <div class="field-group" style="margin-top:0;">
+        <textarea id="fbMessageInput" class="field-textarea" maxlength="1200" style="min-height:112px;" placeholder="ဘယ်နေရာမှာ ဘာ Error တက်နေလဲ (သို့) ဘယ် Link ဒေါင်းမရလဲ အသေးစိတ် ရေးပေးပါ..."></textarea>
+        <input id="fbContactInput" class="field-input" type="text" maxlength="64" autocomplete="off" placeholder="Telegram @username သို့ ဆက်သွယ်ရန် (Optional)" />
+        <div id="fbDiagNote" class="fb-diag-note">Auto-info: Ready</div>
+        <button id="fbSubmitBtn" class="full-btn" type="button">📩 ပေးပို့မယ်</button>
       </div>
     </div>
   </div>
@@ -4191,6 +4364,9 @@
         cloudLastSavedAt: 0,
         webOwnerAuthed: false,
         webPinConfigured: false,
+        ownerFeedback: null,
+        fbKind: "bug",
+        currentTab: "save",
       };
 
       const $ = (id) => document.getElementById(id);
@@ -5214,6 +5390,7 @@
       }
 
       function switchTab(tab) {
+        state.currentTab = tab || "save";
         haptic("light");
         if (
           window.innerWidth < 960 &&
@@ -9282,10 +9459,88 @@
         $("ownWebTodayPlaySub").textContent = `+${Number(w.today_plays || 0).toLocaleString()} today`;
       }
 
+      function updateOwnerReportsBadge() {
+        const b = $("ownReportsBadge");
+        if (!b) return;
+        const cnt = Number((state.ownerFeedback && state.ownerFeedback.open_count) || 0);
+        b.textContent = cnt > 99 ? "99+" : String(cnt);
+        b.classList.toggle("hidden", cnt <= 0);
+      }
+
+      async function ownerFeedbackAction(fbId, action) {
+        haptic("light");
+        const res = isWebMode
+          ? await webOwnerApi("/api/owner/feedback", { action, id: fbId })
+          : await api("/api/owner/feedback", { action, id: fbId });
+        if (res && res.ok) {
+          state.ownerFeedback = res;
+          updateOwnerReportsBadge();
+          renderOwnerTabContent();
+          showToast(
+            action === "delete"
+              ? "Report ကို ဖျက်လိုက်ပါပြီ"
+              : (action === "resolve" ? "Resolved မှတ်ပြီးပါပြီ" : "Open ပြန်ဖွင့်လိုက်ပါပြီ")
+          );
+        } else {
+          showToast((res && res.error) || "မအောင်မြင်ပါ");
+        }
+      }
+
       function renderOwnerTabContent() {
         const list = $("ownerList");
         if (!list) return;
         list.innerHTML = "";
+
+        if (state.ownerTab === "reports") {
+          const fb = state.ownerFeedback;
+          if (!fb || !fb.ok) {
+            list.innerHTML = `<div class="empty-state" style="padding:20px 10px;">${escHtml((fb && fb.error) || "VPS stream_api.py Update လုပ်ပြီးမှ Reports ကြည့်နိုင်ပါမယ်")}</div>`;
+            return;
+          }
+          const items = Array.isArray(fb.items) ? fb.items : [];
+          if (!items.length) {
+            list.innerHTML = '<div class="empty-state" style="padding:22px 8px;">Feedback / Bug Report မရှိသေးပါဘူး။</div>';
+            return;
+          }
+          items.forEach((it) => {
+            const card = document.createElement("div");
+            const isResolved = it.status === "resolved";
+            card.className = "owner-fb-card" + (isResolved ? " resolved" : "");
+            const k = String(it.kind || "feedback").toLowerCase();
+            const pillCls = k === "bug" ? "bug" : (k === "feature" ? "" : "ok");
+            const pillTxt = k === "bug" ? "🐞 Bug" : (k === "feature" ? "✨ Feature" : "💬 Feedback");
+            const srcTag = it.source === "telegram" ? "TG" : "Web";
+            const sender = [it.sender_name || srcTag, it.contact && !String(it.sender_name || "").includes(it.contact) ? it.contact : "", it.device || "", fmtEpochShort(it.ts)].filter(Boolean).join(" · ");
+            const diag = [];
+            if (it.meta && it.meta.tab) diag.push("Tab: " + it.meta.tab);
+            if (it.meta && it.meta.url) diag.push(String(it.meta.url).slice(0, 70));
+
+            card.innerHTML = `
+              <div class="row-between">
+                <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                  <span class="owner-pill ${pillCls}">${pillTxt}</span>
+                  <span class="owner-pill ${isResolved ? "ok" : "warn"}">${isResolved ? "Done" : "Open"}</span>
+                  <span style="font-size:10.5px;color:var(--text-3);">#${Number(it.id || 0)}</span>
+                </div>
+                <span style="font-size:10.5px;color:var(--text-3);">${escHtml(srcTag)}</span>
+              </div>
+              <div class="owner-fb-msg">${escHtml(it.message || "")}</div>
+              <div class="owner-fb-meta">${escHtml(sender)}${diag.length ? "<br/>" + escHtml(diag.join(" · ")) : ""}</div>
+              <div class="owner-fb-actions">
+                <button class="chip-btn fb-toggle-btn" type="button" style="padding:4px 10px;font-size:11px;">${isResolved ? "↩ Reopen" : "✅ Done"}</button>
+                <button class="chip-btn fb-del-btn" type="button" style="padding:4px 10px;font-size:11px;color:var(--danger);border-color:rgba(251,113,133,0.4);">🗑 ဖျက်</button>
+              </div>
+            `;
+            card.querySelector(".fb-toggle-btn").addEventListener("click", () => {
+              ownerFeedbackAction(it.id, isResolved ? "reopen" : "resolve");
+            });
+            card.querySelector(".fb-del-btn").addEventListener("click", () => {
+              ownerFeedbackAction(it.id, "delete");
+            });
+            list.appendChild(card);
+          });
+          return;
+        }
 
         if (state.ownerTab === "web") {
           const w = state.ownerWebStats;
@@ -9512,10 +9767,12 @@
 
         let tgDash = null;
         let webStats = null;
+        let fbData = null;
         if (isWebMode) {
-          [tgDash, webStats] = await Promise.all([
+          [tgDash, webStats, fbData] = await Promise.all([
             webOwnerApi("/api/owner/web-dashboard", {}),
             webOwnerApi("/api/owner/web-stats", {}),
+            webOwnerApi("/api/owner/feedback", { action: "list" }),
           ]);
           if ((tgDash && tgDash._status === 403) && (webStats && webStats._status === 403)) {
             $("ownerLoading").classList.add("hidden");
@@ -9529,10 +9786,11 @@
           }
         } else {
           let pinSt = null;
-          [tgDash, webStats, pinSt] = await Promise.all([
+          [tgDash, webStats, pinSt, fbData] = await Promise.all([
             api("/api/owner/dashboard", {}).catch(() => ({ ok: false })),
             api("/api/owner/web-stats", {}).catch(() => ({ ok: false })),
             api("/api/owner/web-pin", { action: "status" }).catch(() => ({ ok: false })),
+            api("/api/owner/feedback", { action: "list" }).catch(() => ({ ok: false })),
           ]);
           if (pinSt && pinSt.ok) updateOwnerPinStatusBadge(!!pinSt.pin_configured);
         }
@@ -9540,6 +9798,8 @@
 
         state.ownerData = tgDash && tgDash.ok ? tgDash : null;
         state.ownerWebStats = webStats && webStats.ok ? webStats : null;
+        state.ownerFeedback = fbData && fbData.ok ? fbData : null;
+        updateOwnerReportsBadge();
 
         if (state.ownerData) {
           $("ownerDbBadge").textContent = (state.ownerData.db_mode || "Connected") + (state.ownerWebStats ? " + Web" : "");
@@ -10448,7 +10708,117 @@
       }
 
       wireWebCloudSheet();
+      function wireFeedbackControls() {
+        const sheet = $("feedbackSheet");
+        if (!sheet) return;
+
+        const placeholders = {
+          bug: "ဘယ်နေရာမှာ ဘာ Error တက်နေလဲ (သို့) ဘယ် Link ဒေါင်းမရလဲ အသေးစိတ် ရေးပေးပါ...",
+          feature: "ထပ်ထည့်စေချင်တဲ့ Feature အသစ်ကို အကြံပြုရေးပေးပါ...",
+          feedback: "MM Video Saver သုံးရတာ အဆင်ပြေ/မပြေ မှတ်ချက်လေး ရေးပေးနိုင်ပါတယ်...",
+        };
+
+        function updateFbDiagNote() {
+          const srcName = isWebMode ? "Website" : "Telegram Mini App";
+          const dev = getDeviceLabelShort();
+          const tab = state.currentTab || "save";
+          const curUrl = ($("urlInput") && $("urlInput").value.trim()) || (state.streamItem && state.streamItem.url) || "";
+          const parts = [srcName, dev, `Tab: ${tab}`];
+          if (curUrl && /^https?:\/\//i.test(curUrl)) {
+            parts.push(`URL: ${curUrl.slice(0, 64)}`);
+          }
+          $("fbDiagNote").textContent = "Auto-info: " + parts.join(" · ");
+        }
+
+        function openFeedbackSheet() {
+          haptic("light");
+          updateFbDiagNote();
+          if (!isWebMode && tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username && !$("fbContactInput").value) {
+            $("fbContactInput").value = "@" + tg.initDataUnsafe.user.username;
+          }
+          sheet.classList.add("open");
+          setTimeout(() => { try { $("fbMessageInput").focus(); } catch (_) {} }, 120);
+        }
+
+        function closeFeedbackSheet() {
+          sheet.classList.remove("open");
+        }
+
+        $("openFeedbackCard").addEventListener("click", openFeedbackSheet);
+        $("footerFeedbackBtn").addEventListener("click", openFeedbackSheet);
+        $("feedbackCloseBtn").addEventListener("click", closeFeedbackSheet);
+        sheet.addEventListener("click", (e) => {
+          if (e.target === sheet) closeFeedbackSheet();
+        });
+
+        document.querySelectorAll("#fbKindGrid .fb-kind-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            haptic("light");
+            document.querySelectorAll("#fbKindGrid .fb-kind-btn").forEach((x) => x.classList.remove("active"));
+            btn.classList.add("active");
+            state.fbKind = btn.dataset.fbkind || "feedback";
+            $("fbMessageInput").placeholder = placeholders[state.fbKind] || placeholders.feedback;
+          });
+        });
+
+        $("fbSubmitBtn").addEventListener("click", async () => {
+          const msg = $("fbMessageInput").value.trim();
+          const contact = $("fbContactInput").value.trim();
+          if (msg.length < 5) {
+            haptic("err");
+            showToast("အနည်းဆုံး စာလုံး ၅ လုံး ရေးပေးပါ");
+            return;
+          }
+          haptic("light");
+          const btn = $("fbSubmitBtn");
+          btn.disabled = true;
+          btn.textContent = "ပေးပို့နေပါတယ်...";
+
+          const curUrl = ($("urlInput") && $("urlInput").value.trim()) || (state.streamItem && state.streamItem.url) || "";
+          const body = {
+            kind: state.fbKind || "feedback",
+            message: msg,
+            contact,
+            device: getDeviceLabelShort(),
+            pid: state.webPid || "",
+            meta: {
+              tab: state.currentTab || "save",
+              url: /^https?:\/\//i.test(curUrl) ? curUrl.slice(0, 240) : "",
+            },
+          };
+
+          try {
+            const headers = { "Content-Type": "application/json" };
+            if (!isWebMode && initData) headers["X-Telegram-Init-Data"] = initData;
+            const resp = await fetch("/api/public/feedback", {
+              method: "POST",
+              credentials: "include",
+              headers,
+              body: JSON.stringify(body),
+            });
+            let data = null;
+            try { data = await resp.json(); } catch (_) {}
+            if (data && data.ok) {
+              haptic("ok");
+              $("fbMessageInput").value = "";
+              closeFeedbackSheet();
+              showToast("Feedback ပေးပို့ပြီးပါပြီ — ကျေးဇူးတင်ပါတယ်!");
+            } else {
+              haptic("err");
+              showToast((data && data.error) || "ပေးပို့မရပါ — ခဏနေ ပြန်စမ်းပါ");
+            }
+          } catch (_) {
+            haptic("err");
+            showToast("Server ချိတ်ဆက်မရပါ — ခဏနေ ပြန်စမ်းပါ");
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "📩 ပေးပို့မယ်";
+          }
+        });
+      }
+
       wireWebOwnerControls();
+      wireFeedbackControls();
       initLiquidInteractions();
       boot();
     })();
