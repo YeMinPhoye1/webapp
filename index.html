@@ -1405,7 +1405,7 @@
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(99, 102, 241, 0.14));
     }
 
-    /* Floating Crystal Liquid Glass Audio + Video Stream Mini-Player */
+    /* Floating Crystal Liquid Glass Audio + Video Stream Mini-Player (Draggable + Collapsible + Smart Dock) */
     .mini-player-wrap {
       position: fixed;
       left: 0;
@@ -1414,7 +1414,17 @@
       padding: 0 14px;
       pointer-events: none;
       z-index: 45;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      will-change: transform;
+    }
+
+    @media (min-width: 960px) {
+      .mini-player-wrap {
+        left: auto;
+        right: 22px;
+        bottom: 22px;
+        width: 356px;
+        padding: 0;
+      }
     }
 
     .mini-player-wrap.hidden {
@@ -1431,15 +1441,105 @@
       backdrop-filter: blur(8px) saturate(160%);
       border: 1px solid var(--border-strong);
       box-shadow: var(--glass-rim), 0 16px 38px rgba(0, 0, 0, 0.38);
-      padding: 9px 11px;
+      padding: 6px 11px 9px;
       animation: fadeSlide 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       transform: translateZ(0);
+      transition: max-width 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.22s ease, padding 0.22s ease, box-shadow 0.2s ease;
+      position: relative;
+    }
+
+    .mini-player.is-dragging {
+      cursor: grabbing;
+      box-shadow: var(--glass-rim), 0 22px 48px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(125, 211, 252, 0.45);
+      user-select: none;
+    }
+
+    .mini-player.is-dragging .mini-video-stage iframe,
+    .mini-player.is-dragging .mini-video-stage video {
+      pointer-events: none !important;
+    }
+
+    .mp-drag-handle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 0 6px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .mp-drag-handle:active {
+      cursor: grabbing;
+    }
+
+    .mp-drag-bar {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.34);
+      transition: background 0.16s ease, width 0.16s ease;
+    }
+
+    html.light .mp-drag-bar {
+      background: rgba(15, 23, 42, 0.24);
+    }
+
+    .mp-drag-handle:hover .mp-drag-bar,
+    .mini-player.is-dragging .mp-drag-bar {
+      background: rgba(125, 211, 252, 0.85);
+      width: 50px;
+    }
+
+    /* Collapsed Compact Floating Pill (Audio/Video keeps playing cleanly without blocking UI!) */
+    .mini-player.collapsed {
+      max-width: 268px;
+      margin-left: auto;
+      margin-right: 0;
+      border-radius: 999px;
+      padding: 6px 8px;
+    }
+
+    .mini-player.collapsed .mp-drag-handle {
+      display: none !important;
+    }
+
+    .mini-player.collapsed .mini-video-stage {
+      position: absolute !important;
+      top: 0;
+      left: 0;
+      width: 220px !important;
+      height: 124px !important;
+      max-height: 124px !important;
+      margin: 0 !important;
+      border: 0 !important;
+      opacity: 0.001 !important;
+      pointer-events: none !important;
+      clip-path: inset(100%) !important;
+      z-index: -1 !important;
+    }
+
+    .mini-player.collapsed .mp-seek-row,
+    .mini-player.collapsed .mp-mode-switch {
+      display: none !important;
+    }
+
+    .mini-player.collapsed .mini-player-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+    }
+
+    .mini-player.collapsed .mini-player-row {
+      gap: 7px;
+      cursor: grab;
+      touch-action: none;
     }
 
     .mini-video-stage {
       width: 100%;
       aspect-ratio: 16 / 9;
-      max-height: 235px;
+      max-height: 220px;
       border-radius: 14px;
       overflow: hidden;
       background: #040711;
@@ -1484,11 +1584,18 @@
       display: flex;
       align-items: center;
       gap: 9px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .mini-player-row:active {
+      cursor: grabbing;
     }
 
     .mini-player-thumb {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 11px;
       overflow: hidden;
       background: var(--surface-2);
@@ -1533,7 +1640,7 @@
     .mini-player-controls {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
@@ -1553,7 +1660,7 @@
       color: var(--text-2);
       font-size: 10.5px;
       font-weight: 650;
-      padding: 4px 8px;
+      padding: 4px 7px;
       border-radius: 999px;
       cursor: pointer;
       transition: background 0.16s ease, color 0.16s ease;
@@ -1565,8 +1672,8 @@
     }
 
     .mp-play-btn {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.55);
       background: var(--btn-bg);
@@ -1635,6 +1742,15 @@
 
     body.has-mini-player .toast {
       bottom: calc(184px + var(--safe-bottom));
+    }
+
+    @media (min-width: 960px) {
+      body.has-mini-player .app-shell {
+        padding-bottom: calc(114px + var(--safe-bottom));
+      }
+      body.has-mini-player .toast {
+        bottom: calc(96px + var(--safe-bottom));
+      }
     }
 
     .hidden { display: none !important; }
@@ -1977,8 +2093,11 @@
   <!-- Floating Crystal Liquid Glass Audio + Video Stream Mini-Player -->
   <div id="miniPlayerWrap" class="mini-player-wrap hidden">
     <div id="miniPlayerCard" class="mini-player">
+      <div id="mpDragHandle" class="mp-drag-handle" title="ဆွဲရွှေ့ရန် (Double-click: နေရာပြန်ချ)">
+        <span class="mp-drag-bar"></span>
+      </div>
       <div id="miniVideoStage" class="mini-video-stage hidden"></div>
-      <div class="mini-player-row">
+      <div id="mpHeaderRow" class="mini-player-row">
         <div id="miniPlayerThumb" class="mini-player-thumb"></div>
         <div class="mini-player-info">
           <div id="miniPlayerTitle" class="mini-player-title">Playing...</div>
@@ -1992,7 +2111,10 @@
           <button id="mpPlayPauseBtn" class="mp-play-btn" type="button" title="Play / Pause">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
           </button>
-          <button id="miniPlayerCloseBtn" class="icon-btn" type="button" title="Close Player" style="width:30px;height:30px;">
+          <button id="mpCollapseBtn" class="icon-btn" type="button" title="သေးထား / ချဲ့ထား" style="width:28px;height:28px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <button id="miniPlayerCloseBtn" class="icon-btn" type="button" title="Close Player" style="width:28px;height:28px;">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
@@ -2178,6 +2300,9 @@
         ytPlayer: null,
         ytPollTimer: null,
         ytActiveId: "",
+        mpCollapsed: false,
+        mpDx: 0,
+        mpDy: 0,
         seeking: false,
       };
 
@@ -2489,6 +2614,53 @@
         }
       }
 
+      const CHEVRON_DOWN_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+      const CHEVRON_UP_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>';
+
+      function applyMiniPlayerPos() {
+        const wrap = $("miniPlayerWrap");
+        if (!wrap) return;
+        wrap.style.transform = `translate3d(${state.mpDx.toFixed(1)}px, ${state.mpDy.toFixed(1)}px, 0)`;
+      }
+
+      function clampMiniPlayerPos() {
+        const wrap = $("miniPlayerWrap");
+        const card = $("miniPlayerCard");
+        if (!wrap || !card || wrap.classList.contains("hidden")) return;
+        const r = card.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) return;
+        const pad = 8;
+        const vw = window.innerWidth || 360;
+        const vh = window.innerHeight || 640;
+        let dx = state.mpDx;
+        let dy = state.mpDy;
+        if (r.left < pad) dx += (pad - r.left);
+        if (r.right > vw - pad) dx -= (r.right - (vw - pad));
+        if (r.top < pad) dy += (pad - r.top);
+        if (r.bottom > vh - pad) dy -= (r.bottom - (vh - pad));
+        state.mpDx = dx;
+        state.mpDy = dy;
+        applyMiniPlayerPos();
+      }
+
+      function resetMiniPlayerPos() {
+        state.mpDx = 0;
+        state.mpDy = 0;
+        applyMiniPlayerPos();
+      }
+
+      function setMiniPlayerCollapsed(collapsed) {
+        state.mpCollapsed = !!collapsed;
+        const card = $("miniPlayerCard");
+        const btn = $("mpCollapseBtn");
+        if (card) card.classList.toggle("collapsed", state.mpCollapsed);
+        if (btn) {
+          btn.innerHTML = state.mpCollapsed ? CHEVRON_UP_SVG : CHEVRON_DOWN_SVG;
+          btn.title = state.mpCollapsed ? "ချဲ့ကြည့်မယ်" : "သေးထားမယ်";
+        }
+        requestAnimationFrame(clampMiniPlayerPos);
+      }
+
       function stopPreviewAudio() {
         state.streamReqSeq += 1;
         destroyCurrentMediaElement();
@@ -2505,6 +2677,8 @@
         const seekRow = $("mpSeekRow");
         if (seekRow) seekRow.classList.add("hidden");
         document.body.classList.remove("has-mini-player");
+        setMiniPlayerCollapsed(false);
+        resetMiniPlayerPos();
         const aBtn = $("previewStreamAudioBtn");
         const vBtn = $("previewStreamVideoBtn");
         if (aBtn) aBtn.classList.remove("active-stream");
@@ -2522,11 +2696,15 @@
 
       function applyYtVisualMode(mode) {
         state.streamMode = mode;
+        if (mode === "video" && state.mpCollapsed) {
+          setMiniPlayerCollapsed(false);
+        }
         const stage = $("miniVideoStage");
         if (stage) {
           stage.classList.remove("hidden");
           stage.classList.toggle("audio-hidden", mode === "audio");
         }
+        requestAnimationFrame(clampMiniPlayerPos);
         updateStreamModeButtons(mode, true);
         syncSaveStreamButtons(state.streamItem, mode);
         const ch = state.streamItem && (state.streamItem.channel || state.streamItem.author);
@@ -2976,8 +3154,10 @@
         $("mpPlayPauseBtn").classList.remove("hidden");
         $("mpPlayPauseBtn").innerHTML = '<span class="spinner" style="width:13px;height:13px;border-width:2px;border-color:rgba(0,0,0,0.25);border-top-color:currentColor;"></span>';
         $("mpSeekRow").classList.add("hidden");
+        setMiniPlayerCollapsed(false);
         $("miniPlayerWrap").classList.remove("hidden");
         document.body.classList.add("has-mini-player");
+        requestAnimationFrame(clampMiniPlayerPos);
         syncSaveStreamButtons(item, mode);
 
         // 1) Direct Audio Preview (iTunes / Saved Browser Library) — instant playback
@@ -3059,6 +3239,15 @@
 
       function switchTab(tab) {
         haptic("light");
+        if (
+          window.innerWidth < 960 &&
+          state.streamItem &&
+          state.streamMode === "video" &&
+          !state.mpCollapsed &&
+          !$("miniPlayerWrap").classList.contains("hidden")
+        ) {
+          setMiniPlayerCollapsed(true);
+        }
         document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
         const target = $("view-" + tab);
         if (target) target.classList.add("active");
@@ -4015,6 +4204,84 @@
         haptic("light");
         stopPreviewAudio();
       });
+
+      $("mpCollapseBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        haptic("light");
+        setMiniPlayerCollapsed(!state.mpCollapsed);
+      });
+
+      $("mpDragHandle").addEventListener("dblclick", () => {
+        haptic("light");
+        resetMiniPlayerPos();
+      });
+
+      (function initMiniPlayerDrag() {
+        const card = $("miniPlayerCard");
+        if (!card) return;
+        let dragging = false;
+        let moved = false;
+        let pid = null;
+        let startX = 0;
+        let startY = 0;
+        let baseDx = 0;
+        let baseDy = 0;
+
+        function onDown(e) {
+          if (e.button !== undefined && e.button !== 0) return;
+          if (e.target && e.target.closest && e.target.closest("button, input, a, iframe, video")) return;
+          dragging = true;
+          moved = false;
+          pid = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          baseDx = state.mpDx;
+          baseDy = state.mpDy;
+          card.classList.add("is-dragging");
+          try { card.setPointerCapture(pid); } catch (_) {}
+        }
+
+        function onMove(e) {
+          if (!dragging || e.pointerId !== pid) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (!moved && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
+            moved = true;
+          }
+          if (!moved) return;
+          state.mpDx = baseDx + dx;
+          state.mpDy = baseDy + dy;
+          applyMiniPlayerPos();
+        }
+
+        function onUp(e) {
+          if (!dragging || (pid !== null && e.pointerId !== pid)) return;
+          dragging = false;
+          card.classList.remove("is-dragging");
+          try {
+            if (card.hasPointerCapture && card.hasPointerCapture(pid)) {
+              card.releasePointerCapture(pid);
+            }
+          } catch (_) {}
+          pid = null;
+          if (moved) {
+            clampMiniPlayerPos();
+          } else if (state.mpCollapsed && e.target && !e.target.closest("button")) {
+            // Single tap on collapsed pill body expands it cleanly
+            haptic("light");
+            setMiniPlayerCollapsed(false);
+          }
+        }
+
+        const handle = $("mpDragHandle");
+        const row = $("mpHeaderRow");
+        if (handle) handle.addEventListener("pointerdown", onDown);
+        if (row) row.addEventListener("pointerdown", onDown);
+        card.addEventListener("pointermove", onMove);
+        card.addEventListener("pointerup", onUp);
+        card.addEventListener("pointercancel", onUp);
+        window.addEventListener("resize", () => requestAnimationFrame(clampMiniPlayerPos));
+      })();
 
       $("mpPlayPauseBtn").addEventListener("click", () => {
         haptic("light");
