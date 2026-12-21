@@ -1417,6 +1417,10 @@
       will-change: transform;
     }
 
+    .mini-player-wrap.snapping {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     @media (min-width: 960px) {
       .mini-player-wrap {
         left: auto;
@@ -1463,7 +1467,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 2px 0 6px;
+      padding: 4px 0 8px;
       cursor: grab;
       touch-action: none;
       user-select: none;
@@ -2655,7 +2659,18 @@
         applyMiniPlayerPos();
       }
 
-      function resetMiniPlayerPos() {
+      let _mpSnapTimer = null;
+      function resetMiniPlayerPos(animate) {
+        const wrap = $("miniPlayerWrap");
+        if (wrap) {
+          clearTimeout(_mpSnapTimer);
+          if (animate) {
+            wrap.classList.add("snapping");
+            _mpSnapTimer = setTimeout(() => wrap.classList.remove("snapping"), 320);
+          } else {
+            wrap.classList.remove("snapping");
+          }
+        }
         state.mpDx = 0;
         state.mpDy = 0;
         applyMiniPlayerPos();
@@ -4227,13 +4242,9 @@
         setMiniPlayerCollapsed(!state.mpCollapsed);
       });
 
-      $("mpDragHandle").addEventListener("dblclick", () => {
-        haptic("light");
-        resetMiniPlayerPos();
-      });
-
       (function initMiniPlayerDrag() {
         const card = $("miniPlayerCard");
+        const wrap = $("miniPlayerWrap");
         if (!card) return;
         let dragging = false;
         let moved = false;
@@ -4242,6 +4253,19 @@
         let startY = 0;
         let baseDx = 0;
         let baseDy = 0;
+        let downOnHandle = false;
+        let lastTapAt = 0;
+        let lastTapX = 0;
+        let lastTapY = 0;
+        let lastResetAt = 0;
+
+        function triggerSnapReset() {
+          const now = Date.now();
+          if (now - lastResetAt < 250) return;
+          lastResetAt = now;
+          haptic("light");
+          resetMiniPlayerPos(true);
+        }
 
         function onDown(e) {
           if (e.button !== undefined && e.button !== 0) return;
@@ -4253,8 +4277,8 @@
           startY = e.clientY;
           baseDx = state.mpDx;
           baseDy = state.mpDy;
-          card.classList.add("is-dragging");
-          try { card.setPointerCapture(pid); } catch (_) {}
+          downOnHandle = !!(e.currentTarget && e.currentTarget.id === "mpDragHandle");
+          if (wrap) wrap.classList.remove("snapping");
         }
 
         function onMove(e) {
@@ -4263,6 +4287,8 @@
           const dy = e.clientY - startY;
           if (!moved && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
             moved = true;
+            card.classList.add("is-dragging");
+            try { card.setPointerCapture(pid); } catch (_) {}
           }
           if (!moved) return;
           state.mpDx = baseDx + dx;
@@ -4272,7 +4298,11 @@
 
         function onUp(e) {
           if (!dragging || (pid !== null && e.pointerId !== pid)) return;
+          const wasMoved = moved;
+          const wasHandle = downOnHandle;
           dragging = false;
+          moved = false;
+          downOnHandle = false;
           card.classList.remove("is-dragging");
           try {
             if (card.hasPointerCapture && card.hasPointerCapture(pid)) {
@@ -4280,22 +4310,49 @@
             }
           } catch (_) {}
           pid = null;
-          if (moved) {
+
+          if (wasMoved) {
+            lastTapAt = 0;
             clampMiniPlayerPos();
-          } else if (state.mpCollapsed && e.target && !e.target.closest("button")) {
+            return;
+          }
+
+          if (state.mpCollapsed && e.target && !e.target.closest("button")) {
             // Single tap on collapsed pill body expands it cleanly
             haptic("light");
             setMiniPlayerCollapsed(false);
+            lastTapAt = 0;
+            return;
+          }
+
+          // Cross-platform Double-Click / Double-Tap on drag handle or header bar -> smooth snap back to home!
+          const now = Date.now();
+          const dist = Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY);
+          if (now - lastTapAt <= 360 && dist < 32) {
+            lastTapAt = 0;
+            triggerSnapReset();
+          } else {
+            lastTapAt = now;
+            lastTapX = e.clientX;
+            lastTapY = e.clientY;
           }
         }
 
         const handle = $("mpDragHandle");
         const row = $("mpHeaderRow");
-        if (handle) handle.addEventListener("pointerdown", onDown);
-        if (row) row.addEventListener("pointerdown", onDown);
-        card.addEventListener("pointermove", onMove);
-        card.addEventListener("pointerup", onUp);
-        card.addEventListener("pointercancel", onUp);
+        if (handle) {
+          handle.addEventListener("pointerdown", onDown);
+          handle.addEventListener("dblclick", (e) => {
+            e.preventDefault();
+            triggerSnapReset();
+          });
+        }
+        if (row) {
+          row.addEventListener("pointerdown", onDown);
+        }
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onUp);
         window.addEventListener("resize", () => requestAnimationFrame(clampMiniPlayerPos));
       })();
 
