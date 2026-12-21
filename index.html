@@ -4504,6 +4504,12 @@
         document.querySelectorAll("#cardThemeSwatches .swatch-btn").forEach((b) => {
           b.classList.toggle("active", b.dataset.ctheme === key);
         });
+        if (state.cardCoverOn && state.cardCoverUrl) {
+          $("lpTitle").style.color = "#f8fafc";
+          $("lpArtist").style.color = "#e0f2fe";
+          $("lpCols").style.color = "rgba(248, 250, 252, 0.94)";
+          $("lpFoot").style.color = "rgba(248, 250, 252, 0.72)";
+        }
       }
 
       function splitLyricColumns(raw) {

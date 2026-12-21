@@ -1,0 +1,1203 @@
+import asyncio
+import os
+import re
+import secrets
+import shutil
+import socket
+import tempfile
+import time
+from collections import defaultdict
+from urllib.parse import quote, urlparse, parse_qs
+from aiohttp import web, ClientSession, ClientTimeout, TCPConnector
+
+try:
+    import yt_dlp
+except ImportError:
+    yt_dlp = None
+
+# ---- Configuration (Optimized for VPSFree IPv4 + Vercel Proxy + Fast Start) ----
+TOKEN_TTL_SEC = 1800            # 30 minutes per stream token
+EXTRACT_CACHE_TTL_SEC = 1200    # 20 minutes yt-dlp URL cache
+SEARCH_CACHE_TTL_SEC = 600      # 10 minutes public search/inspect/playlist cache
+CLIP_TTL_SEC = 600              # 10 minutes trimmed clip temp file retention
+LYRICS_CACHE_TTL_SEC = 86400    # 24 hours synced lyrics cache
+MAX_COVER_PROXY_BYTES = 3_145_728  # 3 MB max cover image proxy
+_ALLOWED_COVER_HOSTS = (
+    "ytimg.com", "ggpht.com", "googleusercontent.com",
+    "mzstatic.com", "scdn.co", "spotifycdn.com", "sndcdn.com",
+    "tiktokcdn.com", "tiktokcdn-us.com", "tiktokcdn-eu.com",
+    "fbcdn.net", "cdninstagram.com", "pinimg.com", "twimg.com",
+    "vimeocdn.com", "vimeo.com",
+)
+MAX_CLIP_AUDIO_SEC = 180        # Max 3 min audio clip/ringtone
+MAX_CLIP_VIDEO_SEC = 120        # Max 2 min video clip
+MAX_CONCURRENT_STREAMS = 12     # Protect VPS bandwidth/RAM
+MAX_CONCURRENT_CLIPS = 3        # Protect VPS CPU during ffmpeg trim
+RATE_LIMIT_PER_MIN = 40         # Max API calls per IP per minute
+AUDIO_CHUNK_WINDOW = 524_288    # 512 KB per HTTP 206 range window
+VIDEO_CHUNK_WINDOW = 1_048_576  # 1.0 MB per HTTP 206 range window
+READ_BLOCK_SIZE = 65_536        # 64 KB streaming block
+
+_STREAM_TOKENS = {}
+_EXTRACT_CACHE = {}
+_SEARCH_CACHE = {}
+_INSPECT_CACHE = {}
+_PLAYLIST_CACHE = {}
+_LYRICS_CACHE = {}
+_CLIP_FILES = {}
+_IP_RATE = defaultdict(list)
+_STREAM_SEM = asyncio.Semaphore(MAX_CONCURRENT_STREAMS)
+_CLIP_SEM = asyncio.Semaphore(MAX_CONCURRENT_CLIPS)
+_RANGE_RE = re.compile(r"^bytes=(\d+)-(\d*)$")
+_HTTP_SESSION = None
+
+
+async def _get_http_session() -> ClientSession:
+    global _HTTP_SESSION
+    if _HTTP_SESSION is None or _HTTP_SESSION.closed:
+        connector = TCPConnector(family=socket.AF_INET, limit=24, ttl_dns_cache=300)
+        timeout = ClientTimeout(total=None, sock_connect=10, sock_read=20)
+        _HTTP_SESSION = ClientSession(connector=connector, timeout=timeout)
+    return _HTTP_SESSION
+
+
+def _safe_remove(path: str):
+    if path and os.path.exists(path):
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+
+
+async def _close_http_session(app):
+    global _HTTP_SESSION
+    if _HTTP_SESSION is not None and not _HTTP_SESSION.closed:
+        await _HTTP_SESSION.close()
+        _HTTP_SESSION = None
+    for k in list(_CLIP_FILES.keys()):
+        entry = _CLIP_FILES.pop(k, None)
+        if entry:
+            _safe_remove(entry.get("path"))
+
+
+def _cleanup_expired():
+    now = time.time()
+    for store in (_STREAM_TOKENS, _EXTRACT_CACHE, _SEARCH_CACHE, _INSPECT_CACHE, _PLAYLIST_CACHE, _LYRICS_CACHE):
+        for k in [k for k, v in store.items() if v["exp"] <= now]:
+            store.pop(k, None)
+    for k in [k for k, v in _CLIP_FILES.items() if v["exp"] <= now]:
+        entry = _CLIP_FILES.pop(k, None)
+        if entry:
+            _safe_remove(entry.get("path"))
+
+
+def _get_client_ip(request: web.Request) -> str:
+    return (
+        request.headers.get("CF-Connecting-IP")
+        or request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+        or request.remote
+        or "unknown"
+    )
+
+
+def _check_rate_limit(ip: str) -> bool:
+    now = time.time()
+    bucket = [t for t in _IP_RATE[ip] if now - t < 60.0]
+    _IP_RATE[ip] = bucket
+    if len(bucket) >= RATE_LIMIT_PER_MIN:
+        return False
+    bucket.append(now)
+    return True
+
+
+def _find_cookiefile():
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    candidates = [
+        os.path.join(base_dir, "cookies.txt"),
+        os.path.join(base_dir, "youtube_cookies.txt"),
+        "/etc/secrets/cookies.txt",
+    ]
+    for p in candidates:
+        if os.path.isfile(p) and os.path.getsize(p) > 20:
+            return p
+    return None
+
+
+def _fmt_duration(sec) -> str:
+    try:
+        total = int(float(sec or 0))
+    except (TypeError, ValueError):
+        return ""
+    if total <= 0:
+        return ""
+    h = total // 3600
+    m = (total % 3600) // 60
+    s = total % 60
+    if h > 0:
+        return f"{h}:{m:02d}:{s:02d}"
+    return f"{m:02d}:{s:02d}"
+
+
+def _detect_platform(url: str):
+    u = str(url or "").lower()
+    if "youtu.be" in u or "youtube.com" in u:
+        return "YOUTUBE", True
+    if "tiktok.com" in u:
+        return "TIKTOK", False
+    if "spotify.com" in u:
+        return "SPOTIFY", False
+    if "instagram.com" in u or "instagr.am" in u:
+        return "INSTAGRAM", False
+    if "facebook.com" in u or "fb.watch" in u or "fb.com" in u:
+        return "FACEBOOK", False
+    if "twitter.com" in u or "x.com" in u:
+        return "X / TWITTER", False
+    if "pinterest." in u or "pin.it" in u:
+        return "PINTEREST", False
+    if "soundcloud.com" in u:
+        return "SOUNDCLOUD", False
+    return "MEDIA", False
+
+
+def _sanitize_filename(name: str, fallback: str = "mmvs_clip") -> str:
+    cleaned = re.sub(r'[\\/:*?"<>|\r\n]+', "", str(name or "")).strip()
+    cleaned = re.sub(r"\s+", " ", cleaned)[:64].strip()
+    return cleaned or fallback
+
+
+# ============================================================
+# 1) PUBLIC SEARCH ENDPOINT (POST /api/public/search)
+# ============================================================
+def _public_search_sync(query: str, search_type: str) -> list:
+    if yt_dlp is None:
+        raise RuntimeError("yt_dlp is not installed")
+
+    q_clean = query.strip()
+    if search_type == "lyrics":
+        search_expr = f"ytsearch12:{q_clean} lyrics"
+    else:
+        search_expr = f"ytsearch12:{q_clean}"
+
+    opts = {
+        "quiet": True,
+        "no_warnings": True,
+        "skip_download": True,
+        "extract_flat": "in_playlist",
+        "noplaylist": True,
+        "source_address": "0.0.0.0",
+        "socket_timeout": 8,
+        "retries": 1,
+    }
+
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(search_expr, download=False)
+
+    entries = (info or {}).get("entries") or []
+    items = []
+    seen = set()
+
+    for e in entries:
+        if not e:
+            continue
+        vid_id = e.get("id") or ""
+        raw_url = e.get("url") or e.get("webpage_url") or ""
+        if vid_id and re.match(r"^[A-Za-z0-9_-]{11}$", vid_id):
+            watch_url = f"https://www.youtube.com/watch?v={vid_id}"
+        elif raw_url.startswith("http"):
+            watch_url = raw_url
+        else:
+            continue
+
+        if watch_url in seen:
+            continue
+        seen.add(watch_url)
+
+        title = (e.get("title") or "").strip()
+        if not title:
+            continue
+
+        channel = (e.get("channel") or e.get("uploader") or "").strip()
+        dur_sec = int(float(e.get("duration") or 0))
+        dur_str = _fmt_duration(dur_sec)
+        thumb = ""
+        thumbs = e.get("thumbnails")
+        if isinstance(thumbs, list) and thumbs:
+            thumb = thumbs[-1].get("url") or thumbs[0].get("url") or ""
+        if not thumb and e.get("thumbnail"):
+            thumb = e.get("thumbnail")
+        if not thumb and vid_id and re.match(r"^[A-Za-z0-9_-]{11}$", vid_id):
+            thumb = f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg"
+
+        items.append(
+            {
+                "title": title,
+                "channel": channel,
+                "duration": dur_str,
+                "duration_sec": dur_sec,
+                "thumb": thumb,
+                "url": watch_url,
+                "webPayload": watch_url,
+            }
+        )
+        if len(items) >= 12:
+            break
+
+    return items
+
+
+async def handle_public_search(request: web.Request) -> web.Response:
+    _cleanup_expired()
+    if not _check_rate_limit(_get_client_ip(request)):
+        return web.json_response(
+            {"ok": False, "error": "ခဏစောင့်ပြီးမှ ပြန်ရှာပေးပါ (Rate limit)"},
+            status=429,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Invalid JSON"}, status=400)
+
+    query = str(body.get("query") or "").strip()
+    search_type = str(body.get("type") or "youtube").strip().lower()
+    if search_type not in ("youtube", "artist", "lyrics"):
+        search_type = "youtube"
+
+    if len(query) < 2 or len(query) > 200:
+        return web.json_response({"ok": False, "error": "အနည်းဆုံး စာလုံး ၂ လုံး ရိုက်ပါ"}, status=400)
+
+    cache_key = (query.lower(), search_type)
+    now = time.time()
+    cached = _SEARCH_CACHE.get(cache_key)
+    if cached and cached["exp"] > now:
+        return web.json_response(
+            {"ok": True, "items": cached["items"]},
+            headers={"Cache-Control": "no-store"},
+        )
+
+    loop = asyncio.get_running_loop()
+    try:
+        items = await asyncio.wait_for(
+            loop.run_in_executor(None, _public_search_sync, query, search_type),
+            timeout=10.0,
+        )
+        _SEARCH_CACHE[cache_key] = {"items": items, "exp": now + SEARCH_CACHE_TTL_SEC}
+        return web.json_response(
+            {"ok": True, "items": items},
+            headers={"Cache-Control": "no-store"},
+        )
+    except asyncio.TimeoutError:
+        return web.json_response(
+            {"ok": False, "error": "Search timeout — ထပ်စမ်းကြည့်ပါ"},
+            status=504,
+            headers={"Cache-Control": "no-store"},
+        )
+    except Exception as exc:
+        return web.json_response(
+            {"ok": False, "error": f"Search error: {str(exc)[:120]}"},
+            status=502,
+            headers={"Cache-Control": "no-store"},
+        )
+
+
+# ============================================================
+# 2) PUBLIC INSPECT ENDPOINT (POST /api/public/inspect)
+# ============================================================
+def _public_inspect_sync(url: str) -> dict:
+    if yt_dlp is None:
+        raise RuntimeError("yt_dlp is not installed")
+
+    tmp_cookie = None
+    try:
+        opts = {
+            "quiet": True,
+            "no_warnings": True,
+            "noplaylist": True,
+            "skip_download": True,
+            "source_address": "0.0.0.0",
+            "socket_timeout": 8,
+            "retries": 1,
+        }
+        cookiefile = _find_cookiefile()
+        if cookiefile:
+            fd, tmp_cookie = tempfile.mkstemp(prefix="mmvs_inck_", suffix=".txt")
+            os.close(fd)
+            shutil.copy2(cookiefile, tmp_cookie)
+            opts["cookiefile"] = tmp_cookie
+
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+    finally:
+        _safe_remove(tmp_cookie)
+
+    if not info:
+        raise RuntimeError("Could not inspect URL")
+    if "entries" in info and info["entries"]:
+        info = next((e for e in info["entries"] if e), info["entries"][0])
+
+    plat_name, is_yt = _detect_platform(url)
+    dur_sec = int(float(info.get("duration") or 0))
+    return {
+        "ok": True,
+        "platform": plat_name,
+        "is_youtube": is_yt,
+        "title": (info.get("title") or url).strip(),
+        "author": (info.get("channel") or info.get("uploader") or plat_name).strip(),
+        "thumb": info.get("thumbnail") or "",
+        "duration": _fmt_duration(dur_sec),
+        "duration_sec": dur_sec,
+    }
+
+
+async def handle_public_inspect(request: web.Request) -> web.Response:
+    _cleanup_expired()
+    if not _check_rate_limit(_get_client_ip(request)):
+        return web.json_response(
+            {"ok": False, "error": "ခဏစောင့်ပြီးမှ ပြန်စစ်ပေးပါ (Rate limit)"},
+            status=429,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Invalid JSON"}, status=400)
+
+    url = str(body.get("url") or "").strip()
+    if not re.match(r"^https?://\S+$", url, re.I) or len(url) > 1500:
+        return web.json_response({"ok": False, "error": "Invalid URL"}, status=400)
+
+    now = time.time()
+    cached = _INSPECT_CACHE.get(url)
+    if cached and cached["exp"] > now:
+        return web.json_response(cached["data"], headers={"Cache-Control": "no-store"})
+
+    loop = asyncio.get_running_loop()
+    try:
+        data = await asyncio.wait_for(
+            loop.run_in_executor(None, _public_inspect_sync, url),
+            timeout=9.0,
+        )
+        _INSPECT_CACHE[url] = {"data": data, "exp": now + SEARCH_CACHE_TTL_SEC}
+        return web.json_response(data, headers={"Cache-Control": "no-store"})
+    except asyncio.TimeoutError:
+        return web.json_response(
+            {"ok": False, "error": "Inspect timeout"},
+            status=504,
+            headers={"Cache-Control": "no-store"},
+        )
+    except Exception as exc:
+        return web.json_response(
+            {"ok": False, "error": f"Inspect failed: {str(exc)[:120]}"},
+            status=502,
+            headers={"Cache-Control": "no-store"},
+        )
+
+
+# ============================================================
+# 3) YOUTUBE PLAYLIST BATCH PICKER (POST /api/public/playlist)
+# ============================================================
+def _extract_playlist_sync(url: str) -> dict:
+    if yt_dlp is None:
+        raise RuntimeError("yt_dlp is not installed")
+
+    # Normalize watch?v=...&list=... into clean playlist URL so yt-dlp reads full playlist cleanly
+    target_url = url
+    try:
+        parsed = urlparse(url)
+        qs = parse_qs(parsed.query)
+        if qs.get("list") and ("youtube.com" in parsed.netloc.lower() or "youtu.be" in parsed.netloc.lower()):
+            list_id = qs["list"][0]
+            target_url = f"https://www.youtube.com/playlist?list={list_id}"
+    except Exception:
+        pass
+
+    opts = {
+        "quiet": True,
+        "no_warnings": True,
+        "skip_download": True,
+        "extract_flat": "in_playlist",
+        "noplaylist": False,
+        "playlistend": 40,
+        "source_address": "0.0.0.0",
+        "socket_timeout": 10,
+        "retries": 1,
+    }
+
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(target_url, download=False)
+
+    if not info:
+        raise RuntimeError("Playlist မတွေ့ပါ")
+
+    pl_title = (info.get("title") or "YouTube Playlist").strip()
+    entries = info.get("entries") or []
+    items = []
+    seen = set()
+
+    for e in entries:
+        if not e:
+            continue
+        vid_id = e.get("id") or ""
+        raw_url = e.get("url") or e.get("webpage_url") or ""
+        if vid_id and re.match(r"^[A-Za-z0-9_-]{11}$", vid_id):
+            watch_url = f"https://www.youtube.com/watch?v={vid_id}"
+        elif raw_url.startswith("http"):
+            watch_url = raw_url
+        else:
+            continue
+
+        if watch_url in seen:
+            continue
+        seen.add(watch_url)
+
+        title = (e.get("title") or "").strip()
+        if not title or title.lower() in ("[deleted video]", "[private video]"):
+            continue
+
+        channel = (e.get("channel") or e.get("uploader") or "").strip()
+        dur_sec = int(float(e.get("duration") or 0))
+        thumb = ""
+        thumbs = e.get("thumbnails")
+        if isinstance(thumbs, list) and thumbs:
+            thumb = thumbs[-1].get("url") or thumbs[0].get("url") or ""
+        if not thumb and e.get("thumbnail"):
+            thumb = e.get("thumbnail")
+        if not thumb and vid_id and re.match(r"^[A-Za-z0-9_-]{11}$", vid_id):
+            thumb = f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg"
+
+        items.append(
+            {
+                "title": title,
+                "channel": channel,
+                "duration": _fmt_duration(dur_sec),
+                "duration_sec": dur_sec,
+                "thumb": thumb,
+                "url": watch_url,
+                "webPayload": watch_url,
+            }
+        )
+        if len(items) >= 40:
+            break
+
+    return {
+        "ok": True,
+        "playlist_title": pl_title,
+        "count": len(items),
+        "items": items,
+    }
+
+
+async def handle_public_playlist(request: web.Request) -> web.Response:
+    _cleanup_expired()
+    if not _check_rate_limit(_get_client_ip(request)):
+        return web.json_response(
+            {"ok": False, "error": "ခဏစောင့်ပြီးမှ ပြန်စစ်ပေးပါ (Rate limit)"},
+            status=429,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Invalid JSON"}, status=400)
+
+    url = str(body.get("url") or "").strip()
+    if not re.match(r"^https?://\S+$", url, re.I) or len(url) > 1500:
+        return web.json_response({"ok": False, "error": "Invalid Playlist URL"}, status=400)
+
+    now = time.time()
+    cached = _PLAYLIST_CACHE.get(url)
+    if cached and cached["exp"] > now:
+        return web.json_response(cached["data"], headers={"Cache-Control": "no-store"})
+
+    loop = asyncio.get_running_loop()
+    try:
+        data = await asyncio.wait_for(
+            loop.run_in_executor(None, _extract_playlist_sync, url),
+            timeout=13.0,
+        )
+        if not data.get("items"):
+            return web.json_response(
+                {"ok": False, "error": "Playlist ထဲမှာ ဗီဒီယို မတွေ့ပါ (Private ဖြစ်နေနိုင်ပါတယ်)"},
+                status=404,
+                headers={"Cache-Control": "no-store"},
+            )
+        _PLAYLIST_CACHE[url] = {"data": data, "exp": now + SEARCH_CACHE_TTL_SEC}
+        return web.json_response(data, headers={"Cache-Control": "no-store"})
+    except asyncio.TimeoutError:
+        return web.json_response(
+            {"ok": False, "error": "Playlist ဖတ်ချိန် ကြာနေပါတယ် — ထပ်စမ်းကြည့်ပါ"},
+            status=504,
+            headers={"Cache-Control": "no-store"},
+        )
+    except Exception as exc:
+        return web.json_response(
+            {"ok": False, "error": f"Playlist error: {str(exc)[:120]}"},
+            status=502,
+            headers={"Cache-Control": "no-store"},
+        )
+
+
+# ============================================================
+# 4) AUDIO + VIDEO STREAM PROXY ENDPOINTS
+# ============================================================
+def _extract_stream_sync(url: str, mode: str) -> dict:
+    if yt_dlp is None:
+        raise RuntimeError("yt_dlp is not installed in this Python environment")
+
+    if mode == "video":
+        fmt = (
+            "best[ext=mp4][height<=480][acodec!=none][vcodec!=none][protocol^=http][protocol!*=m3u8][protocol!*=dash]/"
+            "best[ext=mp4][height<=720][acodec!=none][vcodec!=none][protocol^=http][protocol!*=m3u8][protocol!*=dash]/"
+            "18/"
+            "best[acodec!=none][vcodec!=none][protocol^=http][protocol!*=m3u8][protocol!*=dash]/"
+            "best[acodec!=none][vcodec!=none]/best"
+        )
+    else:
+        fmt = (
+            "bestaudio[ext=m4a][protocol^=http][protocol!*=m3u8][protocol!*=dash]/"
+            "bestaudio[ext=mp4][protocol^=http][protocol!*=m3u8][protocol!*=dash]/"
+            "bestaudio[ext=webm][protocol^=http][protocol!*=m3u8][protocol!*=dash]/"
+            "bestaudio[protocol^=http][protocol!*=m3u8][protocol!*=dash]/"
+            "bestaudio/best"
+        )
+
+    tmp_cookie = None
+    try:
+        opts = {
+            "format": fmt,
+            "quiet": True,
+            "no_warnings": True,
+            "noplaylist": True,
+            "skip_download": True,
+            "source_address": "0.0.0.0",
+            "socket_timeout": 10,
+            "retries": 1,
+        }
+        cookiefile = _find_cookiefile()
+        if cookiefile:
+            fd, tmp_cookie = tempfile.mkstemp(prefix="mmvs_ck_", suffix=".txt")
+            os.close(fd)
+            shutil.copy2(cookiefile, tmp_cookie)
+            opts["cookiefile"] = tmp_cookie
+
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+    finally:
+        _safe_remove(tmp_cookie)
+
+    if not info:
+        raise RuntimeError("Media info could not be extracted")
+    if "entries" in info and info["entries"]:
+        info = next((e for e in info["entries"] if e), info["entries"][0])
+
+    direct_url = info.get("url")
+    ext = (info.get("ext") or "").lower()
+    req_headers = dict(info.get("http_headers") or {})
+
+    if not direct_url and info.get("requested_formats"):
+        rf = info["requested_formats"][0]
+        direct_url = rf.get("url")
+        ext = (rf.get("ext") or ext).lower()
+        req_headers.update(rf.get("http_headers") or {})
+
+    if not direct_url:
+        raise RuntimeError("No direct stream URL found")
+
+    if mode == "video":
+        ctype = "video/mp4" if ext in ("mp4", "m4v", "") else ("video/webm" if ext == "webm" else "video/mp4")
+    else:
+        if ext in ("m4a", "mp4"):
+            ctype = "audio/mp4"
+        elif ext == "webm":
+            ctype = "audio/webm"
+        elif ext == "mp3":
+            ctype = "audio/mpeg"
+        elif ext in ("ogg", "opus"):
+            ctype = "audio/ogg"
+        else:
+            ctype = "audio/mp4"
+
+    return {
+        "direct_url": direct_url,
+        "headers": req_headers,
+        "content_type": ctype,
+        "title": info.get("title") or "",
+        "thumb": info.get("thumbnail") or "",
+        "duration": info.get("duration") or 0,
+    }
+
+
+async def handle_stream_prepare(request: web.Request) -> web.Response:
+    _cleanup_expired()
+    if not _check_rate_limit(_get_client_ip(request)):
+        return web.json_response(
+            {"ok": False, "error": "ခဏစောင့်ပြီးမှ ပြန်ဖွင့်ပေးပါ (Rate limit)"},
+            status=429,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Invalid JSON"}, status=400)
+
+    url = str(body.get("url") or "").strip()
+    mode = "video" if str(body.get("mode") or "audio").lower() == "video" else "audio"
+
+    if not re.match(r"^https?://\S+$", url, re.I) or len(url) > 1500:
+        return web.json_response({"ok": False, "error": "Invalid URL"}, status=400)
+
+    cache_key = (url, mode)
+    now = time.time()
+    cached = _EXTRACT_CACHE.get(cache_key)
+    if cached and cached["exp"] > now:
+        extracted = cached
+    else:
+        loop = asyncio.get_running_loop()
+        try:
+            extracted = await asyncio.wait_for(
+                loop.run_in_executor(None, _extract_stream_sync, url, mode),
+                timeout=14.0,
+            )
+            extracted["exp"] = now + EXTRACT_CACHE_TTL_SEC
+            _EXTRACT_CACHE[cache_key] = extracted
+        except asyncio.TimeoutError:
+            return web.json_response(
+                {"ok": False, "error": "Stream extract timeout"},
+                status=504,
+                headers={"Cache-Control": "no-store"},
+            )
+        except Exception as exc:
+            return web.json_response(
+                {"ok": False, "error": f"Stream extract failed: {str(exc)[:140]}"},
+                status=502,
+                headers={"Cache-Control": "no-store"},
+            )
+
+    token = secrets.token_urlsafe(18)
+    _STREAM_TOKENS[token] = {
+        "direct_url": extracted["direct_url"],
+        "headers": extracted["headers"],
+        "content_type": extracted["content_type"],
+        "mode": mode,
+        "exp": now + TOKEN_TTL_SEC,
+    }
+
+    return web.json_response(
+        {
+            "ok": True,
+            "stream_url": f"/api/stream/{token}",
+            "mode": mode,
+            "title": extracted.get("title", ""),
+            "thumb": extracted.get("thumb", ""),
+            "duration": extracted.get("duration", 0),
+        },
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+async def handle_stream_proxy(request: web.Request) -> web.StreamResponse:
+    token = request.match_info.get("token", "")
+    entry = _STREAM_TOKENS.get(token)
+    if not entry or entry["exp"] <= time.time():
+        return web.Response(status=404, text="Stream expired")
+
+    upstream_url = entry["direct_url"]
+    mode = entry["mode"]
+    chunk_window = VIDEO_CHUNK_WINDOW if mode == "video" else AUDIO_CHUNK_WINDOW
+
+    base_headers = {}
+    for k, v in (entry.get("headers") or {}).items():
+        if k.lower() in ("user-agent", "referer", "origin", "accept-language"):
+            base_headers[k] = v
+    if "User-Agent" not in base_headers:
+        base_headers["User-Agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    base_headers["Accept-Encoding"] = "identity"
+
+    client_range = request.headers.get("Range", "").strip()
+    upstream_range = ""
+    capped = False
+    if client_range:
+        m = _RANGE_RE.match(client_range)
+        if m:
+            start = int(m.group(1))
+            end_str = m.group(2)
+            if end_str:
+                end = min(int(end_str), start + chunk_window - 1)
+            else:
+                end = start + chunk_window - 1
+            upstream_range = f"bytes={start}-{end}"
+            capped = True
+        else:
+            upstream_range = client_range
+    elif request.method == "GET":
+        upstream_range = f"bytes=0-{chunk_window - 1}"
+        capped = True
+
+    session = await _get_http_session()
+    async with _STREAM_SEM:
+        req_headers = dict(base_headers)
+        if upstream_range:
+            req_headers["Range"] = upstream_range
+
+        method = "HEAD" if request.method == "HEAD" else "GET"
+        async with session.request(method, upstream_url, headers=req_headers, allow_redirects=True) as up:
+            if up.status == 416 and capped:
+                retry_headers = dict(base_headers)
+                if client_range:
+                    retry_headers["Range"] = client_range
+                async with session.request(method, upstream_url, headers=retry_headers, allow_redirects=True) as up2:
+                    return await _pipe_upstream(request, up2, entry["content_type"])
+            return await _pipe_upstream(request, up, entry["content_type"])
+
+
+async def _pipe_upstream(request: web.Request, up, fallback_ctype: str) -> web.StreamResponse:
+    if up.status >= 400:
+        return web.Response(status=up.status, text="Upstream stream error")
+
+    ctype = up.headers.get("Content-Type") or fallback_ctype
+    if ctype.startswith("application/octet-stream"):
+        ctype = fallback_ctype
+
+    resp_headers = {
+        "Content-Type": ctype,
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "private, max-age=600",
+    }
+    if "Content-Range" in up.headers:
+        resp_headers["Content-Range"] = up.headers["Content-Range"]
+    if "Content-Length" in up.headers:
+        resp_headers["Content-Length"] = up.headers["Content-Length"]
+
+    if request.method == "HEAD":
+        return web.Response(status=up.status, headers=resp_headers)
+
+    resp = web.StreamResponse(status=up.status, headers=resp_headers)
+    await resp.prepare(request)
+    try:
+        async for chunk in up.content.iter_chunked(READ_BLOCK_SIZE):
+            await resp.write(chunk)
+        await resp.write_eof()
+    except (ConnectionResetError, asyncio.CancelledError, OSError):
+        pass
+    return resp
+
+
+# ============================================================
+# 5) VISUAL CLIP TRIMMER (POST /api/public/clip -> GET /api/clip/{token})
+#    Trims exact Start..End audio (MP3) or video (MP4) using ffmpeg
+# ============================================================
+async def handle_public_clip(request: web.Request) -> web.Response:
+    _cleanup_expired()
+    if not _check_rate_limit(_get_client_ip(request)):
+        return web.json_response(
+            {"ok": False, "error": "ခဏစောင့်ပြီးမှ ထပ်ဖြတ်ပေးပါ (Rate limit)"},
+            status=429,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    ffmpeg_bin = shutil.which("ffmpeg")
+    if not ffmpeg_bin:
+        return web.json_response(
+            {"ok": False, "error": "VPS မှာ ffmpeg မတွေ့ပါ"},
+            status=500,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Invalid JSON"}, status=400)
+
+    url = str(body.get("url") or "").strip()
+    mode = "video" if str(body.get("mode") or "audio").lower() == "video" else "audio"
+    try:
+        start = max(0.0, float(body.get("start") or 0))
+        end = float(body.get("end") or 0)
+    except (TypeError, ValueError):
+        return web.json_response({"ok": False, "error": "အချိန်တန်ဖိုး မမှန်ပါ"}, status=400)
+
+    if not re.match(r"^https?://\S+$", url, re.I) or len(url) > 1500:
+        return web.json_response({"ok": False, "error": "Invalid URL"}, status=400)
+
+    clip_dur = end - start
+    if clip_dur < 1.0:
+        return web.json_response({"ok": False, "error": "အနည်းဆုံး ၁ စက္ကန့် ရွေးပေးပါ"}, status=400)
+
+    max_allowed = MAX_CLIP_VIDEO_SEC if mode == "video" else MAX_CLIP_AUDIO_SEC
+    if clip_dur > max_allowed:
+        return web.json_response(
+            {"ok": False, "error": f"{mode.upper()} Clip ကို အများဆုံး {max_allowed} စက္ကန့်အထိပဲ ဖြတ်နိုင်ပါတယ်"},
+            status=400,
+        )
+
+    cache_key = (url, mode)
+    now = time.time()
+    cached = _EXTRACT_CACHE.get(cache_key)
+    if cached and cached["exp"] > now:
+        extracted = cached
+    else:
+        loop = asyncio.get_running_loop()
+        try:
+            extracted = await asyncio.wait_for(
+                loop.run_in_executor(None, _extract_stream_sync, url, mode),
+                timeout=14.0,
+            )
+            extracted["exp"] = now + EXTRACT_CACHE_TTL_SEC
+            _EXTRACT_CACHE[cache_key] = extracted
+        except Exception as exc:
+            return web.json_response(
+                {"ok": False, "error": f"Clip source error: {str(exc)[:120]}"},
+                status=502,
+                headers={"Cache-Control": "no-store"},
+            )
+
+    ext = "mp4" if mode == "video" else "mp3"
+    ctype = "video/mp4" if mode == "video" else "audio/mpeg"
+    fd, out_path = tempfile.mkstemp(prefix="mmvs_clip_", suffix=f".{ext}")
+    os.close(fd)
+
+    hdr_lines = []
+    ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    for k, v in (extracted.get("headers") or {}).items():
+        kl = k.lower()
+        if kl == "user-agent":
+            ua = v
+        elif kl in ("referer", "origin"):
+            hdr_lines.append(f"{k}: {v}")
+
+    cmd = [
+        ffmpeg_bin,
+        "-y",
+        "-loglevel", "error",
+        "-reconnect", "1",
+        "-reconnect_streamed", "1",
+        "-reconnect_delay_max", "2",
+        "-user_agent", ua,
+    ]
+    if hdr_lines:
+        cmd.extend(["-headers", "\r\n".join(hdr_lines) + "\r\n"])
+    cmd.extend([
+        "-ss", f"{start:.2f}",
+        "-i", extracted["direct_url"],
+        "-t", f"{clip_dur:.2f}",
+    ])
+
+    if mode == "video":
+        cmd.extend([
+            "-c:v", "copy",
+            "-c:a", "aac",
+            "-b:a", "128k",
+            "-movflags", "+faststart",
+            out_path,
+        ])
+    else:
+        cmd.extend([
+            "-vn",
+            "-c:a", "libmp3lame",
+            "-b:a", "192k",
+            out_path,
+        ])
+
+    async with _CLIP_SEM:
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                *cmd,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            _, stderr = await asyncio.wait_for(proc.communicate(), timeout=55.0)
+            if proc.returncode != 0 or not os.path.isfile(out_path) or os.path.getsize(out_path) < 1024:
+                # Fallback re-encode for video if stream-copy failed on non-MP4 codec
+                if mode == "video":
+                    cmd_re = [
+                        ffmpeg_bin, "-y", "-loglevel", "error",
+                        "-user_agent", ua,
+                        "-ss", f"{start:.2f}",
+                        "-i", extracted["direct_url"],
+                        "-t", f"{clip_dur:.2f}",
+                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "26",
+                        "-c:a", "aac", "-b:a", "128k",
+                        "-movflags", "+faststart",
+                        out_path,
+                    ]
+                    proc2 = await asyncio.create_subprocess_exec(
+                        *cmd_re,
+                        stdout=asyncio.subprocess.PIPE,
+                        stderr=asyncio.subprocess.PIPE,
+                    )
+                    _, stderr2 = await asyncio.wait_for(proc2.communicate(), timeout=70.0)
+                    if proc2.returncode != 0 or not os.path.isfile(out_path) or os.path.getsize(out_path) < 1024:
+                        _safe_remove(out_path)
+                        err_msg = (stderr2 or stderr or b"ffmpeg failed").decode("utf-8", "ignore")[:120]
+                        return web.json_response({"ok": False, "error": f"Clip trim failed: {err_msg}"}, status=502)
+                else:
+                    _safe_remove(out_path)
+                    err_msg = (stderr or b"ffmpeg failed").decode("utf-8", "ignore")[:120]
+                    return web.json_response({"ok": False, "error": f"Clip trim failed: {err_msg}"}, status=502)
+        except asyncio.TimeoutError:
+            _safe_remove(out_path)
+            return web.json_response({"ok": False, "error": "Clip ဖြတ်ချိန် ကြာနေပါတယ် — စက္ကန့်လျှော့ပြီး ထပ်စမ်းပါ"}, status=504)
+        except Exception as exc:
+            _safe_remove(out_path)
+            return web.json_response({"ok": False, "error": f"Clip error: {str(exc)[:120]}"}, status=502)
+
+    base_name = _sanitize_filename(extracted.get("title") or body.get("title") or "mmvs_clip")
+    tag = f"{int(start)}s-{int(end)}s"
+    filename = f"{base_name}_{tag}.{ext}"
+    size_bytes = os.path.getsize(out_path)
+
+    token = secrets.token_urlsafe(18)
+    _CLIP_FILES[token] = {
+        "path": out_path,
+        "filename": filename,
+        "content_type": ctype,
+        "exp": time.time() + CLIP_TTL_SEC,
+    }
+
+    return web.json_response(
+        {
+            "ok": True,
+            "download_url": f"/api/clip/{token}",
+            "filename": filename,
+            "size_bytes": size_bytes,
+            "duration": round(clip_dur, 1),
+        },
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+async def handle_clip_download(request: web.Request) -> web.StreamResponse:
+    _cleanup_expired()
+    token = request.match_info.get("token", "")
+    entry = _CLIP_FILES.get(token)
+    if not entry or entry["exp"] <= time.time() or not os.path.isfile(entry["path"]):
+        return web.Response(status=404, text="Clip expired or not found")
+
+    path = entry["path"]
+    filename = entry["filename"]
+    ascii_fallback = re.sub(r"[^\x20-\x7E]+", "_", filename).replace('"', "") or "mmvs_clip"
+    disp = f"attachment; filename=\"{ascii_fallback}\"; filename*=UTF-8''{quote(filename)}"
+    size = os.path.getsize(path)
+
+    resp = web.StreamResponse(
+        status=200,
+        headers={
+            "Content-Type": entry["content_type"],
+            "Content-Length": str(size),
+            "Content-Disposition": disp,
+            "Cache-Control": "private, max-age=300",
+        },
+    )
+    await resp.prepare(request)
+    try:
+        with open(path, "rb") as f:
+            while True:
+                chunk = f.read(READ_BLOCK_SIZE)
+                if not chunk:
+                    break
+                await resp.write(chunk)
+        await resp.write_eof()
+    except (ConnectionResetError, asyncio.CancelledError, OSError):
+        pass
+    return resp
+
+
+# ============================================================
+# 6) SYNCED LYRICS (POST /api/public/lyrics-sync) via LRCLIB
+# ============================================================
+_NOISE_TITLE_RE = re.compile(
+    r"(\(|\[|\{)\s*(official\s*(music\s*)?(video|audio|mv|lyric\s*video|lyrics?|visualizer|hd|4k)|"
+    r"lyrics?|audio|music\s*video|mv|hd|4k|live|perf(?:ormance)?|ver(?:sion)?\.?|color\s*coded|"
+    r"eng\s*sub|myanmar\s*sub|mm\s*sub|feat\.?[^\)\]]*|ft\.?[^\)\]]*)(\)|\]|\})",
+    re.I,
+)
+
+
+def _clean_track_query(title: str, artist: str):
+    t = str(title or "").strip()
+    a = str(artist or "").strip()
+    # Remove common trailing noise after pipe or slash
+    t = re.split(r"\s+\|\s+", t)[0].strip()
+    t = _NOISE_TITLE_RE.sub("", t).strip()
+    t = re.sub(r"\s{2,}", " ", t).strip(" -–—")
+    # If artist is blank or generic, try splitting "Artist - Title"
+    generic_artists = ("youtube", "media", "music", "vevo", "topic", "official", "")
+    if (a.lower() in generic_artists or a.lower().startswith("saved ")) and re.search(r"\s+[-–—]\s+", t):
+        parts = re.split(r"\s+[-–—]\s+", t, maxsplit=1)
+        if len(parts) == 2 and parts[0].strip() and parts[1].strip():
+            a, t = parts[0].strip(), parts[1].strip()
+    a = re.sub(r"\s*-\s*Topic$", "", a, flags=re.I).strip()
+    a = re.sub(r"\s*VEVO$", "", a, flags=re.I).strip()
+    return t[:120], a[:80]
+
+
+async def handle_public_lyrics_sync(request: web.Request) -> web.Response:
+    _cleanup_expired()
+    if not _check_rate_limit(_get_client_ip(request)):
+        return web.json_response(
+            {"ok": False, "error": "ခဏစောင့်ပြီးမှ ပြန်ရှာပေးပါ"},
+            status=429,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Invalid JSON"}, status=400)
+
+    raw_title = str(body.get("title") or "").strip()
+    raw_artist = str(body.get("artist") or "").strip()
+    try:
+        duration = int(float(body.get("duration") or 0))
+    except (TypeError, ValueError):
+        duration = 0
+
+    title, artist = _clean_track_query(raw_title, raw_artist)
+    if len(title) < 1 and len(artist) < 1:
+        return web.json_response({"ok": False, "error": "သီချင်းနာမည် ထည့်ပေးပါ"}, status=400)
+
+    cache_key = (title.lower(), artist.lower())
+    now = time.time()
+    cached = _LYRICS_CACHE.get(cache_key)
+    if cached and cached["exp"] > now:
+        return web.json_response(cached["data"], headers={"Cache-Control": "no-store"})
+
+    session = await _get_http_session()
+    headers = {"User-Agent": "MMVideoSaver/1.0 (https://mmvideosaver.online)"}
+    best = None
+
+    try:
+        # Step 1: exact /api/get if artist + title available
+        if artist and title:
+            params = {"track_name": title, "artist_name": artist}
+            if 20 <= duration <= 1200:
+                params["duration"] = str(duration)
+            async with session.get("https://lrclib.net/api/get", params=params, headers=headers, timeout=ClientTimeout(total=8)) as resp:
+                if resp.status == 200:
+                    j = await resp.json()
+                    if isinstance(j, dict) and (j.get("syncedLyrics") or j.get("plainLyrics")):
+                        best = j
+
+        # Step 2: /api/search fallback (prefer syncedLyrics)
+        if not best or not best.get("syncedLyrics"):
+            q = f"{artist} {title}".strip() if artist else title
+            async with session.get("https://lrclib.net/api/search", params={"q": q}, headers=headers, timeout=ClientTimeout(total=8)) as resp:
+                if resp.status == 200:
+                    arr = await resp.json()
+                    if isinstance(arr, list) and arr:
+                        synced_hits = [x for x in arr if isinstance(x, dict) and x.get("syncedLyrics")]
+                        plain_hits = [x for x in arr if isinstance(x, dict) and x.get("plainLyrics")]
+                        if synced_hits:
+                            if 20 <= duration <= 1200:
+                                synced_hits.sort(key=lambda x: abs(float(x.get("duration") or 0) - duration))
+                            best = synced_hits[0]
+                        elif not best and plain_hits:
+                            if 20 <= duration <= 1200:
+                                plain_hits.sort(key=lambda x: abs(float(x.get("duration") or 0) - duration))
+                            best = plain_hits[0]
+
+        if not best:
+            payload = {"ok": False, "error": "Synced lyrics မတွေ့ပါ"}
+            _LYRICS_CACHE[cache_key] = {"data": payload, "exp": now + 600}
+            return web.json_response(payload, status=404, headers={"Cache-Control": "no-store"})
+
+        payload = {
+            "ok": True,
+            "trackName": best.get("trackName") or title,
+            "artistName": best.get("artistName") or artist,
+            "albumName": best.get("albumName") or "",
+            "duration": best.get("duration") or 0,
+            "syncedLyrics": best.get("syncedLyrics") or "",
+            "plainLyrics": best.get("plainLyrics") or "",
+        }
+        _LYRICS_CACHE[cache_key] = {"data": payload, "exp": now + LYRICS_CACHE_TTL_SEC}
+        return web.json_response(payload, headers={"Cache-Control": "no-store"})
+    except asyncio.TimeoutError:
+        return web.json_response({"ok": False, "error": "Lyrics ရှာချိန် ကြာနေပါတယ်"}, status=504)
+    except Exception as exc:
+        return web.json_response({"ok": False, "error": f"Lyrics error: {str(exc)[:100]}"}, status=502)
+
+
+# ============================================================
+# 7) COVER IMAGE PROXY (GET /api/public/cover-proxy?url=...)
+#    Prevents tainted <canvas> errors for Blur BG & Adaptive Glow
+# ============================================================
+def _is_allowed_cover_host(host: str) -> bool:
+    h = str(host or "").lower().rstrip(".")
+    return any(h == suffix or h.endswith("." + suffix) for suffix in _ALLOWED_COVER_HOSTS)
+
+
+async def handle_public_cover_proxy(request: web.Request) -> web.Response:
+    url = str(request.query.get("url") or "").strip()
+    if not re.match(r"^https?://\S+$", url, re.I) or len(url) > 1500:
+        return web.Response(status=400, text="Invalid cover URL")
+
+    parsed = urlparse(url)
+    if not _is_allowed_cover_host(parsed.hostname or ""):
+        return web.Response(status=403, text="Host not allowed")
+
+    session = await _get_http_session()
+    try:
+        async with session.get(
+            url,
+            headers={"User-Agent": "Mozilla/5.0", "Accept": "image/*"},
+            allow_redirects=True,
+            timeout=ClientTimeout(total=8),
+        ) as up:
+            if up.status != 200:
+                return web.Response(status=up.status, text="Cover fetch error")
+            if not _is_allowed_cover_host(up.url.host or ""):
+                return web.Response(status=403, text="Redirect host not allowed")
+            ctype = (up.headers.get("Content-Type") or "image/jpeg").split(";")[0].strip().lower()
+            if not ctype.startswith("image/"):
+                return web.Response(status=415, text="Not an image")
+            buf = bytearray()
+            async for chunk in up.content.iter_chunked(32_768):
+                buf.extend(chunk)
+                if len(buf) > MAX_COVER_PROXY_BYTES:
+                    return web.Response(status=413, text="Image too large")
+            return web.Response(
+                body=bytes(buf),
+                status=200,
+                headers={
+                    "Content-Type": ctype,
+                    "Cache-Control": "public, max-age=86400",
+                    "Access-Control-Allow-Origin": "*",
+                },
+            )
+    except Exception:
+        return web.Response(status=502, text="Cover proxy error")
+
+
+def _route_exists(app: web.Application, method: str, path: str) -> bool:
+    for r in app.router.routes():
+        res = getattr(r, "resource", None)
+        if getattr(res, "canonical", None) == path and getattr(r, "method", "").upper() == method.upper():
+            return True
+    return False
+
+
+def register_stream_routes(app: web.Application):
+    routes = [
+        ("POST", "/api/stream-prepare", handle_stream_prepare),
+        ("GET", "/api/stream/{token}", handle_stream_proxy),
+        ("POST", "/api/public/search", handle_public_search),
+        ("POST", "/api/public/inspect", handle_public_inspect),
+        ("POST", "/api/public/playlist", handle_public_playlist),
+        ("POST", "/api/public/clip", handle_public_clip),
+        ("GET", "/api/clip/{token}", handle_clip_download),
+        ("POST", "/api/public/lyrics-sync", handle_public_lyrics_sync),
+        ("GET", "/api/public/cover-proxy", handle_public_cover_proxy),
+    ]
+    for method, path, handler in routes:
+        if not _route_exists(app, method, path):
+            if method == "POST":
+                app.router.add_post(path, handler)
+            else:
+                app.router.add_get(path, handler)
+    if _close_http_session not in app.on_cleanup:
+        app.on_cleanup.append(_close_http_session)
