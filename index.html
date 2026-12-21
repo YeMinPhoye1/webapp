@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MM Video Saver · Feature Pack 3 & 4 (Clip Trimmer, Playlist Picker, Folders, Sync) -->
+<!-- MM Video Saver · Full Edition (Player FX, Synced Lyrics, Studio Pro, Clip, Playlist, Folders, Sync, Owner Dashboard) -->
 <html lang="my">
 <head>
   <meta charset="UTF-8" />
@@ -2235,6 +2235,480 @@
       display: none !important;
     }
 
+    /* ---- Adaptive Glass Glow (from active track cover) ---- */
+    :root {
+      --glow-rgb: 56, 189, 248;
+      --glow-active: 0;
+    }
+
+    .liquid-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(72% 54% at 50% 82%, rgba(var(--glow-rgb), 0.44) 0%, rgba(var(--glow-rgb), 0.16) 46%, transparent 76%),
+        radial-gradient(54% 42% at 82% 18%, rgba(var(--glow-rgb), 0.28) 0%, transparent 72%);
+      opacity: var(--glow-active);
+      transition: opacity 0.85s ease;
+    }
+
+    body.has-adaptive-glow .mini-player {
+      border-color: rgba(var(--glow-rgb), 0.62);
+      box-shadow: var(--glass-rim), 0 16px 38px rgba(0, 0, 0, 0.42), 0 0 32px rgba(var(--glow-rgb), 0.30);
+    }
+
+    body.has-mini-player .app-shell {
+      padding-bottom: calc(236px + var(--safe-bottom));
+    }
+
+    /* ---- Mini-Player Utility Bar (Repeat, Lyrics, FX/Speed, Sleep, Card) ---- */
+    .mp-util-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    html.light .mp-util-row {
+      border-top-color: rgba(15, 23, 42, 0.10);
+    }
+
+    .mini-player.collapsed .mp-util-row,
+    .mini-player.collapsed .mp-fx-panel {
+      display: none !important;
+    }
+
+    .mp-util-btn {
+      flex: 1;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-2);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 5px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    html.light .mp-util-btn {
+      background: rgba(15, 23, 42, 0.04);
+    }
+
+    .mp-util-btn:active { transform: scale(0.94); }
+
+    .mp-util-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.56);
+      color: var(--text);
+    }
+
+    .mp-util-btn .repeat-one-dot {
+      font-size: 9px;
+      font-weight: 800;
+      background: var(--accent);
+      color: #04101d;
+      border-radius: 99px;
+      padding: 0 3.5px;
+      line-height: 1.3;
+    }
+
+    .mp-fx-panel {
+      margin-top: 7px;
+      padding: 9px 10px;
+      border-radius: 14px;
+      background: rgba(6, 12, 26, 0.48);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: fadeSlide 0.18s ease-out;
+    }
+
+    html.light .mp-fx-panel {
+      background: rgba(255, 255, 255, 0.52);
+    }
+
+    .mp-fx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mp-fx-lbl {
+      font-size: 10.5px;
+      font-weight: 650;
+      color: var(--text-2);
+      letter-spacing: 0.02em;
+    }
+
+    .mp-speed-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .mp-pill-btn {
+      border: 1px solid var(--border);
+      background: var(--glass-bg-soft);
+      color: var(--text-2);
+      font-size: 10.5px;
+      font-weight: 650;
+      padding: 3.5px 7.5px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+    }
+
+    .mp-pill-btn:active { transform: scale(0.93); }
+
+    .mp-pill-btn.active {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border-color: rgba(255, 255, 255, 0.72);
+    }
+
+    .mp-fx-note {
+      font-size: 10.5px;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.14);
+    }
+
+    /* ---- Live Synced Lyrics Sheet (Karaoke Mode) ---- */
+    .lyrics-scroll {
+      max-height: 52vh;
+      overflow-y: auto;
+      padding: 16px 8px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-behavior: smooth;
+    }
+
+    .lrc-line {
+      font-size: 15px;
+      line-height: 1.55;
+      color: rgba(240, 247, 255, 0.44);
+      padding: 6px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: color 0.22s ease, transform 0.22s ease, background 0.22s ease;
+      word-break: break-word;
+    }
+
+    html.light .lrc-line {
+      color: rgba(15, 23, 42, 0.42);
+    }
+
+    .lrc-line:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-2);
+    }
+
+    .lrc-line.active {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 17px;
+      transform: scale(1.03);
+      background: linear-gradient(135deg, rgba(var(--glow-rgb), 0.24), rgba(255, 255, 255, 0.08));
+      border: 1px solid rgba(var(--glow-rgb), 0.42);
+      text-shadow: 0 2px 14px rgba(var(--glow-rgb), 0.55);
+    }
+
+    html.light .lrc-line.active {
+      color: #060b16;
+      text-shadow: none;
+    }
+
+    .lrc-plain {
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text);
+      text-align: center;
+      padding: 8px 6px 18px;
+    }
+
+    /* ---- Lyric Card Studio Upgrades (Cover Blur BG + Aspect Ratio + Watermark) ---- */
+    .studio-controls-card {
+      background: var(--glass-bg-soft);
+      border: 1px solid var(--border);
+      box-shadow: var(--glass-rim-soft);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 2px;
+    }
+
+    .studio-ratio-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ratio-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .ratio-pill {
+      border: 1px solid var(--border);
+      background: var(--glass-bg-soft);
+      color: var(--text-2);
+      font-size: 11px;
+      font-weight: 650;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ratio-pill:active { transform: scale(0.94); }
+
+    .ratio-pill.active {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border-color: rgba(255, 255, 255, 0.72);
+    }
+
+    .cover-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cover-mini-thumb {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .studio-dim-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-2);
+    }
+
+    .card-preview {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: aspect-ratio 0.25s ease;
+    }
+
+    .card-preview.ratio-auto {
+      aspect-ratio: auto;
+    }
+
+    .card-preview.ratio-4-5 {
+      aspect-ratio: 4 / 5;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .card-preview.ratio-1-1 {
+      aspect-ratio: 1 / 1;
+      max-width: 390px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .card-preview.ratio-9-16 {
+      aspect-ratio: 9 / 16;
+      max-width: 300px;
+      margin-left: auto;
+      margin-right: auto;
+      padding: 24px 18px;
+    }
+
+    .cp-bg-img {
+      position: absolute;
+      inset: -16px;
+      width: calc(100% + 32px);
+      height: calc(100% + 32px);
+      object-fit: cover;
+      filter: blur(18px) saturate(135%);
+      transform: scale(1.12);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .cp-bg-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 10, 20, 0.62);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .cp-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .cp-body-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .cp-body-wrap .card-preview-cols {
+      width: 100%;
+    }
+
+    .card-preview.ratio-9-16 .card-preview-cols {
+      font-size: 10px;
+      line-height: 1.55;
+      gap: 8px;
+    }
+
+    /* ---- Owner Dashboard (Strictly Owner-Only) ---- */
+    .owner-entry-card {
+      margin-top: 12px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(99, 102, 241, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      box-shadow: var(--glass-rim-soft), var(--glass-shadow-sm);
+      border-radius: 18px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .owner-entry-card:active { transform: scale(0.985); }
+
+    .owner-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .owner-kpi {
+      background: var(--glass-bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 10px 12px;
+    }
+
+    .owner-kpi-val {
+      font-size: 20px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .owner-kpi-lbl {
+      font-size: 11px;
+      color: var(--text-2);
+    }
+
+    .owner-list {
+      max-height: 46vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 2px;
+    }
+
+    .owner-row {
+      background: var(--glass-bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .owner-row-main { min-width: 0; flex: 1; }
+
+    .owner-row-title {
+      font-size: 12.5px;
+      font-weight: 650;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .owner-row-sub {
+      font-size: 11px;
+      color: var(--text-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .owner-pill {
+      font-size: 10.5px;
+      font-weight: 650;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.40);
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .owner-pill.ok {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.42);
+      color: var(--ok);
+    }
+
+    .owner-pill.warn {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.42);
+      color: #fbbf24;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -2410,9 +2884,14 @@
             <div id="previewTitle" class="preview-title">Untitled Media</div>
             <div id="previewAuthor" class="preview-sub"></div>
           </div>
-          <button id="previewFavBtn" class="icon-btn" type="button" title="Save to Library">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-          </button>
+          <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+            <button id="previewCardBtn" class="icon-btn" type="button" title="Make Lyric Card" style="width:32px;height:32px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+            </button>
+            <button id="previewFavBtn" class="icon-btn" type="button" title="Save to Library" style="width:32px;height:32px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </button>
+          </div>
         </div>
 
         <div class="preview-body">
@@ -2590,6 +3069,35 @@
         <input id="cardTitle" class="field-input" type="text" autocomplete="off" placeholder="သီချင်းနာမည် (ဥပမာ — Daisy)" />
         <input id="cardArtist" class="field-input" type="text" autocomplete="off" placeholder="အဆိုတော်နာမည် (Optional)" />
         <textarea id="cardLyrics" class="field-textarea" placeholder="သီချင်းစာသား ထည့်ပါ (အပိုဒ်ခွဲချင်ရင် Enter ၂ ချက်ခေါက်ပါ)..."></textarea>
+
+        <div class="studio-controls-card">
+          <div class="studio-ratio-row">
+            <span class="mp-fx-lbl">Card Size</span>
+            <div id="cardRatioPills" class="ratio-pills">
+              <button class="ratio-pill active" type="button" data-ratio="auto">Auto</button>
+              <button class="ratio-pill" type="button" data-ratio="4:5">4:5</button>
+              <button class="ratio-pill" type="button" data-ratio="1:1">1:1</button>
+              <button class="ratio-pill" type="button" data-ratio="9:16">9:16 Story</button>
+            </div>
+          </div>
+
+          <div class="cover-bar">
+            <img id="studioCoverThumb" class="cover-mini-thumb hidden" alt="" />
+            <button id="toggleCoverBgBtn" class="chip-btn" type="button" style="padding:5px 11px;font-size:11.5px;">Cover Blur BG: Off</button>
+            <button id="pickCoverFileBtn" class="chip-btn" type="button" style="padding:5px 11px;font-size:11.5px;">+ Cover ပုံရွေး</button>
+            <button id="clearCoverBgBtn" class="chip-btn hidden" type="button" style="padding:5px 10px;font-size:11px;color:var(--danger);">ဖယ်မယ်</button>
+            <input id="coverFileInput" type="file" accept="image/*" class="hidden" />
+          </div>
+
+          <div id="studioDimRow" class="studio-dim-row hidden">
+            <span>BG Dim</span>
+            <input id="cardCoverDimRange" class="mp-range" type="range" min="30" max="85" step="1" value="62" />
+            <span id="cardCoverDimVal" style="font-variant-numeric:tabular-nums;min-width:30px;text-align:right;">62%</span>
+          </div>
+
+          <input id="cardWatermark" class="field-input" type="text" maxlength="48" autocomplete="off" value="t.me/MelodyScript" placeholder="အောက်ခြေ Watermark စာသား (ဥပမာ — t.me/MelodyScript)" style="padding:8px 11px;font-size:12.5px;" />
+        </div>
+
         <button id="sendCardBtn" class="full-btn" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
           <span id="sendCardBtnText">Lyric Card ထုတ်ပြီး Chat ထဲပို့မယ်</span>
@@ -2605,15 +3113,23 @@
           <button class="swatch-btn" type="button" data-ctheme="emerald" title="Emerald" style="background:linear-gradient(145deg,#0b1917,#144336);"></button>
         </div>
       </div>
-      <div id="cardPreviewBox" class="card-preview">
-        <div id="lpTitle" class="card-preview-title">Song Title</div>
-        <div id="lpArtist" class="card-preview-artist">Artist Name</div>
-        <div class="card-preview-divider"></div>
-        <div id="lpCols" class="card-preview-cols single">
-          <div id="lpLeft" style="opacity:0.55;">သီချင်းစာသား ရိုက်ထည့်လိုက်ရင် ဒီနေရာမှာ 2-Column ပုံစံ တိုက်ရိုက်မြင်ရပါမယ်။</div>
-          <div id="lpRight" class="hidden"></div>
+      <div id="cardPreviewBox" class="card-preview ratio-auto">
+        <img id="lpBgImg" class="cp-bg-img hidden" alt="" />
+        <div id="lpBgScrim" class="cp-bg-scrim hidden"></div>
+        <div class="cp-inner">
+          <div>
+            <div id="lpTitle" class="card-preview-title">Song Title</div>
+            <div id="lpArtist" class="card-preview-artist">Artist Name</div>
+            <div class="card-preview-divider"></div>
+          </div>
+          <div class="cp-body-wrap">
+            <div id="lpCols" class="card-preview-cols single">
+              <div id="lpLeft" style="opacity:0.55;">သီချင်းစာသား ရိုက်ထည့်လိုက်ရင် ဒီနေရာမှာ 2-Column ပုံစံ တိုက်ရိုက်မြင်ရပါမယ်။</div>
+              <div id="lpRight" class="hidden"></div>
+            </div>
+          </div>
+          <div id="lpFoot" class="card-preview-foot">t.me/MelodyScript</div>
         </div>
-        <div id="lpFoot" class="card-preview-foot">t.me/MelodyScript</div>
       </div>
     </section>
 
@@ -2628,6 +3144,14 @@
           <div id="statFavorites" class="stat-num">0</div>
           <div class="stat-lbl">Saved Tracks</div>
         </div>
+      </div>
+
+      <div id="ownerEntryCard" class="owner-entry-card hidden" role="button" tabindex="0">
+        <div style="min-width:0;">
+          <div style="font-size:13px;font-weight:700;">Owner Dashboard</div>
+          <div id="ownerEntrySub" style="font-size:11.5px;color:var(--text-2);">Users, Downloads &amp; Invites ကြည့်ရန်</div>
+        </div>
+        <span class="chip-btn primary" style="padding:5px 11px;font-size:11.5px;pointer-events:none;">ဖွင့်မယ်</span>
       </div>
 
       <div id="folderStrip" class="folder-strip"></div>
@@ -2704,6 +3228,59 @@
         <input id="mpSeekRange" class="mp-range" type="range" min="0" max="100" step="0.1" value="0" />
         <span id="mpTimeDur" class="mp-time">00:00</span>
       </div>
+
+      <div class="mp-util-row">
+        <button id="mpRepeatBtn" class="mp-util-btn" type="button" title="Repeat">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span id="mpRepeatLbl">Loop</span>
+        </button>
+        <button id="mpLyricsBtn" class="mp-util-btn" type="button" title="Live Synced Lyrics">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Lyrics</span>
+        </button>
+        <button id="mpFxBtn" class="mp-util-btn" type="button" title="Speed & Audio FX">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span id="mpFxLbl">1.0x</span>
+        </button>
+        <button id="mpSleepBtn" class="mp-util-btn" type="button" title="Sleep Timer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span id="mpSleepLbl">Timer</span>
+        </button>
+        <button id="mpCardBtn" class="mp-util-btn" type="button" title="Make Lyric Card">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+          <span>Card</span>
+        </button>
+      </div>
+
+      <div id="mpFxPanel" class="mp-fx-panel hidden">
+        <div class="mp-fx-row">
+          <span class="mp-fx-lbl">Speed</span>
+          <div id="mpSpeedPills" class="mp-speed-group">
+            <button class="mp-pill-btn" type="button" data-speed="0.75">0.75x</button>
+            <button class="mp-pill-btn" type="button" data-speed="0.85">0.85x</button>
+            <button class="mp-pill-btn active" type="button" data-speed="1">1.0x</button>
+            <button class="mp-pill-btn" type="button" data-speed="1.25">1.25x</button>
+            <button class="mp-pill-btn" type="button" data-speed="1.5">1.5x</button>
+          </div>
+        </div>
+        <div class="mp-fx-row">
+          <span class="mp-fx-lbl">Audio FX</span>
+          <div style="display:flex;align-items:center;gap:5px;">
+            <button id="fxBassBtn" class="mp-pill-btn" type="button">Bass Boost</button>
+            <button id="fxReverbBtn" class="mp-pill-btn" type="button">Reverb</button>
+            <button id="fxPitchBtn" class="mp-pill-btn" type="button" title="Slowed/Nightcore Pitch Shift">Pitch</button>
+          </div>
+        </div>
+        <div id="fxBassSliderRow" class="mp-fx-row hidden">
+          <span class="mp-fx-lbl">Bass Gain</span>
+          <input id="fxBassRange" class="mp-range" type="range" min="2" max="14" step="1" value="8" style="max-width:160px;" />
+          <span id="fxBassVal" class="mp-fx-lbl" style="font-variant-numeric:tabular-nums;">+8dB</span>
+        </div>
+        <div id="fxServerNote" class="mp-fx-note hidden">
+          <span>Bass / Reverb FX ကို Server Stream မှာ တိုက်ရိုက်သုံးနိုင်ပါတယ်</span>
+          <button id="fxSwitchVpsBtn" class="mp-pill-btn active" type="button" style="flex-shrink:0;">Server Stream</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2770,6 +3347,10 @@
             <div><div class="q-main">Save / Folder</div><div class="q-sub">Playlist Folder ထဲသိမ်း</div></div>
           </button>
         </div>
+        <button id="sheetMakeCardBtn" class="q-btn" type="button">
+          <div><div class="q-main">Make Lyric Card</div><div class="q-sub">Studio ထဲ Title, Artist, Cover &amp; Lyrics တန်းဖြည့်မယ်</div></div>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+        </button>
       </div>
     </div>
   </div>
@@ -2856,6 +3437,122 @@
       <div class="section-label" style="margin:6px 2px 6px;">Import Playlist (Link သို့ Sync Code ထည့်ပါ)</div>
       <textarea id="syncImportInput" class="sync-code-area" placeholder="https://mmvideosaver.online/#pl=... သို့မဟုတ် MMVS1:... / JSON Code ကို Paste ချပါ"></textarea>
       <button id="syncImportBtn" class="full-btn" type="button" style="margin-top:10px;">📥 Library ထဲ Import ထည့်မယ်</button>
+    </div>
+  </div>
+
+  <!-- Live Synced Lyrics (Karaoke Mode) Sheet -->
+  <div id="lyricsSheet" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="row-between" style="margin-bottom:8px;">
+        <div style="min-width:0;flex:1;">
+          <div id="lrcBadge" class="handoff-badge">Live Synced Lyrics</div>
+          <div id="lrcTrackTitle" style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Lyrics</div>
+          <div id="lrcTrackArtist" style="font-size:11.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        </div>
+        <button id="lyricsSheetCloseBtn" class="icon-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="lrcSearchBox" class="input-card hidden" style="margin-bottom:8px;">
+        <input id="lrcQueryInput" class="text-input" type="text" autocomplete="off" placeholder="သီချင်းနာမည် သို့ Artist ပြင်ရှာပါ..." style="padding:7px 8px;font-size:13px;" />
+        <button id="lrcRetryBtn" class="chip-btn primary" type="button" style="padding:6px 11px;font-size:11.5px;">ရှာမယ်</button>
+      </div>
+
+      <div id="lrcLoading" class="empty-state hidden" style="padding:26px 12px;">
+        <span class="spinner"></span>
+        <div style="margin-top:8px;">စာသား ရှာဖွေနေပါတယ်...</div>
+      </div>
+
+      <div id="lrcBody" class="lyrics-scroll"></div>
+
+      <div class="q-grid" style="margin-top:8px;">
+        <button id="lrcToStudioBtn" class="q-btn featured" type="button">
+          <div><div class="q-main">Make Lyric Card</div><div class="q-sub">Studio ထဲ ပို့မယ်</div></div>
+        </button>
+        <button id="lrcCopyBtn" class="q-btn" type="button">
+          <div><div class="q-main">Copy Lyrics</div><div class="q-sub">စာသား ကူးယူမယ်</div></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sleep Timer Sheet -->
+  <div id="sleepSheet" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="row-between" style="margin-bottom:10px;">
+        <div>
+          <div style="font-size:15px;font-weight:700;">Sleep Timer</div>
+          <div id="sleepStatusText" style="font-size:12px;color:var(--text-2);margin-top:2px;">သတ်မှတ်ချိန်ပြည့်ရင် သီချင်းအလိုအလျောက် ရပ်ပေးမယ်</div>
+        </div>
+        <button id="sleepSheetCloseBtn" class="icon-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="q-grid" style="margin-top:0;">
+        <button class="q-btn sleep-opt-btn" type="button" data-sleep-min="15">
+          <div><div class="q-main">15 min</div><div class="q-sub">၁၅ မိနစ်</div></div>
+        </button>
+        <button class="q-btn sleep-opt-btn" type="button" data-sleep-min="30">
+          <div><div class="q-main">30 min</div><div class="q-sub">၃၀ မိနစ်</div></div>
+        </button>
+        <button class="q-btn sleep-opt-btn" type="button" data-sleep-min="60">
+          <div><div class="q-main">60 min</div><div class="q-sub">၁ နာရီ</div></div>
+        </button>
+        <button class="q-btn sleep-opt-btn" type="button" data-sleep-min="0">
+          <div><div class="q-main">Turn Off</div><div class="q-sub">Timer ပိတ်မယ်</div></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner-Only Dashboard Sheet -->
+  <div id="ownerDashSheet" class="sheet-backdrop">
+    <div class="sheet" style="max-height:88vh;">
+      <div class="sheet-handle"></div>
+      <div class="row-between" style="margin-bottom:6px;">
+        <div style="min-width:0;flex:1;">
+          <div id="ownerDbBadge" class="handoff-badge">Loading...</div>
+          <div style="font-size:16px;font-weight:700;">Owner Dashboard</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="ownerRefreshBtn" class="chip-btn" type="button" style="padding:5px 10px;font-size:11.5px;">Refresh</button>
+          <button id="ownerDashCloseBtn" class="icon-btn" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="owner-kpi-grid">
+        <div class="owner-kpi">
+          <div id="ownTotalUsers" class="owner-kpi-val">0</div>
+          <div class="owner-kpi-lbl">Total Users</div>
+        </div>
+        <div class="owner-kpi">
+          <div id="ownVerifiedUsers" class="owner-kpi-val">0</div>
+          <div class="owner-kpi-lbl">Verified Users</div>
+        </div>
+        <div class="owner-kpi">
+          <div id="ownTotalDownloads" class="owner-kpi-val">0</div>
+          <div class="owner-kpi-lbl">Total Downloads</div>
+        </div>
+        <div class="owner-kpi">
+          <div id="ownTotalInvites" class="owner-kpi-val">0</div>
+          <div class="owner-kpi-lbl">Total Invites</div>
+        </div>
+      </div>
+
+      <div class="segmented" id="ownerTabSeg" style="margin-top:4px;margin-bottom:10px;">
+        <div class="seg-liquid-pill"></div>
+        <button class="seg-item active" type="button" data-otab="invites">Invites</button>
+        <button class="seg-item" type="button" data-otab="rank">Top Rank</button>
+        <button class="seg-item" type="button" data-otab="users">Users</button>
+      </div>
+
+      <div id="ownerLoading" class="empty-state hidden" style="padding:24px 8px;"><span class="spinner"></span></div>
+      <div id="ownerList" class="owner-list"></div>
     </div>
   </div>
 
@@ -2982,6 +3679,26 @@
         playQueue: [],
         queueIndex: -1,
         pendingSharedPlaylist: null,
+        repeatMode: "off",
+        playbackRate: 1.0,
+        fxBassOn: false,
+        fxBassDb: 8,
+        fxReverbOn: false,
+        fxPitchShift: false,
+        sleepEndsAt: 0,
+        sleepInterval: null,
+        lrcLines: [],
+        lrcPlain: "",
+        lrcTrackKey: "",
+        lrcActiveIdx: -1,
+        lrcPollTimer: null,
+        cardRatio: "auto",
+        cardCoverUrl: "",
+        cardCoverOn: false,
+        cardCoverDim: 62,
+        cardWatermark: "t.me/MelodyScript",
+        ownerData: null,
+        ownerTab: "invites",
       };
 
       const $ = (id) => document.getElementById(id);
@@ -3275,6 +3992,7 @@
       function destroyCurrentMediaElement() {
         clearStreamWatchdog();
         clearYtPoll();
+        detachWebAudioNodes();
         if (state.ytPlayer) {
           try { state.ytPlayer.destroy(); } catch (_) {}
           state.ytPlayer = null;
@@ -3377,6 +4095,9 @@
         state.playQueue = [];
         state.queueIndex = -1;
         updateQueueNavButtons();
+        resetAdaptiveGlow();
+        closeLyricsSheet();
+        if ($("mpFxPanel")) $("mpFxPanel").classList.add("hidden");
         const wrap = $("miniPlayerWrap");
         if (wrap) wrap.classList.add("hidden");
         const seekRow = $("mpSeekRow");
@@ -3486,6 +4207,8 @@
           if (state.streamReqSeq !== reqId) return;
           readyFired = true;
           clearStreamWatchdog();
+          applyPlaybackRateToCurrent();
+          attachWebAudioIfEligible(mediaEl);
           const ch = state.streamItem && (state.streamItem.channel || state.streamItem.author);
           $("miniPlayerSub").textContent = (ch ? ch + " · " : "") + modeLabel;
           updatePlayButtonVisual(true);
@@ -3518,9 +4241,7 @@
         mediaEl.addEventListener("ended", () => {
           if (state.streamReqSeq !== reqId) return;
           updatePlayButtonVisual(false);
-          if (state.playQueue.length > 1 && state.queueIndex >= 0 && state.queueIndex < state.playQueue.length - 1) {
-            playNextInQueue();
-          }
+          handleTrackEnded();
         });
 
         mediaEl.addEventListener("error", () => {
@@ -3592,6 +4313,7 @@
               stage.appendChild(vid);
               state.previewMediaEl = vid;
               bindMediaElementEvents(vid, reqId, "Video Stream", resumeAtSec || 0);
+              updateFxAvailabilityUi();
               vid.play().catch(() => {
                 if (state.streamReqSeq !== reqId) return;
                 updatePlayButtonVisual(false);
@@ -3603,6 +4325,7 @@
               state.previewAudio = audio;
               state.previewMediaEl = audio;
               bindMediaElementEvents(audio, reqId, "Audio Stream", resumeAtSec || 0);
+              updateFxAvailabilityUi();
               audio.play().catch(() => {
                 if (state.streamReqSeq !== reqId) return;
                 updatePlayButtonVisual(false);
@@ -3723,14 +4446,14 @@
                 readyFired = true;
                 clearStreamWatchdog();
                 applyYtVisualMode(state.streamMode);
+                applyPlaybackRateToCurrent();
+                updateFxAvailabilityUi();
                 updatePlayButtonVisual(true);
               } else if (ev.data === YTS.PAUSED) {
                 updatePlayButtonVisual(false);
               } else if (ev.data === YTS.ENDED) {
                 updatePlayButtonVisual(false);
-                if (state.playQueue.length > 1 && state.queueIndex >= 0 && state.queueIndex < state.playQueue.length - 1) {
-                  playNextInQueue();
-                }
+                handleTrackEnded();
               } else if (ev.data === YTS.BUFFERING) {
                 $("miniPlayerSub").textContent = "Buffering...";
               }
@@ -3873,6 +4596,8 @@
 
         // Show Mini-Player immediately
         $("miniPlayerTitle").textContent = item.title || "Media Stream";
+        applyAdaptiveGlowForItem(item);
+        updateFxAvailabilityUi();
         $("miniPlayerSub").textContent = mode === "video" ? "Video ဖွင့်နေပါတယ်..." : "Audio ဖွင့်နေပါတယ်...";
         $("miniPlayerThumb").innerHTML = item.thumb
           ? `<img src="${escHtml(item.thumb)}" alt="" />`
@@ -4534,13 +5259,79 @@
         return { twoCol: false, left: raw, right: "" };
       }
 
+      function getCoverLoadUrl(url) {
+        const u = String(url || "").trim();
+        if (!u) return "";
+        if (u.startsWith("data:") || u.startsWith("blob:")) return u;
+        if (u.startsWith("/")) return u;
+        return "/api/public/cover-proxy?url=" + encodeURIComponent(u);
+      }
+
+      function updateStudioCoverUi() {
+        const hasCover = !!state.cardCoverUrl;
+        const thumb = $("studioCoverThumb");
+        const clearBtn = $("clearCoverBgBtn");
+        const toggleBtn = $("toggleCoverBgBtn");
+        const dimRow = $("studioDimRow");
+        if (thumb) {
+          thumb.src = hasCover ? state.cardCoverUrl : "";
+          thumb.classList.toggle("hidden", !hasCover);
+        }
+        if (clearBtn) clearBtn.classList.toggle("hidden", !hasCover);
+        if (toggleBtn) {
+          const active = hasCover && state.cardCoverOn;
+          toggleBtn.textContent = active ? "Cover Blur BG: On" : "Cover Blur BG: Off";
+          toggleBtn.classList.toggle("primary", active);
+        }
+        if (dimRow) dimRow.classList.toggle("hidden", !(hasCover && state.cardCoverOn));
+        if ($("cardCoverDimVal")) $("cardCoverDimVal").textContent = `${state.cardCoverDim}%`;
+      }
+
       function updateCardPreview() {
         const title = $("cardTitle").value.trim() || "Song Title";
         const artist = $("cardArtist").value.trim();
         const raw = $("cardLyrics").value.trim();
+        const wm = ($("cardWatermark") ? $("cardWatermark").value.trim() : "") || "t.me/MelodyScript";
+        state.cardWatermark = wm;
+
         $("lpTitle").textContent = title;
         $("lpArtist").textContent = artist;
         $("lpArtist").classList.toggle("hidden", !artist);
+        $("lpFoot").textContent = wm;
+
+        const box = $("cardPreviewBox");
+        if (box) {
+          box.classList.remove("ratio-auto", "ratio-4-5", "ratio-1-1", "ratio-9-16");
+          const rClass = state.cardRatio === "4:5" ? "ratio-4-5" : (state.cardRatio === "1:1" ? "ratio-1-1" : (state.cardRatio === "9:16" ? "ratio-9-16" : "ratio-auto"));
+          box.classList.add(rClass);
+        }
+
+        const bgImg = $("lpBgImg");
+        const scrim = $("lpBgScrim");
+        const showCoverBg = !!(state.cardCoverOn && state.cardCoverUrl);
+        if (bgImg && scrim) {
+          if (showCoverBg) {
+            if (bgImg.getAttribute("src") !== state.cardCoverUrl) {
+              bgImg.src = state.cardCoverUrl;
+            }
+            bgImg.classList.remove("hidden");
+            scrim.classList.remove("hidden");
+            scrim.style.background = `rgba(6, 10, 20, ${(state.cardCoverDim / 100).toFixed(2)})`;
+            $("lpTitle").style.color = "#f8fafc";
+            $("lpArtist").style.color = "#e0f2fe";
+            $("lpCols").style.color = "rgba(248, 250, 252, 0.94)";
+            $("lpFoot").style.color = "rgba(248, 250, 252, 0.72)";
+          } else {
+            bgImg.classList.add("hidden");
+            scrim.classList.add("hidden");
+            const t = CARD_THEMES[state.cardTheme] || CARD_THEMES.slate;
+            $("lpTitle").style.color = t.text;
+            $("lpArtist").style.color = t.artist;
+            $("lpCols").style.color = t.subtext;
+            $("lpFoot").style.color = t.foot;
+          }
+        }
+        updateStudioCoverUi();
 
         const cols = $("lpCols");
         const left = $("lpLeft");
@@ -4555,14 +5346,14 @@
         }
         left.style.opacity = "1";
         const split = splitLyricColumns(raw);
-        if (split.twoCol) {
+        if (split.twoCol && state.cardRatio !== "9:16") {
           cols.classList.remove("single");
           left.textContent = split.left;
           right.textContent = split.right;
           right.classList.remove("hidden");
         } else {
           cols.classList.add("single");
-          left.textContent = split.left;
+          left.textContent = raw;
           right.classList.add("hidden");
         }
       }
@@ -4635,137 +5426,238 @@
         ctx.closePath();
       }
 
+      function loadSafeImage(url) {
+        return new Promise((resolve) => {
+          if (!url) { resolve(null); return; }
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.decoding = "async";
+          let settled = false;
+          const finish = (res) => { if (!settled) { settled = true; resolve(res); } };
+          img.onload = () => finish(img);
+          img.onerror = () => finish(null);
+          setTimeout(() => finish(null), 6500);
+          img.src = url;
+        });
+      }
+
+      async function loadCoverImageForCanvas(rawUrl) {
+        if (!rawUrl) return null;
+        if (rawUrl.startsWith("data:") || rawUrl.startsWith("blob:")) {
+          return await loadSafeImage(rawUrl);
+        }
+        const proxied = await loadSafeImage(getCoverLoadUrl(rawUrl));
+        if (proxied) return proxied;
+        return await loadSafeImage(rawUrl);
+      }
+
+      function drawBlurredCover(ctx, img, W, H, dimPct) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        if (!iw || !ih) return false;
+        const scaleFill = Math.max(W / iw, H / ih) * 1.18;
+        const dw = iw * scaleFill;
+        const dh = ih * scaleFill;
+        const dx = (W - dw) * 0.5;
+        const dy = (H - dh) * 0.5;
+
+        const tinyW = 48;
+        const tinyH = Math.max(48, Math.round((H / W) * tinyW));
+        const off = document.createElement("canvas");
+        off.width = tinyW;
+        off.height = tinyH;
+        const octx = off.getContext("2d");
+        octx.imageSmoothingEnabled = true;
+        octx.imageSmoothingQuality = "high";
+        octx.drawImage(
+          img,
+          dx * (tinyW / W),
+          dy * (tinyH / H),
+          dw * (tinyW / W),
+          dh * (tinyH / H)
+        );
+
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(off, 0, 0, tinyW, tinyH, 0, 0, W, H);
+        ctx.fillStyle = `rgba(6, 10, 20, ${(Math.max(25, Math.min(88, dimPct)) / 100).toFixed(2)})`;
+        ctx.fillRect(0, 0, W, H);
+        const vg = ctx.createRadialGradient(W * 0.5, H * 0.45, W * 0.15, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+        vg.addColorStop(0, "rgba(0,0,0,0.0)");
+        vg.addColorStop(1, "rgba(0,0,0,0.34)");
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+        return true;
+      }
+
       async function downloadLyricCardPng(title, artist, lyrics) {
         const theme = CARD_THEMES[state.cardTheme] || CARD_THEMES.slate;
         const fontStack = '"Pyidaungsu", "Noto Sans Myanmar", "Padauk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-        const W = 1200;
-        const PAD_X = 76;
-        const PAD_TOP = 72;
-        const PAD_BOT = 64;
-        const COL_GAP = 56;
+        const ratio = state.cardRatio || "auto";
+        const useCover = !!(state.cardCoverOn && state.cardCoverUrl);
+        const coverImg = useCover ? await loadCoverImageForCanvas(state.cardCoverUrl) : null;
+
+        let W = 1200;
+        let fixedH = 0;
+        if (ratio === "4:5") { W = 1080; fixedH = 1350; }
+        else if (ratio === "1:1") { W = 1080; fixedH = 1080; }
+        else if (ratio === "9:16") { W = 1080; fixedH = 1920; }
+
+        const PAD_X = ratio === "9:16" ? 80 : 72;
+        const PAD_TOP = ratio === "9:16" ? 130 : 70;
+        const PAD_BOT = ratio === "9:16" ? 110 : 62;
+        const COL_GAP = 50;
 
         const split = splitLyricColumns(lyrics);
-        const isTwoCol = split.twoCol;
+        const isTwoCol = split.twoCol && ratio !== "9:16";
 
-        // Measure pass
         const mCanvas = document.createElement("canvas");
         const mCtx = mCanvas.getContext("2d");
 
-        const titleFont = `700 44px ${fontStack}`;
-        const artistFont = `600 24px ${fontStack}`;
-        const bodyFontSize = isTwoCol ? 23 : 26;
-        const bodyLineH = isTwoCol ? 42 : 46;
-        const bodyFont = `400 ${bodyFontSize}px ${fontStack}`;
+        const titleFontSize = ratio === "9:16" ? 50 : 44;
+        const titleFont = `700 ${titleFontSize}px ${fontStack}`;
+        const artistFont = `600 ${ratio === "9:16" ? 28 : 24}px ${fontStack}`;
         const footFont = `500 20px ${fontStack}`;
 
         mCtx.font = titleFont;
         const titleLines = wrapCanvasLine(mCtx, title, W - PAD_X * 2);
-
-        const artistLines = artist
-          ? artist.split(/\n/).map((s) => s.trim()).filter(Boolean)
-          : [];
-
-        mCtx.font = bodyFont;
-        const colW = isTwoCol ? (W - PAD_X * 2 - COL_GAP) / 2 : (W - PAD_X * 2 - 80);
-        const leftLines = wrapParagraphs(mCtx, split.left, colW);
-        const rightLines = isTwoCol ? wrapParagraphs(mCtx, split.right, colW) : [];
-        const maxBodyLines = Math.max(leftLines.length, rightLines.length, 1);
-
-        const headerH = titleLines.length * 56 + (artistLines.length ? artistLines.length * 34 + 10 : 0);
-        const bodyH = maxBodyLines * bodyLineH;
+        const artistLines = artist ? artist.split(/\n/).map((s) => s.trim()).filter(Boolean) : [];
+        const headerH = titleLines.length * (titleFontSize + 12) + (artistLines.length ? artistLines.length * 36 + 10 : 0);
         const dividerBlock = 48;
         const footerBlock = 72;
-        const H = Math.max(720, PAD_TOP + headerH + dividerBlock + bodyH + footerBlock + PAD_BOT);
 
-        // Render pass (2x crisp export capped safely)
-        const scale = H > 2600 ? 1 : 2;
+        const colW = isTwoCol ? (W - PAD_X * 2 - COL_GAP) / 2 : (W - PAD_X * 2 - 48);
+        let bodyFontSize = ratio === "9:16" ? 30 : (isTwoCol ? 23 : 26);
+        let bodyLineH = Math.round(bodyFontSize * 1.75);
+        let leftLines = [];
+        let rightLines = [];
+
+        if (fixedH > 0) {
+          const maxAvailH = Math.max(240, fixedH - PAD_TOP - headerH - dividerBlock - footerBlock - PAD_BOT - 30);
+          while (bodyFontSize >= 14) {
+            bodyLineH = Math.round(bodyFontSize * 1.7);
+            mCtx.font = `400 ${bodyFontSize}px ${fontStack}`;
+            leftLines = wrapParagraphs(mCtx, isTwoCol ? split.left : lyrics, colW);
+            rightLines = isTwoCol ? wrapParagraphs(mCtx, split.right, colW) : [];
+            const linesCount = Math.max(leftLines.length, rightLines.length, 1);
+            if (linesCount * bodyLineH <= maxAvailH) break;
+            bodyFontSize -= 1;
+          }
+        } else {
+          mCtx.font = `400 ${bodyFontSize}px ${fontStack}`;
+          leftLines = wrapParagraphs(mCtx, isTwoCol ? split.left : lyrics, colW);
+          rightLines = isTwoCol ? wrapParagraphs(mCtx, split.right, colW) : [];
+        }
+
+        const bodyFont = `400 ${bodyFontSize}px ${fontStack}`;
+        const maxBodyLines = Math.max(leftLines.length, rightLines.length, 1);
+        const bodyH = maxBodyLines * bodyLineH;
+        const H = fixedH > 0
+          ? fixedH
+          : Math.max(720, PAD_TOP + headerH + dividerBlock + bodyH + footerBlock + PAD_BOT);
+
+        const scale = (H > 2600 || W * H > 2_500_000) ? 1 : 2;
         const canvas = document.createElement("canvas");
         canvas.width = W * scale;
         canvas.height = H * scale;
         const ctx = canvas.getContext("2d");
         ctx.scale(scale, scale);
 
-        // Background gradient
-        const grad = ctx.createLinearGradient(0, 0, W, H);
-        grad.addColorStop(0, theme.bg1);
-        grad.addColorStop(1, theme.bg2);
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
+        let drewCover = false;
+        if (coverImg) {
+          try {
+            drewCover = drawBlurredCover(ctx, coverImg, W, H, state.cardCoverDim);
+          } catch (_) {
+            drewCover = false;
+          }
+        }
+        if (!drewCover) {
+          const grad = ctx.createLinearGradient(0, 0, W, H);
+          grad.addColorStop(0, theme.bg1);
+          grad.addColorStop(1, theme.bg2);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+        }
 
-        // Subtle inner frame
-        drawRoundedRect(ctx, 26, 26, W - 52, H - 52, 28);
-        ctx.strokeStyle = theme.border;
+        drawRoundedRect(ctx, 28, 28, W - 56, H - 56, 30);
+        ctx.strokeStyle = drewCover ? "rgba(255, 255, 255, 0.24)" : theme.border;
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Title
+        const titleColor = drewCover ? "#ffffff" : theme.text;
+        const artistColor = drewCover ? "#bae6fd" : theme.artist;
+        const bodyColor = drewCover ? "rgba(255, 255, 255, 0.94)" : theme.subtext;
+        const divColor = drewCover ? "rgba(255, 255, 255, 0.22)" : theme.divider;
+        const footColor = drewCover ? "rgba(255, 255, 255, 0.72)" : theme.foot;
+
         let y = PAD_TOP + 36;
         ctx.textAlign = "center";
         ctx.textBaseline = "alphabetic";
-        ctx.fillStyle = theme.text;
+        ctx.fillStyle = titleColor;
         ctx.font = titleFont;
         for (const tl of titleLines) {
           ctx.fillText(tl, W / 2, y);
-          y += 56;
+          y += titleFontSize + 12;
         }
-
-        // Artist
         if (artistLines.length) {
           y += 4;
-          ctx.fillStyle = theme.artist;
+          ctx.fillStyle = artistColor;
           ctx.font = artistFont;
           for (const al of artistLines) {
             ctx.fillText(al, W / 2, y);
-            y += 34;
+            y += 36;
           }
         }
 
-        // Top Divider
         y += 14;
-        ctx.strokeStyle = theme.divider;
+        ctx.strokeStyle = divColor;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(PAD_X, y);
         ctx.lineTo(W - PAD_X, y);
         ctx.stroke();
-        y += 44;
 
-        // Lyrics Body
-        ctx.fillStyle = theme.subtext;
+        const footDividerY = H - PAD_BOT - 44;
+        const availTop = y + 38;
+        const availBot = footDividerY - 26;
+        const bodyStartY = fixedH > 0
+          ? Math.max(availTop, availTop + (availBot - availTop - bodyH) * 0.5 + bodyFontSize * 0.35)
+          : availTop;
+
+        ctx.fillStyle = bodyColor;
         ctx.font = bodyFont;
         if (isTwoCol) {
           ctx.textAlign = "left";
           const leftX = PAD_X;
           const rightX = PAD_X + colW + COL_GAP;
-          let ly = y;
+          let ly = bodyStartY;
           for (const ln of leftLines) {
             if (ln) ctx.fillText(ln, leftX, ly);
             ly += bodyLineH;
           }
-          let ry = y;
+          let ry = bodyStartY;
           for (const ln of rightLines) {
             if (ln) ctx.fillText(ln, rightX, ry);
             ry += bodyLineH;
           }
-          // Subtle center vertical hairline
-          ctx.strokeStyle = theme.divider;
+          ctx.strokeStyle = divColor;
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(W / 2, y - 22);
-          ctx.lineTo(W / 2, y + bodyH - 18);
+          ctx.moveTo(W / 2, bodyStartY - bodyFontSize);
+          ctx.lineTo(W / 2, bodyStartY + bodyH - bodyLineH * 0.5);
           ctx.stroke();
         } else {
           ctx.textAlign = "center";
-          let cy = y;
+          let cy = bodyStartY;
           for (const ln of leftLines) {
             if (ln) ctx.fillText(ln, W / 2, cy);
             cy += bodyLineH;
           }
         }
 
-        // Bottom Divider & Footer
-        const footDividerY = H - PAD_BOT - 44;
-        ctx.strokeStyle = theme.divider;
+        ctx.strokeStyle = divColor;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(PAD_X, footDividerY);
@@ -4773,32 +5665,34 @@
         ctx.stroke();
 
         ctx.textAlign = "center";
-        ctx.fillStyle = theme.foot;
+        ctx.fillStyle = footColor;
         ctx.font = footFont;
-        const footText = $("lpFoot").textContent.trim() || "t.me/MelodyScript";
+        const footText = ($("cardWatermark") ? $("cardWatermark").value.trim() : "") || state.cardWatermark || "t.me/MelodyScript";
         ctx.fillText(footText, W / 2, footDividerY + 38);
 
         return new Promise((resolve) => {
-          canvas.toBlob((blob) => {
-            if (!blob) {
-              resolve(false);
-              return;
-            }
-            const safeName = (title || "lyric_card")
-              .replace(/[\\\/:*?"<>|]+/g, "")
-              .trim()
-              .replace(/\s+/g, "_")
-              .slice(0, 48) || "lyric_card";
-            const a = document.createElement("a");
-            const objUrl = URL.createObjectURL(blob);
-            a.href = objUrl;
-            a.download = `${safeName}_lyric_card.png`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(objUrl), 2500);
-            resolve(true);
-          }, "image/png");
+          try {
+            canvas.toBlob((blob) => {
+              if (!blob) { resolve(false); return; }
+              const safeName = (title || "lyric_card")
+                .replace(/[\\\/:*?"<>|]+/g, "")
+                .trim()
+                .replace(/\s+/g, "_")
+                .slice(0, 48) || "lyric_card";
+              const rSuffix = ratio === "auto" ? "" : ("_" + ratio.replace(":", "x"));
+              const a = document.createElement("a");
+              const objUrl = URL.createObjectURL(blob);
+              a.href = objUrl;
+              a.download = `${safeName}${rSuffix}_lyric_card.png`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(() => URL.revokeObjectURL(objUrl), 2500);
+              resolve(true);
+            }, "image/png");
+          } catch (_) {
+            resolve(false);
+          }
         });
       }
 
@@ -5527,7 +6421,12 @@
         $("statDownloads").textContent = data.downloads || 0;
         $("statFavorites").textContent = data.fav_count || 0;
         $("refCountText").textContent = `ဖိတ်ခေါ်ပြီး ${data.referrals || 0} ဦး`;
-        if (data.channel_footer) $("lpFoot").textContent = data.channel_footer;
+        if (data.channel_footer) {
+          state.cardWatermark = data.channel_footer;
+          $("lpFoot").textContent = data.channel_footer;
+          if ($("cardWatermark")) $("cardWatermark").value = data.channel_footer;
+        }
+        $("ownerEntryCard").classList.toggle("hidden", !data.is_owner);
         mountCustomLogoIfAvailable(!!data.has_custom_logo);
         showMainApp();
 
@@ -6228,6 +7127,33 @@
         playTrackPreview(state.playQueue[idx], btnEl || null, state.streamMode || "audio");
       }
 
+      function handleTrackEnded() {
+        if (state.repeatMode === "one") {
+          if (state.ytPlayer) {
+            try { state.ytPlayer.seekTo(0, true); state.ytPlayer.playVideo(); return; } catch (_) {}
+          }
+          if (state.previewMediaEl) {
+            try { state.previewMediaEl.currentTime = 0; state.previewMediaEl.play().catch(() => {}); return; } catch (_) {}
+          }
+          if (state.streamItem) {
+            playTrackPreview(state.streamItem, state.playingBtnEl, state.streamMode || "audio", 0);
+          }
+          return;
+        }
+        if (state.playQueue.length > 1 && state.queueIndex >= 0) {
+          if (state.queueIndex < state.playQueue.length - 1 || state.repeatMode === "all") {
+            playNextInQueue();
+          }
+        } else if (state.repeatMode === "all" && state.streamItem) {
+          if (state.ytPlayer) {
+            try { state.ytPlayer.seekTo(0, true); state.ytPlayer.playVideo(); return; } catch (_) {}
+          }
+          if (state.previewMediaEl) {
+            try { state.previewMediaEl.currentTime = 0; state.previewMediaEl.play().catch(() => {}); return; } catch (_) {}
+          }
+        }
+      }
+
       function playNextInQueue() {
         if (!state.playQueue.length) return;
         const nextIdx = (state.queueIndex + 1) % state.playQueue.length;
@@ -6860,7 +7786,892 @@
         checkSharedHashOnBoot();
       }
 
+      // ================================================================
+      // FEATURE PACK 1, 2 & OWNER DASHBOARD
+      // ================================================================
+
+      function cleanTrackMeta(rawTitle, rawArtist) {
+        let t = String(rawTitle || "").trim();
+        let a = String(rawArtist || "").trim();
+        t = t.split(/\s+\|\s+/)[0].trim();
+        t = t.replace(/(\(|\[|\{)\s*(official\s*(music\s*)?(video|audio|mv|lyric\s*video|lyrics?|visualizer|hd|4k)|lyrics?|audio|music\s*video|mv|hd|4k|live|perf(?:ormance)?|ver(?:sion)?\.?|color\s*coded|eng\s*sub|myanmar\s*sub|mm\s*sub|feat\.?[^\)\]]*|ft\.?[^\)\]]*)(\)|\]|\})/gi, "").trim();
+        t = t.replace(/\s{2,}/g, " ").replace(/^[\s\-–—]+|[\s\-–—]+$/g, "");
+        const generic = /^(youtube|media|music|vevo|topic|official|saved\s.*)?$/i;
+        if (generic.test(a) && /\s+[-–—]\s+/.test(t)) {
+          const parts = t.split(/\s+[-–—]\s+/);
+          if (parts.length >= 2 && parts[0].trim()) {
+            a = parts[0].trim();
+            t = parts.slice(1).join(" - ").trim();
+          }
+        }
+        a = a.replace(/\s*-\s*Topic$/i, "").replace(/\s*VEVO$/i, "").trim();
+        if (generic.test(a)) a = "";
+        return { title: t || String(rawTitle || "").trim(), artist: a };
+      }
+
+      // ---- 1B. Adaptive Glass Glow ----
+      function deterministicRgbFromText(str) {
+        let h = 0;
+        const s = String(str || "MMVS");
+        for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+        const palettes = [
+          "56, 189, 248",
+          "129, 140, 248",
+          "192, 132, 252",
+          "45, 212, 191",
+          "251, 113, 133",
+          "52, 211, 153",
+          "96, 165, 250",
+        ];
+        return palettes[Math.abs(h) % palettes.length];
+      }
+
+      function setAdaptiveGlowRgb(rgbStr) {
+        document.documentElement.style.setProperty("--glow-rgb", rgbStr || "56, 189, 248");
+        document.documentElement.style.setProperty("--glow-active", "1");
+        document.body.classList.add("has-adaptive-glow");
+      }
+
+      function resetAdaptiveGlow() {
+        document.documentElement.style.setProperty("--glow-active", "0");
+        document.body.classList.remove("has-adaptive-glow");
+      }
+
+      let _glowSeq = 0;
+      async function applyAdaptiveGlowForItem(item) {
+        if (!item) { resetAdaptiveGlow(); return; }
+        const seq = ++_glowSeq;
+        setAdaptiveGlowRgb(deterministicRgbFromText(item.title || item.channel || ""));
+        const thumb = item.thumb || "";
+        if (!thumb) return;
+        const img = await loadCoverImageForCanvas(thumb);
+        if (seq !== _glowSeq || !img) return;
+        try {
+          const c = document.createElement("canvas");
+          c.width = 16;
+          c.height = 16;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, 16, 16);
+          const data = ctx.getImageData(0, 0, 16, 16).data;
+          let rSum = 0, gSum = 0, bSum = 0, wt = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+            if (a < 180) continue;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            const sat = max > 0 ? (max - min) / max : 0;
+            const lum = (r + g + b) / 3;
+            if (lum < 25 || lum > 235) continue;
+            const w = 0.25 + sat * 2.2;
+            rSum += r * w;
+            gSum += g * w;
+            bSum += b * w;
+            wt += w;
+          }
+          if (wt > 0) {
+            let r = Math.round(rSum / wt), g = Math.round(gSum / wt), b = Math.round(bSum / wt);
+            const mx = Math.max(r, g, b, 1);
+            if (mx < 165) {
+              const boost = 190 / mx;
+              r = Math.min(255, Math.round(r * boost));
+              g = Math.min(255, Math.round(g * boost));
+              b = Math.min(255, Math.round(b * boost));
+            }
+            setAdaptiveGlowRgb(`${r}, ${g}, ${b}`);
+          }
+        } catch (_) {}
+      }
+
+      // ---- 1C. Web Audio Live FX Engine (Same-Origin /api/stream/ only) ----
+      const _wa = {
+        ctx: null,
+        srcMap: typeof WeakMap !== "undefined" ? new WeakMap() : null,
+        activeEl: null,
+        bassFilter: null,
+        convolver: null,
+        dryGain: null,
+        wetGain: null,
+      };
+
+      function buildReverbImpulse(ctx, seconds = 1.9, decay = 2.6) {
+        const rate = ctx.sampleRate;
+        const len = Math.floor(rate * seconds);
+        const buf = ctx.createBuffer(2, len, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const chData = buf.getChannelData(ch);
+          for (let i = 0; i < len; i++) {
+            const env = Math.pow(1 - i / len, decay);
+            chData[i] = (Math.random() * 2 - 1) * env * 0.55;
+          }
+        }
+        return buf;
+      }
+
+      function isSameOriginStreamEl(el) {
+        if (!el) return false;
+        const s = el.currentSrc || el.src || "";
+        return s.includes("/api/stream/");
+      }
+
+      function detachWebAudioNodes() {
+        _wa.activeEl = null;
+      }
+
+      function attachWebAudioIfEligible(el) {
+        if (!isSameOriginStreamEl(el)) return false;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return false;
+          if (!_wa.ctx) {
+            _wa.ctx = new AudioCtx();
+            _wa.bassFilter = _wa.ctx.createBiquadFilter();
+            _wa.bassFilter.type = "lowshelf";
+            _wa.bassFilter.frequency.value = 105;
+            _wa.bassFilter.gain.value = 0;
+
+            _wa.convolver = _wa.ctx.createConvolver();
+            _wa.convolver.buffer = buildReverbImpulse(_wa.ctx, 1.9, 2.6);
+
+            _wa.dryGain = _wa.ctx.createGain();
+            _wa.wetGain = _wa.ctx.createGain();
+            _wa.dryGain.gain.value = 1.0;
+            _wa.wetGain.gain.value = 0.0;
+
+            _wa.bassFilter.connect(_wa.dryGain);
+            _wa.dryGain.connect(_wa.ctx.destination);
+            _wa.bassFilter.connect(_wa.convolver);
+            _wa.convolver.connect(_wa.wetGain);
+            _wa.wetGain.connect(_wa.ctx.destination);
+          }
+          if (_wa.ctx.state === "suspended") {
+            _wa.ctx.resume().catch(() => {});
+          }
+          if (_wa.srcMap && !_wa.srcMap.has(el)) {
+            const node = _wa.ctx.createMediaElementSource(el);
+            node.connect(_wa.bassFilter);
+            _wa.srcMap.set(el, node);
+          }
+          _wa.activeEl = el;
+          syncWebAudioParams();
+          updateFxAvailabilityUi();
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function syncWebAudioParams() {
+        if (_wa.ctx && _wa.bassFilter && _wa.wetGain && _wa.dryGain) {
+          const now = _wa.ctx.currentTime;
+          _wa.bassFilter.gain.setTargetAtTime(state.fxBassOn ? state.fxBassDb : 0, now, 0.04);
+          _wa.wetGain.gain.setTargetAtTime(state.fxReverbOn ? 0.36 : 0.0, now, 0.06);
+          _wa.dryGain.gain.setTargetAtTime(state.fxReverbOn ? 0.88 : 1.0, now, 0.06);
+        }
+        if (state.previewMediaEl) {
+          const preserve = !state.fxPitchShift;
+          try { state.previewMediaEl.preservesPitch = preserve; } catch (_) {}
+          try { state.previewMediaEl.webkitPreservesPitch = preserve; } catch (_) {}
+          try { state.previewMediaEl.mozPreservesPitch = preserve; } catch (_) {}
+        }
+      }
+
+      function applyPlaybackRateToCurrent() {
+        const rate = Number(state.playbackRate) || 1.0;
+        if ($("mpFxLbl")) {
+          $("mpFxLbl").textContent = (rate === 1 ? "1.0x" : `${rate}x`) + ((state.fxBassOn || state.fxReverbOn) ? " •" : "");
+        }
+        if ($("mpFxBtn")) {
+          $("mpFxBtn").classList.toggle("active", rate !== 1 || state.fxBassOn || state.fxReverbOn || state.fxPitchShift);
+        }
+        if (state.previewMediaEl) {
+          try { state.previewMediaEl.playbackRate = rate; } catch (_) {}
+          syncWebAudioParams();
+        }
+        if (state.ytPlayer && typeof state.ytPlayer.setPlaybackRate === "function") {
+          try { state.ytPlayer.setPlaybackRate(rate); } catch (_) {}
+        }
+      }
+
+      function updateFxAvailabilityUi() {
+        const onVps = isSameOriginStreamEl(state.previewMediaEl);
+        const hasSwitchableUrl = !!(state.streamItem && /^https?:\/\/\S+/i.test(state.streamItem.url || "") && !isAppleMusicUrl(state.streamItem.url || ""));
+        const note = $("fxServerNote");
+        if (note) {
+          note.classList.toggle("hidden", onVps || !hasSwitchableUrl);
+        }
+        if ($("fxBassBtn")) $("fxBassBtn").classList.toggle("active", state.fxBassOn);
+        if ($("fxReverbBtn")) $("fxReverbBtn").classList.toggle("active", state.fxReverbOn);
+        if ($("fxPitchBtn")) $("fxPitchBtn").classList.toggle("active", state.fxPitchShift);
+        if ($("fxBassSliderRow")) $("fxBassSliderRow").classList.toggle("hidden", !state.fxBassOn);
+        if ($("fxBassVal")) $("fxBassVal").textContent = `+${state.fxBassDb}dB`;
+      }
+
+      // ---- 1D. Repeat Toggle & Sleep Timer ----
+      function cycleRepeatMode() {
+        haptic("light");
+        if (state.repeatMode === "off") state.repeatMode = "all";
+        else if (state.repeatMode === "all") state.repeatMode = "one";
+        else state.repeatMode = "off";
+
+        const btn = $("mpRepeatBtn");
+        const lbl = $("mpRepeatLbl");
+        if (btn && lbl) {
+          btn.classList.toggle("active", state.repeatMode !== "off");
+          if (state.repeatMode === "off") {
+            lbl.innerHTML = "Loop";
+          } else if (state.repeatMode === "all") {
+            lbl.innerHTML = "All";
+          } else {
+            lbl.innerHTML = 'One <span class="repeat-one-dot">1</span>';
+          }
+        }
+        showToast(
+          state.repeatMode === "one"
+            ? "Repeat 1 ပုဒ် ဖွင့်ထားပါပြီ"
+            : state.repeatMode === "all"
+            ? "Repeat All ဖွင့်ထားပါပြီ"
+            : "Repeat ပိတ်လိုက်ပါပြီ"
+        );
+      }
+
+      function clearSleepTimer() {
+        state.sleepEndsAt = 0;
+        if (state.sleepInterval) {
+          clearInterval(state.sleepInterval);
+          state.sleepInterval = null;
+        }
+        if ($("mpSleepLbl")) $("mpSleepLbl").textContent = "Timer";
+        if ($("mpSleepBtn")) $("mpSleepBtn").classList.remove("active");
+        if ($("sleepStatusText")) $("sleepStatusText").textContent = "သတ်မှတ်ချိန်ပြည့်ရင် သီချင်းအလိုအလျောက် ရပ်ပေးမယ်";
+      }
+
+      function setSleepTimerMinutes(mins) {
+        clearSleepTimer();
+        if (!mins || mins <= 0) {
+          showToast("Sleep Timer ပိတ်လိုက်ပါပြီ");
+          return;
+        }
+        state.sleepEndsAt = Date.now() + mins * 60 * 1000;
+        if ($("mpSleepBtn")) $("mpSleepBtn").classList.add("active");
+        const tick = () => {
+          const leftMs = state.sleepEndsAt - Date.now();
+          if (leftMs <= 0) {
+            clearSleepTimer();
+            if (state.ytPlayer) { try { state.ytPlayer.pauseVideo(); } catch (_) {} }
+            if (state.previewMediaEl) { try { state.previewMediaEl.pause(); } catch (_) {} }
+            showToast("Sleep Timer ပြည့်လို့ သီချင်းရပ်ပေးလိုက်ပါပြီ");
+            return;
+          }
+          const leftSec = Math.ceil(leftMs / 1000);
+          const txt = fmtSec(leftSec);
+          if ($("mpSleepLbl")) $("mpSleepLbl").textContent = txt;
+          if ($("sleepStatusText")) $("sleepStatusText").textContent = `ကျန်ရှိချိန် — ${txt}`;
+        };
+        tick();
+        state.sleepInterval = setInterval(tick, 1000);
+        showToast(`Sleep Timer ${mins} မိနစ် သတ်မှတ်ပြီးပါပြီ`);
+      }
+
+      // ---- 1E. Live Synced Lyrics (Karaoke Mode) ----
+      function parseLrcText(lrc) {
+        const out = [];
+        const lines = String(lrc || "").split(/\r?\n/);
+        for (const raw of lines) {
+          const matches = Array.from(raw.matchAll(/\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g));
+          if (!matches.length) continue;
+          const text = raw.replace(/\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g, "").trim();
+          for (const m of matches) {
+            const min = Number(m[1]) || 0;
+            const sec = Number(m[2]) || 0;
+            const fracRaw = m[3] || "0";
+            const frac = Number(fracRaw) / (fracRaw.length === 3 ? 1000 : (fracRaw.length === 2 ? 100 : 10));
+            const t = min * 60 + sec + frac;
+            if (text) out.push({ time: t, text });
+          }
+        }
+        out.sort((a, b) => a.time - b.time);
+        return out;
+      }
+
+      function getCurrentPlaybackSec() {
+        if (state.ytPlayer && typeof state.ytPlayer.getCurrentTime === "function") {
+          try { return Number(state.ytPlayer.getCurrentTime()) || 0; } catch (_) {}
+        }
+        if (state.previewMediaEl) return Number(state.previewMediaEl.currentTime) || 0;
+        return 0;
+      }
+
+      function getCurrentPlaybackDuration() {
+        if (state.ytPlayer && typeof state.ytPlayer.getDuration === "function") {
+          try { return Number(state.ytPlayer.getDuration()) || 0; } catch (_) {}
+        }
+        if (state.previewMediaEl && Number.isFinite(state.previewMediaEl.duration)) {
+          return Number(state.previewMediaEl.duration) || 0;
+        }
+        return parseDurationToSec((state.streamItem && state.streamItem.duration) || 0);
+      }
+
+      function seekCurrentPlayback(sec) {
+        const target = Math.max(0, Number(sec) || 0);
+        if (state.ytPlayer && typeof state.ytPlayer.seekTo === "function") {
+          try { state.ytPlayer.seekTo(target, true); state.ytPlayer.playVideo(); return; } catch (_) {}
+        }
+        if (state.previewMediaEl) {
+          try { state.previewMediaEl.currentTime = target; state.previewMediaEl.play().catch(() => {}); } catch (_) {}
+        }
+      }
+
+      async function fetchSyncedLyrics(rawTitle, rawArtist, durationSec) {
+        const cleaned = cleanTrackMeta(rawTitle, rawArtist);
+        const pub = await fetchJsonWithTimeout(
+          "/api/public/lyrics-sync",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: cleaned.title, artist: cleaned.artist, duration: Math.round(durationSec || 0) }),
+          },
+          9000
+        );
+        if (pub && pub.ok) return pub;
+
+        try {
+          let best = null;
+          if (cleaned.artist && cleaned.title) {
+            const p = new URLSearchParams({ track_name: cleaned.title, artist_name: cleaned.artist });
+            if (durationSec >= 20 && durationSec <= 1200) p.set("duration", String(Math.round(durationSec)));
+            const g = await fetchJsonWithTimeout("https://lrclib.net/api/get?" + p.toString(), {}, 6500);
+            if (g && (g.syncedLyrics || g.plainLyrics)) best = g;
+          }
+          if (!best || !best.syncedLyrics) {
+            const q = [cleaned.artist, cleaned.title].filter(Boolean).join(" ").trim();
+            if (q) {
+              const arr = await fetchJsonWithTimeout("https://lrclib.net/api/search?q=" + encodeURIComponent(q), {}, 6500);
+              if (Array.isArray(arr) && arr.length) {
+                const synced = arr.filter((x) => x && x.syncedLyrics);
+                const plain = arr.filter((x) => x && x.plainLyrics);
+                if (synced.length) {
+                  if (durationSec >= 20) synced.sort((a, b) => Math.abs((a.duration || 0) - durationSec) - Math.abs((b.duration || 0) - durationSec));
+                  best = synced[0];
+                } else if (!best && plain.length) {
+                  best = plain[0];
+                }
+              }
+            }
+          }
+          if (best) {
+            return {
+              ok: true,
+              trackName: best.trackName || cleaned.title,
+              artistName: best.artistName || cleaned.artist,
+              syncedLyrics: best.syncedLyrics || "",
+              plainLyrics: best.plainLyrics || "",
+            };
+          }
+        } catch (_) {}
+        return { ok: false, error: "Synced lyrics မတွေ့ပါ" };
+      }
+
+      function renderLyricsBody() {
+        const body = $("lrcBody");
+        if (!body) return;
+        body.innerHTML = "";
+        state.lrcActiveIdx = -1;
+
+        if (state.lrcLines.length) {
+          $("lrcBadge").textContent = "Live Synced Lyrics · Tap line to seek";
+          const frag = document.createDocumentFragment();
+          state.lrcLines.forEach((ln, idx) => {
+            const div = document.createElement("div");
+            div.className = "lrc-line";
+            div.dataset.idx = String(idx);
+            div.textContent = ln.text;
+            div.addEventListener("click", () => {
+              haptic("light");
+              seekCurrentPlayback(ln.time);
+              updateActiveLyricHighlight(ln.time + 0.05);
+            });
+            frag.appendChild(div);
+          });
+          body.appendChild(frag);
+          startLyricsSyncPoll();
+          return;
+        }
+
+        stopLyricsSyncPoll();
+        if (state.lrcPlain) {
+          $("lrcBadge").textContent = "Plain Lyrics";
+          const p = document.createElement("div");
+          p.className = "lrc-plain";
+          p.textContent = state.lrcPlain;
+          body.appendChild(p);
+          return;
+        }
+
+        $("lrcBadge").textContent = "Lyrics Not Found";
+        body.innerHTML = '<div class="empty-state" style="padding:24px 12px;">ဒီသီချင်းအတွက် Synced Lyrics မတွေ့သေးပါဘူး။<br/>အပေါ် Search အကွက်မှာ သီချင်းနာမည်အတိအကျ ပြင်ရှာကြည့်နိုင်ပါတယ်။</div>';
+        $("lrcSearchBox").classList.remove("hidden");
+      }
+
+      function updateActiveLyricHighlight(curSec) {
+        if (!state.lrcLines.length) return;
+        const t = curSec !== undefined ? curSec : getCurrentPlaybackSec();
+        let activeIdx = -1;
+        for (let i = 0; i < state.lrcLines.length; i++) {
+          if (state.lrcLines[i].time <= t + 0.22) activeIdx = i;
+          else break;
+        }
+        if (activeIdx === state.lrcActiveIdx) return;
+        state.lrcActiveIdx = activeIdx;
+        const body = $("lrcBody");
+        if (!body) return;
+        body.querySelectorAll(".lrc-line.active").forEach((el) => el.classList.remove("active"));
+        if (activeIdx >= 0) {
+          const el = body.querySelector(`.lrc-line[data-idx="${activeIdx}"]`);
+          if (el) {
+            el.classList.add("active");
+            try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (_) {}
+          }
+        }
+      }
+
+      function startLyricsSyncPoll() {
+        stopLyricsSyncPoll();
+        state.lrcPollTimer = setInterval(() => {
+          if (!$("lyricsSheet").classList.contains("open")) {
+            stopLyricsSyncPoll();
+            return;
+          }
+          updateActiveLyricHighlight();
+        }, 200);
+      }
+
+      function stopLyricsSyncPoll() {
+        if (state.lrcPollTimer) {
+          clearInterval(state.lrcPollTimer);
+          state.lrcPollTimer = null;
+        }
+      }
+
+      function closeLyricsSheet() {
+        stopLyricsSyncPoll();
+        if ($("lyricsSheet")) $("lyricsSheet").classList.remove("open");
+      }
+
+      async function loadLyricsIntoSheet(title, artist, durSec) {
+        $("lrcBody").innerHTML = "";
+        $("lrcLoading").classList.remove("hidden");
+        state.lrcLines = [];
+        state.lrcPlain = "";
+        const data = await fetchSyncedLyrics(title, artist, durSec);
+        $("lrcLoading").classList.add("hidden");
+        if (data && data.ok) {
+          if (data.syncedLyrics) {
+            state.lrcLines = parseLrcText(data.syncedLyrics);
+          }
+          state.lrcPlain = data.plainLyrics || (state.lrcLines.map((x) => x.text).join("\n"));
+          if (data.trackName) $("lrcTrackTitle").textContent = data.trackName;
+          if (data.artistName) $("lrcTrackArtist").textContent = data.artistName;
+        }
+        renderLyricsBody();
+      }
+
+      async function openLyricsSheet() {
+        const item = state.streamItem;
+        if (!item) {
+          showToast("သီချင်းတစ်ပုဒ် အရင်ဖွင့်ထားပေးပါ");
+          return;
+        }
+        haptic("light");
+        const cleaned = cleanTrackMeta(item.title, item.channel || item.author || "");
+        $("lrcTrackTitle").textContent = cleaned.title || "Lyrics";
+        $("lrcTrackArtist").textContent = cleaned.artist || "";
+        $("lrcQueryInput").value = [cleaned.artist, cleaned.title].filter(Boolean).join(" ").trim();
+        $("lrcSearchBox").classList.remove("hidden");
+        $("lyricsSheet").classList.add("open");
+
+        const key = (item.url || item.title || "") + "::" + cleaned.title;
+        if (state.lrcTrackKey === key && (state.lrcLines.length || state.lrcPlain)) {
+          renderLyricsBody();
+          updateActiveLyricHighlight();
+          return;
+        }
+        state.lrcTrackKey = key;
+        await loadLyricsIntoSheet(cleaned.title, cleaned.artist, getCurrentPlaybackDuration());
+      }
+
+      // ---- 2. One-Tap Make Lyric Card ----
+      async function openTrackInStudio(track, explicitLyrics) {
+        if (!track) return;
+        const cleaned = cleanTrackMeta(track.title || "", track.channel || track.author || "");
+        $("cardTitle").value = cleaned.title || "";
+        $("cardArtist").value = cleaned.artist || "";
+
+        if (track.thumb) {
+          state.cardCoverUrl = track.thumb;
+          state.cardCoverOn = true;
+        }
+
+        const hasExplicit = typeof explicitLyrics === "string" && explicitLyrics.trim().length > 0;
+        if (hasExplicit) {
+          $("cardLyrics").value = explicitLyrics.trim();
+        } else {
+          $("cardLyrics").value = "";
+        }
+
+        updateCardPreview();
+        closeLyricsSheet();
+        closeTrackSheet();
+        switchTab("studio");
+
+        if (!hasExplicit && cleaned.title) {
+          showToast("Studio ထဲ ထည့်ပြီးပါပြီ — စာသား ရှာပေးနေပါတယ်...");
+          const lr = await fetchSyncedLyrics(cleaned.title, cleaned.artist, parseDurationToSec(track.duration || 0));
+          if (lr && lr.ok && !$("cardLyrics").value.trim()) {
+            const text = lr.plainLyrics || parseLrcText(lr.syncedLyrics || "").map((x) => x.text).join("\n");
+            if (text) {
+              $("cardLyrics").value = text.trim();
+              updateCardPreview();
+              showToast("စာသား အလိုအလျောက် ဖြည့်ပြီးပါပြီ!");
+            }
+          }
+        } else {
+          showToast("Lyric Card Studio ထဲ ထည့်ပြီးပါပြီ!");
+        }
+      }
+
+      // ---- 3. Owner Dashboard (Strictly Owner-Only) ----
+      function fmtIsoShort(iso) {
+        if (!iso) return "";
+        try {
+          const d = new Date(iso);
+          if (Number.isNaN(d.getTime())) return String(iso).slice(0, 16);
+          return d.toLocaleString("en-GB", {
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          });
+        } catch (_) {
+          return String(iso).slice(0, 16);
+        }
+      }
+
+      function renderOwnerTabContent() {
+        const list = $("ownerList");
+        if (!list || !state.ownerData) return;
+        const d = state.ownerData;
+        list.innerHTML = "";
+
+        if (state.ownerTab === "invites") {
+          const rows = Array.isArray(d.recent_invites) ? d.recent_invites : [];
+          if (!rows.length) {
+            list.innerHTML = '<div class="empty-state" style="padding:20px 8px;">Invite မှတ်တမ်း မရှိသေးပါဘူး။</div>';
+            return;
+          }
+          rows.forEach((it) => {
+            const r = document.createElement("div");
+            r.className = "owner-row";
+            r.innerHTML = `
+              <div class="owner-row-main">
+                <div class="owner-row-title">${escHtml(it.inviter_name || "User")} → ${escHtml(it.invited_name || "User")}</div>
+                <div class="owner-row-sub">${escHtml(it.invited_username ? "@" + it.invited_username : "ID: " + (it.invited_id || ""))} · ${escHtml(fmtIsoShort(it.invited_at))}</div>
+              </div>
+              <span class="owner-pill ok">Joined</span>
+            `;
+            list.appendChild(r);
+          });
+          return;
+        }
+
+        if (state.ownerTab === "rank") {
+          const addHeader = (txt) => {
+            const h = document.createElement("div");
+            h.className = "section-label";
+            h.style.margin = "8px 2px 4px";
+            h.textContent = txt;
+            list.appendChild(h);
+          };
+          addHeader("Top Inviters");
+          (d.top_inviters || []).forEach((u, i) => {
+            const r = document.createElement("div");
+            r.className = "owner-row";
+            r.innerHTML = `
+              <div class="owner-row-main">
+                <div class="owner-row-title">#${i + 1} · ${escHtml(u.first_name || "User")}</div>
+                <div class="owner-row-sub">${escHtml(u.username ? "@" + u.username : "ID: " + u.user_id)}</div>
+              </div>
+              <span class="owner-pill">${Number(u.referrals || 0)} ဦး</span>
+            `;
+            list.appendChild(r);
+          });
+          addHeader("Top Downloaders");
+          (d.top_downloaders || []).forEach((u, i) => {
+            const r = document.createElement("div");
+            r.className = "owner-row";
+            r.innerHTML = `
+              <div class="owner-row-main">
+                <div class="owner-row-title">#${i + 1} · ${escHtml(u.first_name || "User")}</div>
+                <div class="owner-row-sub">${escHtml(u.username ? "@" + u.username : "ID: " + u.user_id)}</div>
+              </div>
+              <span class="owner-pill">${Number(u.downloads || 0)} ကြိမ်</span>
+            `;
+            list.appendChild(r);
+          });
+          return;
+        }
+
+        const users = Array.isArray(d.recent_users) ? d.recent_users : [];
+        if (!users.length) {
+          list.innerHTML = '<div class="empty-state" style="padding:20px 8px;">User စာရင်း မရှိသေးပါဘူး။</div>';
+          return;
+        }
+        users.forEach((u) => {
+          const r = document.createElement("div");
+          r.className = "owner-row";
+          const sub = [u.username ? "@" + u.username : ("ID: " + u.user_id), `${u.downloads || 0} DL`, `${u.referrals || 0} Inv`, fmtIsoShort(u.last_seen || u.joined_at)].filter(Boolean).join(" · ");
+          r.innerHTML = `
+            <div class="owner-row-main">
+              <div class="owner-row-title">${escHtml(u.first_name || "User")}</div>
+              <div class="owner-row-sub">${escHtml(sub)}</div>
+            </div>
+            <span class="owner-pill ${u.verified ? "ok" : "warn"}">${u.verified ? "Verified" : "Pending"}</span>
+          `;
+          list.appendChild(r);
+        });
+      }
+
+      async function loadOwnerDashboard() {
+        $("ownerLoading").classList.remove("hidden");
+        $("ownerList").innerHTML = "";
+        const data = await api("/api/owner/dashboard", {});
+        $("ownerLoading").classList.add("hidden");
+        if (!data || !data.ok) {
+          $("ownerDbBadge").textContent = "Unavailable";
+          $("ownerList").innerHTML = `<div class="empty-state" style="padding:20px 10px;">${escHtml((data && data.error) || "VPS bot.py မှာ /api/owner/dashboard ထည့်ပြီးမှ ကြည့်နိုင်ပါမယ်")}</div>`;
+          return;
+        }
+        state.ownerData = data;
+        $("ownerDbBadge").textContent = data.db_mode || "Connected";
+        $("ownTotalUsers").textContent = Number(data.total_users || 0).toLocaleString();
+        $("ownVerifiedUsers").textContent = Number(data.verified_users || 0).toLocaleString();
+        $("ownTotalDownloads").textContent = Number(data.total_downloads || 0).toLocaleString();
+        $("ownTotalInvites").textContent = Number(data.total_invites || 0).toLocaleString();
+        renderOwnerTabContent();
+      }
+
+      function openOwnerDashboard() {
+        if (isWebMode || !state.me || !state.me.is_owner) return;
+        haptic("light");
+        $("ownerDashSheet").classList.add("open");
+        if (window.__lgSyncSegs) requestAnimationFrame(() => window.__lgSyncSegs(true));
+        loadOwnerDashboard();
+      }
+
+      // ---- Wire All Feature Pack 1, 2 & Owner Controls ----
+      function wireFeaturePack12Owner() {
+        $("mpRepeatBtn").addEventListener("click", cycleRepeatMode);
+        $("mpLyricsBtn").addEventListener("click", openLyricsSheet);
+        $("mpFxBtn").addEventListener("click", () => {
+          haptic("light");
+          $("mpFxPanel").classList.toggle("hidden");
+          updateFxAvailabilityUi();
+          requestAnimationFrame(clampMiniPlayerPos);
+        });
+        $("mpSleepBtn").addEventListener("click", () => {
+          haptic("light");
+          $("sleepSheet").classList.add("open");
+        });
+        $("mpCardBtn").addEventListener("click", () => {
+          if (!state.streamItem) return;
+          const prefLyrics = state.lrcPlain || (state.lrcLines.map((x) => x.text).join("\n"));
+          openTrackInStudio(state.streamItem, state.lrcTrackKey.startsWith(state.streamItem.url || state.streamItem.title || "__") ? prefLyrics : "");
+        });
+
+        document.querySelectorAll("#mpSpeedPills .mp-pill-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            haptic("light");
+            document.querySelectorAll("#mpSpeedPills .mp-pill-btn").forEach((x) => x.classList.remove("active"));
+            btn.classList.add("active");
+            state.playbackRate = Number(btn.dataset.speed) || 1.0;
+            applyPlaybackRateToCurrent();
+          });
+        });
+
+        $("fxBassBtn").addEventListener("click", () => {
+          haptic("light");
+          state.fxBassOn = !state.fxBassOn;
+          if (_wa.ctx && _wa.ctx.state === "suspended") _wa.ctx.resume().catch(() => {});
+          syncWebAudioParams();
+          applyPlaybackRateToCurrent();
+          updateFxAvailabilityUi();
+        });
+
+        $("fxBassRange").addEventListener("input", () => {
+          state.fxBassDb = Number($("fxBassRange").value) || 8;
+          if ($("fxBassVal")) $("fxBassVal").textContent = `+${state.fxBassDb}dB`;
+          syncWebAudioParams();
+        });
+
+        $("fxReverbBtn").addEventListener("click", () => {
+          haptic("light");
+          state.fxReverbOn = !state.fxReverbOn;
+          if (_wa.ctx && _wa.ctx.state === "suspended") _wa.ctx.resume().catch(() => {});
+          syncWebAudioParams();
+          applyPlaybackRateToCurrent();
+          updateFxAvailabilityUi();
+        });
+
+        $("fxPitchBtn").addEventListener("click", () => {
+          haptic("light");
+          state.fxPitchShift = !state.fxPitchShift;
+          syncWebAudioParams();
+          applyPlaybackRateToCurrent();
+          updateFxAvailabilityUi();
+        });
+
+        $("fxSwitchVpsBtn").addEventListener("click", async () => {
+          if (!state.streamItem) return;
+          haptic("light");
+          const pos = getCurrentPlaybackSec();
+          const reqId = ++state.streamReqSeq;
+          const ok = await startVpsNativeStream(state.streamItem, "audio", reqId, pos);
+          if (ok) {
+            showToast("Server Stream ပြောင်းပြီး FX အသင့်ဖြစ်ပါပြီ!");
+          } else {
+            showToast("Server Stream ပြောင်းမရပါ");
+          }
+        });
+
+        $("lyricsSheetCloseBtn").addEventListener("click", closeLyricsSheet);
+        $("lyricsSheet").addEventListener("click", (e) => {
+          if (e.target === $("lyricsSheet")) closeLyricsSheet();
+        });
+        $("lrcRetryBtn").addEventListener("click", () => {
+          const q = $("lrcQueryInput").value.trim();
+          if (!q) return;
+          state.lrcTrackKey = "manual::" + q;
+          loadLyricsIntoSheet(q, "", getCurrentPlaybackDuration());
+        });
+        $("lrcQueryInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); $("lrcRetryBtn").click(); }
+        });
+        $("lrcToStudioBtn").addEventListener("click", () => {
+          const text = state.lrcPlain || state.lrcLines.map((x) => x.text).join("\n");
+          const item = state.streamItem || { title: $("lrcTrackTitle").textContent, channel: $("lrcTrackArtist").textContent };
+          openTrackInStudio(
+            { title: $("lrcTrackTitle").textContent || item.title, channel: $("lrcTrackArtist").textContent || item.channel, thumb: item.thumb || "" },
+            text
+          );
+        });
+        $("lrcCopyBtn").addEventListener("click", async () => {
+          const text = state.lrcPlain || state.lrcLines.map((x) => x.text).join("\n");
+          if (!text) { showToast("Copy ယူစရာ စာသား မရှိသေးပါ"); return; }
+          const ok = await copyTextSafe(text);
+          showToast(ok ? "စာသား Copy ယူပြီးပါပြီ!" : "Copy မအောင်မြင်ပါ");
+        });
+
+        $("sleepSheetCloseBtn").addEventListener("click", () => $("sleepSheet").classList.remove("open"));
+        $("sleepSheet").addEventListener("click", (e) => {
+          if (e.target === $("sleepSheet")) $("sleepSheet").classList.remove("open");
+        });
+        document.querySelectorAll(".sleep-opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            haptic("light");
+            setSleepTimerMinutes(Number(btn.dataset.sleepMin) || 0);
+            $("sleepSheet").classList.remove("open");
+          });
+        });
+
+        $("previewCardBtn").addEventListener("click", () => {
+          const m = state.currentMedia || {};
+          const url = $("urlInput").value.trim();
+          if (!url && !m.title) return;
+          openTrackInStudio({ title: m.title || url, channel: m.author || "", thumb: m.thumb || "", duration: m.duration || "" });
+        });
+
+        $("sheetMakeCardBtn").addEventListener("click", () => {
+          if (!state.sheetTrack) return;
+          openTrackInStudio(state.sheetTrack);
+        });
+
+        document.querySelectorAll("#cardRatioPills .ratio-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            haptic("light");
+            document.querySelectorAll("#cardRatioPills .ratio-pill").forEach((x) => x.classList.remove("active"));
+            btn.classList.add("active");
+            state.cardRatio = btn.dataset.ratio || "auto";
+            updateCardPreview();
+          });
+        });
+
+        $("toggleCoverBgBtn").addEventListener("click", () => {
+          haptic("light");
+          if (!state.cardCoverUrl) {
+            $("coverFileInput").click();
+            return;
+          }
+          state.cardCoverOn = !state.cardCoverOn;
+          updateCardPreview();
+        });
+
+        $("pickCoverFileBtn").addEventListener("click", () => {
+          $("coverFileInput").click();
+        });
+
+        $("coverFileInput").addEventListener("change", (ev) => {
+          const file = ev.target && ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === "string") {
+              state.cardCoverUrl = reader.result;
+              state.cardCoverOn = true;
+              updateCardPreview();
+              showToast("Cover ပုံ ထည့်ပြီးပါပြီ");
+            }
+          };
+          reader.readAsDataURL(file);
+          ev.target.value = "";
+        });
+
+        $("clearCoverBgBtn").addEventListener("click", () => {
+          haptic("light");
+          state.cardCoverUrl = "";
+          state.cardCoverOn = false;
+          updateCardPreview();
+        });
+
+        $("cardCoverDimRange").addEventListener("input", () => {
+          state.cardCoverDim = Number($("cardCoverDimRange").value) || 62;
+          updateCardPreview();
+        });
+
+        $("cardWatermark").addEventListener("input", updateCardPreview);
+
+        $("ownerEntryCard").addEventListener("click", openOwnerDashboard);
+        $("ownerDashCloseBtn").addEventListener("click", () => $("ownerDashSheet").classList.remove("open"));
+        $("ownerDashSheet").addEventListener("click", (e) => {
+          if (e.target === $("ownerDashSheet")) $("ownerDashSheet").classList.remove("open");
+        });
+        $("ownerRefreshBtn").addEventListener("click", () => {
+          haptic("light");
+          loadOwnerDashboard();
+        });
+        document.querySelectorAll("#ownerTabSeg .seg-item").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            haptic("light");
+            document.querySelectorAll("#ownerTabSeg .seg-item").forEach((x) => x.classList.remove("active"));
+            btn.classList.add("active");
+            state.ownerTab = btn.dataset.otab || "invites";
+            renderOwnerTabContent();
+          });
+        });
+
+        updateStudioCoverUi();
+      }
+
       wireFeaturePack34();
+      wireFeaturePack12Owner();
       initLiquidInteractions();
       boot();
     })();
