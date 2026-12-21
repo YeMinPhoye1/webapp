@@ -2760,6 +2760,22 @@
 
     .owner-entry-card:active { transform: scale(0.985); }
 
+    .owner-pin-panel {
+      margin: 6px 0 10px;
+      padding: 10px 11px;
+      border-radius: 15px;
+      background: rgba(6, 12, 26, 0.46);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: fadeSlide 0.18s ease-out;
+    }
+
+    html.light .owner-pin-panel {
+      background: rgba(255, 255, 255, 0.62);
+    }
+
     .owner-kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -3873,11 +3889,31 @@
           <div id="ownerDbBadge" class="handoff-badge">Loading...</div>
           <div style="font-size:16px;font-weight:700;">Owner Dashboard</div>
         </div>
-        <div style="display:flex;align-items:center;gap:6px;">
+        <div style="display:flex;align-items:center;gap:5px;">
+          <button id="ownerWebPinBtn" class="chip-btn hidden" type="button" style="padding:5px 9px;font-size:11px;">🔑 Web PIN</button>
+          <button id="ownerWebLogoutBtn" class="chip-btn hidden" type="button" style="padding:5px 9px;font-size:11px;color:var(--danger);border-color:rgba(251,113,133,0.45);">Logout</button>
           <button id="ownerRefreshBtn" class="chip-btn" type="button" style="padding:5px 10px;font-size:11.5px;">Refresh</button>
           <button id="ownerDashCloseBtn" class="icon-btn" type="button">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
+        </div>
+      </div>
+
+      <div id="ownerWebPinPanel" class="owner-pin-panel hidden">
+        <div class="row-between">
+          <div style="font-size:12px;font-weight:700;">Website Owner Login PIN</div>
+          <span id="ownerWebPinStatus" class="owner-pill warn">Not Set</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-2);line-height:1.45;">
+          Website မှာ <b>Ye Min Phoye</b> စာလုံးကို <b>၅ ချက်ဆက်နှိပ်</b> (သို့ PC မှာ <b>Ctrl+Shift+O</b>) ပြီး ဒီ PIN နဲ့ Owner Dashboard ဖွင့်ကြည့်နိုင်ပါတယ်။ တခြားသူတွေ လုံးဝမမြင်ရပါဘူး။
+        </div>
+        <div class="input-card" style="padding:4px 6px;">
+          <input id="ownerWebPinInput" class="text-input" type="password" maxlength="32" autocomplete="off" placeholder="PIN အသစ်ရိုက်ပါ (အနည်းဆုံး ၄ လုံး)..." style="padding:7px 6px;font-size:13px;" />
+          <button id="ownerWebPinSaveBtn" class="chip-btn primary" type="button" style="padding:6px 11px;font-size:11.5px;">သိမ်းမယ်</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button id="ownerWebPinRevokeBtn" class="chip-btn" type="button" style="padding:5px 10px;font-size:11px;">Web အားလုံး Logout</button>
+          <button id="ownerWebPinDisableBtn" class="chip-btn" type="button" style="padding:5px 10px;font-size:11px;color:var(--danger);border-color:rgba(251,113,133,0.4);">Web Login ပိတ်မယ်</button>
         </div>
       </div>
 
@@ -4003,6 +4039,29 @@
     </div>
   </div>
 
+  <!-- Hidden Website Owner Login Sheet (Triggered only by secret 5-tap or Ctrl+Shift+O) -->
+  <div id="ownerLoginSheet" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="row-between" style="margin-bottom:8px;">
+        <div style="min-width:0;flex:1;">
+          <div class="handoff-badge">Restricted · Owner Only</div>
+          <div style="font-size:16px;font-weight:700;">Owner Verification</div>
+        </div>
+        <button id="ownerLoginCloseBtn" class="icon-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div style="font-size:12px;color:var(--text-2);margin-bottom:10px;">
+        Telegram Mini App Owner Dashboard မှာ သတ်မှတ်ထားတဲ့ Web Owner PIN ကို ရိုက်ထည့်ပါ။
+      </div>
+      <div class="field-group" style="margin-top:0;">
+        <input id="ownerLoginPinInput" class="field-input" type="password" maxlength="32" autocomplete="off" placeholder="Owner PIN / Password" />
+        <button id="ownerLoginSubmitBtn" class="full-btn" type="button">🔓 Owner Dashboard ဖွင့်မယ်</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -4058,6 +4117,7 @@
       const FOLDERS_KEY = "mmvs_folders_v1";
       const WEB_PID_KEY = "mmvs_web_pid_v1";
       const WEB_HANDLE_KEY = "mmvs_web_handle_v1";
+      const WEB_OWNER_TOK_KEY = "mmvs_owner_tok_v1";
 
       const state = {
         me: null,
@@ -4128,6 +4188,8 @@
         cloudHydrating: false,
         cloudSaveTimer: null,
         cloudLastSavedAt: 0,
+        webOwnerAuthed: false,
+        webPinConfigured: false,
       };
 
       const $ = (id) => document.getElementById(id);
@@ -6884,6 +6946,7 @@
           showMainApp();
           loadFavorites();
           initWebVaultAndAnalytics();
+          checkWebOwnerSession();
 
           try {
             const h = await fetchJsonWithTimeout("/health", {}, 3500);
@@ -9301,13 +9364,101 @@
         });
       }
 
+      function getWebOwnerToken() {
+        try { return localStorage.getItem(WEB_OWNER_TOK_KEY) || ""; } catch (_) { return ""; }
+      }
+
+      function setWebOwnerToken(tok) {
+        try {
+          if (tok) localStorage.setItem(WEB_OWNER_TOK_KEY, tok);
+          else localStorage.removeItem(WEB_OWNER_TOK_KEY);
+        } catch (_) {}
+      }
+
+      async function webOwnerApi(path, body = {}) {
+        const headers = { "Content-Type": "application/json" };
+        const tok = getWebOwnerToken();
+        if (tok) headers["X-Owner-Session"] = tok;
+        try {
+          const res = await fetch(path, {
+            method: "POST",
+            credentials: "include",
+            headers,
+            body: JSON.stringify(body),
+          });
+          let data = {};
+          try { data = await res.json(); } catch (_) { data = { ok: false, error: "Server error" }; }
+          data._status = res.status;
+          return data;
+        } catch (_) {
+          return { ok: false, error: "Network error", _status: 0 };
+        }
+      }
+
+      function updateOwnerPinStatusBadge(configured) {
+        state.webPinConfigured = !!configured;
+        const el = $("ownerWebPinStatus");
+        if (!el) return;
+        el.textContent = configured ? "PIN Active" : "Not Set";
+        el.className = "owner-pill " + (configured ? "ok" : "warn");
+      }
+
+      async function checkWebOwnerSession() {
+        if (!isWebMode) return false;
+        const res = await webOwnerApi("/api/owner/web-session", {});
+        const authed = !!(res && res.ok && res.is_owner);
+        state.webOwnerAuthed = authed;
+        if (!authed) {
+          setWebOwnerToken("");
+        }
+        $("ownerEntryCard").classList.toggle("hidden", !authed);
+        return authed;
+      }
+
+      async function logoutWebOwner(allDevices) {
+        await webOwnerApi("/api/owner/web-logout", { all_devices: !!allDevices });
+        setWebOwnerToken("");
+        state.webOwnerAuthed = false;
+        state.ownerData = null;
+        state.ownerWebStats = null;
+        $("ownerDashSheet").classList.remove("open");
+        $("ownerEntryCard").classList.add("hidden");
+        showToast("Owner Dashboard မှ Logout လုပ်ပြီးပါပြီ");
+      }
+
       async function loadOwnerDashboard() {
         $("ownerLoading").classList.remove("hidden");
         $("ownerList").innerHTML = "";
-        const [tgDash, webStats] = await Promise.all([
-          api("/api/owner/dashboard", {}).catch(() => ({ ok: false })),
-          api("/api/owner/web-stats", {}).catch(() => ({ ok: false })),
-        ]);
+        $("ownerWebPinBtn").classList.toggle("hidden", isWebMode);
+        $("ownerWebLogoutBtn").classList.toggle("hidden", !isWebMode);
+        if (isWebMode) $("ownerWebPinPanel").classList.add("hidden");
+
+        let tgDash = null;
+        let webStats = null;
+        if (isWebMode) {
+          [tgDash, webStats] = await Promise.all([
+            webOwnerApi("/api/owner/web-dashboard", {}),
+            webOwnerApi("/api/owner/web-stats", {}),
+          ]);
+          if ((tgDash && tgDash._status === 403) && (webStats && webStats._status === 403)) {
+            $("ownerLoading").classList.add("hidden");
+            setWebOwnerToken("");
+            state.webOwnerAuthed = false;
+            $("ownerDashSheet").classList.remove("open");
+            $("ownerEntryCard").classList.add("hidden");
+            showToast("Owner Session သက်တမ်းကုန်သွားပါပြီ — PIN ပြန်ရိုက်ဝင်ပါ");
+            openOwnerLoginSheet();
+            return;
+          }
+        } else {
+          let pinSt = null;
+          [tgDash, webStats, pinSt] = await Promise.all([
+            api("/api/owner/dashboard", {}).catch(() => ({ ok: false })),
+            api("/api/owner/web-stats", {}).catch(() => ({ ok: false })),
+            api("/api/owner/web-pin", { action: "status" }).catch(() => ({ ok: false })),
+          ]);
+          if (pinSt && pinSt.ok) updateOwnerPinStatusBadge(!!pinSt.pin_configured);
+        }
         $("ownerLoading").classList.add("hidden");
 
         state.ownerData = tgDash && tgDash.ok ? tgDash : null;
@@ -9329,8 +9480,20 @@
         renderOwnerTabContent();
       }
 
+      function openOwnerLoginSheet() {
+        if (!isWebMode) return;
+        if (state.webOwnerAuthed) {
+          openOwnerDashboard();
+          return;
+        }
+        $("ownerLoginPinInput").value = "";
+        $("ownerLoginSheet").classList.add("open");
+        setTimeout(() => { try { $("ownerLoginPinInput").focus(); } catch (_) {} }, 120);
+      }
+
       function openOwnerDashboard() {
-        if (isWebMode || !state.me || !state.me.is_owner) return;
+        const allowed = (!isWebMode && state.me && state.me.is_owner) || (isWebMode && state.webOwnerAuthed);
+        if (!allowed) return;
         haptic("light");
         $("ownerDashSheet").classList.add("open");
         if (window.__lgSyncSegs) requestAnimationFrame(() => window.__lgSyncSegs(true));
@@ -10083,7 +10246,132 @@
       initCopyProtection();
       wireFeaturePack34();
       wireFeaturePack12Owner();
+      function wireWebOwnerControls() {
+        // 1) Telegram Owner -> Web PIN Setup Panel
+        $("ownerWebPinBtn").addEventListener("click", () => {
+          haptic("light");
+          $("ownerWebPinPanel").classList.toggle("hidden");
+        });
+
+        $("ownerWebPinSaveBtn").addEventListener("click", async () => {
+          const pin = $("ownerWebPinInput").value.trim();
+          if (pin.length < 4) {
+            showToast("Web Owner PIN အနည်းဆုံး ၄ လုံး ရိုက်ပါ");
+            return;
+          }
+          const btn = $("ownerWebPinSaveBtn");
+          btn.disabled = true;
+          const res = await api("/api/owner/web-pin", { action: "set", pin });
+          btn.disabled = false;
+          if (res && res.ok) {
+            haptic("ok");
+            $("ownerWebPinInput").value = "";
+            updateOwnerPinStatusBadge(true);
+            showToast("Website Owner PIN သတ်မှတ်ပြီးပါပြီ!");
+          } else {
+            haptic("err");
+            showToast((res && res.error) || "PIN သိမ်းမရပါ");
+          }
+        });
+
+        $("ownerWebPinInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            $("ownerWebPinSaveBtn").click();
+          }
+        });
+
+        $("ownerWebPinRevokeBtn").addEventListener("click", async () => {
+          haptic("light");
+          const res = await api("/api/owner/web-pin", { action: "revoke" });
+          if (res && res.ok) showToast("Website Owner Session အားလုံး Logout လုပ်ပြီးပါပြီ");
+          else showToast((res && res.error) || "မအောင်မြင်ပါ");
+        });
+
+        $("ownerWebPinDisableBtn").addEventListener("click", async () => {
+          haptic("light");
+          const res = await api("/api/owner/web-pin", { action: "disable" });
+          if (res && res.ok) {
+            updateOwnerPinStatusBadge(false);
+            showToast("Website Owner Login ကို ပိတ်လိုက်ပါပြီ");
+          } else {
+            showToast((res && res.error) || "မအောင်မြင်ပါ");
+          }
+        });
+
+        // 2) Web Mode Owner Logout
+        $("ownerWebLogoutBtn").addEventListener("click", () => {
+          haptic("light");
+          logoutWebOwner(false);
+        });
+
+        // 3) Hidden Website Owner Login Sheet
+        const closeLogin = () => $("ownerLoginSheet").classList.remove("open");
+        $("ownerLoginCloseBtn").addEventListener("click", closeLogin);
+        $("ownerLoginSheet").addEventListener("click", (e) => {
+          if (e.target === $("ownerLoginSheet")) closeLogin();
+        });
+
+        $("ownerLoginSubmitBtn").addEventListener("click", async () => {
+          const pin = $("ownerLoginPinInput").value.trim();
+          if (pin.length < 4) {
+            showToast("Owner PIN ရိုက်ထည့်ပါ");
+            return;
+          }
+          const btn = $("ownerLoginSubmitBtn");
+          btn.disabled = true;
+          const res = await webOwnerApi("/api/owner/web-login", { pin });
+          btn.disabled = false;
+          if (res && res.ok) {
+            if (res.owner_token) setWebOwnerToken(res.owner_token);
+            state.webOwnerAuthed = true;
+            $("ownerEntryCard").classList.remove("hidden");
+            $("ownerLoginPinInput").value = "";
+            closeLogin();
+            showToast("Owner Login အောင်မြင်ပါပြီ!");
+            openOwnerDashboard();
+          } else {
+            showToast((res && res.error) || "Owner PIN မမှန်ပါ");
+          }
+        });
+
+        $("ownerLoginPinInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            $("ownerLoginSubmitBtn").click();
+          }
+        });
+
+        // 4) Secret Trigger in Web Mode ONLY:
+        //    - Tap "Ye Min Phoye" signature 5 times within 2.5s
+        //    - OR press Ctrl + Shift + O on PC
+        if (isWebMode) {
+          let tapCount = 0;
+          let tapTimer = null;
+          document.querySelectorAll(".credit-sig").forEach((el) => {
+            el.addEventListener("click", () => {
+              tapCount += 1;
+              clearTimeout(tapTimer);
+              if (tapCount >= 5) {
+                tapCount = 0;
+                openOwnerLoginSheet();
+              } else {
+                tapTimer = setTimeout(() => { tapCount = 0; }, 2500);
+              }
+            });
+          });
+
+          document.addEventListener("keydown", (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && String(e.key || "").toLowerCase() === "o") {
+              e.preventDefault();
+              openOwnerLoginSheet();
+            }
+          });
+        }
+      }
+
       wireWebCloudSheet();
+      wireWebOwnerControls();
       initLiquidInteractions();
       boot();
     })();
