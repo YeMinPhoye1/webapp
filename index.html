@@ -3727,31 +3727,32 @@
     </div>
   </div>
 
-  <!-- Web Mode Telegram Download Handoff Sheet -->
+  <!-- Web Mode Direct Telegram Bot Handoff Sheet (Zero Copy/Paste) -->
   <div id="webTgSheet" class="sheet-backdrop">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="row-between" style="margin-bottom:6px;">
+      <div class="row-between" style="margin-bottom:8px;">
         <div style="min-width:0;flex:1;">
-          <div id="webTgBadge" class="handoff-badge">Telegram Bot · 2GB Fast Download</div>
-          <div id="webTgTitle" style="font-size:15px;font-weight:650;line-height:1.35;">Download in Telegram</div>
+          <div id="webTgBadge" class="handoff-badge">Telegram Bot · Direct Action</div>
+          <div id="webTgTitle" style="font-size:15px;font-weight:650;line-height:1.35;">Open in Telegram Bot</div>
         </div>
         <button id="webTgCloseBtn" class="icon-btn" type="button">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
-      <div id="webTgPayloadText" class="handoff-payload"></div>
-      <div id="webTgCopyStatus" class="handoff-copy-note"></div>
-      <div class="handoff-steps">
-        1. အောက်က <b>Telegram Bot မှာ ဆက်ဒေါင်းမယ်</b> ခလုတ်ကို နှိပ်ပါ<br/>
-        2. <b>@mm_videosaver_bot</b> Chat ထဲ အပေါ်က Link / သီချင်းနာမည်ကို Paste ချပို့လိုက်ရုံနဲ့ 2GB အထိ ဖိုင်တိုက်ရိုက်ရပါမယ်။
+      <div id="webTgStatusBox" class="handoff-steps" style="margin-bottom:12px;">
+        <span id="webTgStatusText">⚡ Bot ချိတ်ဆက် Link ပြင်ဆင်နေပါတယ်...</span>
+      </div>
+      <div id="webTgFallbackWrap" class="hidden">
+        <div id="webTgPayloadText" class="handoff-payload"></div>
+        <div id="webTgCopyStatus" class="handoff-copy-note"></div>
       </div>
       <div class="field-group" style="margin-top:0;">
         <a id="webTgOpenBtn" href="https://t.me/mm_videosaver_bot" target="_blank" rel="noopener" class="full-btn" style="text-decoration:none;">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-          Telegram Bot မှာ ဆက်ဒေါင်းမယ်
+          <span id="webTgOpenBtnText">Telegram Bot မှာ တိုက်ရိုက်လုပ်မယ်</span>
         </a>
-        <button id="webTgCopyBtn" class="full-btn secondary" type="button">Link / စာသား Copy ယူမယ်</button>
+        <button id="webTgCopyBtn" class="full-btn secondary hidden" type="button">Link / စာသား Copy ယူမယ်</button>
       </div>
     </div>
   </div>
@@ -5304,18 +5305,76 @@
         return "Telegram Bot Download";
       }
 
-      async function openWebTgSheet(payload, title, badgeText) {
-        state.handoffPayload = payload || "";
-        $("webTgBadge").textContent = badgeText || "Telegram Bot · 2GB Fast Download";
-        $("webTgTitle").textContent = title || "Telegram Bot မှာ ဆက်ဒေါင်းမယ်";
+      let _handoffSeq = 0;
+
+      async function openWebTgSheet(optsOrPayload, titleArg, badgeArg) {
+        const opts = (optsOrPayload && typeof optsOrPayload === "object")
+          ? optsOrPayload
+          : {
+              payload: String(optsOrPayload || ""),
+              url: /^https?:\/\/\S+/i.test(String(optsOrPayload || "").trim()) ? String(optsOrPayload || "").trim() : "",
+              mode: "mp3",
+              quality: "m4a",
+              title: titleArg || String(optsOrPayload || ""),
+              badge: badgeArg || "",
+            };
+
+        const seq = ++_handoffSeq;
+        state.handoffPayload = opts.payload || opts.url || opts.title || "";
+        $("webTgBadge").textContent = opts.badge || "Telegram Bot · Direct Action";
+        $("webTgTitle").textContent = opts.title || "Telegram Bot မှာ တိုက်ရိုက်လုပ်မယ်";
+        $("webTgFallbackWrap").classList.add("hidden");
+        $("webTgCopyBtn").classList.add("hidden");
+
+        const openBtn = $("webTgOpenBtn");
+        openBtn.href = "https://t.me/" + state.botUsername;
+        openBtn.style.opacity = "0.65";
+        openBtn.style.pointerEvents = "none";
+        $("webTgOpenBtnText").textContent = "ချိတ်ဆက်နေပါတယ်...";
+        $("webTgStatusText").innerHTML = '<span class="spinner" style="width:12px;height:12px;vertical-align:-2px;margin-right:6px;"></span>Telegram Bot တိုက်ရိုက်ချိတ်ဆက် Link ပြင်ဆင်နေပါတယ်...';
+        $("webTgSheet").classList.add("open");
+
+        const res = await fetchJsonWithTimeout(
+          "/api/public/handoff",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              url: opts.url || "",
+              mode: opts.mode || "mp3",
+              quality: opts.quality || "",
+              title: opts.title || "",
+              payload: opts.payload || "",
+              items: Array.isArray(opts.items) ? opts.items : undefined,
+            }),
+          },
+          7000
+        );
+
+        if (seq !== _handoffSeq) return;
+        openBtn.style.opacity = "1";
+        openBtn.style.pointerEvents = "auto";
+
+        if (res && res.ok && res.deep_link) {
+          openBtn.href = res.deep_link;
+          $("webTgOpenBtnText").textContent = "Telegram Bot မှာ တိုက်ရိုက်လုပ်မယ်";
+          $("webTgStatusText").innerHTML =
+            '<span style="color:var(--ok);font-weight:650;">✓ အသင့်ဖြစ်ပါပြီ</span> — အောက်ကခလုတ်နှိပ်ပြီး Telegram ထဲ <b>Start</b> နှိပ်လိုက်တာနဲ့ Copy/Paste မလိုဘဲ တိုက်ရိုက်ဆောင်ရွက်ပေးပါမယ်။';
+          return;
+        }
+
+        // Graceful fallback only if server handoff endpoint is temporarily unreachable
+        openBtn.href = "https://t.me/" + state.botUsername;
+        $("webTgOpenBtnText").textContent = "Telegram Bot ဖွင့်မယ်";
+        $("webTgStatusText").textContent = "Server ချိတ်ဆက်မှု နှေးနေလို့ Link Copy ယူပြီး Bot ထဲ ပို့ပေးပါ။";
         $("webTgPayloadText").textContent = state.handoffPayload;
-        $("webTgOpenBtn").href = "https://t.me/" + state.botUsername;
         const copied = await copyTextSafe(state.handoffPayload);
         $("webTgCopyStatus").textContent = copied
-          ? "✓ Link / စာသားကို Auto-Copy ယူပြီးပါပြီ — Bot Chat ထဲ Paste ချလိုက်ရုံပါပဲ"
-          : "အောက်က Copy ခလုတ်နှိပ်ပြီး Bot Chat ထဲ Paste ချပေးပါ";
+          ? "✓ Link ကို Auto-Copy ယူပြီးပါပြီ"
+          : "အောက်က Copy ခလုတ်နှိပ်ပြီး Bot ထဲ Paste ချပေးပါ";
         $("webTgCopyStatus").style.color = copied ? "var(--ok)" : "var(--text-2)";
-        $("webTgSheet").classList.add("open");
+        $("webTgFallbackWrap").classList.remove("hidden");
+        $("webTgCopyBtn").classList.remove("hidden");
       }
 
       function closeWebTgSheet() {
@@ -5532,7 +5591,14 @@
       async function triggerDownload(url, mode, quality, title, webPayloadOverride) {
         if (isWebMode) {
           const payload = webPayloadOverride || url || title || "";
-          openWebTgSheet(payload, title || payload, modeLabelText(mode, quality));
+          openWebTgSheet({
+            url: url || "",
+            mode: mode || "mp3",
+            quality: quality || "",
+            title: title || payload,
+            payload,
+            badge: modeLabelText(mode, quality),
+          });
           return;
         }
         if (state.busy) {
@@ -5682,10 +5748,17 @@
           $("searchHintBanner").innerHTML =
             `<div style="font-size:13px;font-weight:650;">AI By-Lyrics ရှာဖွေခြင်း</div>` +
             `<div style="font-size:12px;color:var(--text-2);margin:4px 0 10px;">သီချင်းစာသားကနေ AI နဲ့ သီချင်းနာမည်ရှာဖို့ Telegram Bot မှာ တိုက်ရိုက်သုံးနိုင်ပါတယ်။</div>` +
-            `<button id="lyricsTgHandoffBtn" class="full-btn" type="button" style="padding:10px 12px;font-size:13px;">စာသား Copy ယူပြီး Telegram Bot မှာ ရှာမယ်</button>`;
+            `<button id="lyricsTgHandoffBtn" class="full-btn" type="button" style="padding:10px 12px;font-size:13px;">Telegram Bot မှာ တိုက်ရိုက်ရှာမယ်</button>`;
           $("searchHintBanner").classList.remove("hidden");
           $("lyricsTgHandoffBtn").addEventListener("click", () => {
-            openWebTgSheet(data.lyrics_handoff, "By Lyrics Search", "AI Lyrics Finder · Telegram Bot");
+            openWebTgSheet({
+              url: "",
+              mode: "lyrics_search",
+              quality: "full",
+              title: data.lyrics_handoff,
+              payload: data.lyrics_handoff,
+              badge: "AI Lyrics Finder · Direct Bot Search",
+            });
           });
           return;
         }
@@ -8182,11 +8255,15 @@
           }
           if (isWebMode) {
             const linksText = picked.map((x) => x.url).join("\n");
-            openWebTgSheet(
-              linksText,
-              `Batch Download (${picked.length} tracks)`,
-              `YouTube Playlist · ${picked.length} Links Ready`
-            );
+            openWebTgSheet({
+              url: picked[0].url || "",
+              mode: "batch",
+              quality: "m4a",
+              title: `Playlist Batch (${picked.length} tracks)`,
+              payload: linksText,
+              items: picked.slice(0, 20).map((x) => ({ url: x.url || "", title: x.title || "" })),
+              badge: `YouTube Playlist · ${picked.length} Tracks Direct`,
+            });
             return;
           }
           const first = picked[0];
