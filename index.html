@@ -121,6 +121,14 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       overscroll-behavior-y: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    img {
+      -webkit-user-drag: none;
+      user-drag: none;
     }
 
     /* Zero-Blur Pre-Softened Gradient Mesh Backdrop (0ms GPU Blur Cost) */
@@ -157,6 +165,9 @@
       caret-color: var(--text);
       -webkit-appearance: none;
       appearance: none;
+      user-select: text;
+      -webkit-user-select: text;
+      -webkit-touch-callout: default;
     }
 
     input:-webkit-autofill,
@@ -2838,7 +2849,7 @@
       color: #fbbf24;
     }
 
-    /* ---- Copyright & Creator Signature Footer ---- */
+    /* ---- Copyright & Creator Signature Footer (Crystal Liquid Glass Text) ---- */
     .app-credit-footer {
       margin-top: 26px;
       padding: 16px 8px 6px;
@@ -2853,32 +2864,90 @@
     }
 
     .credit-sig {
+      position: relative;
+      display: inline-block;
       font-family: "Gabriola", "Cormorant Garamond", Georgia, serif;
-      font-size: 27px;
+      font-size: 30px;
       font-weight: 600;
       line-height: 1.15;
-      letter-spacing: 0.04em;
-      background: linear-gradient(135deg, #ffffff 0%, #bae6fd 52%, #ddd6fe 100%);
+      letter-spacing: 0.045em;
+      padding: 0 4px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.94) 0%,
+        rgba(218, 242, 255, 0.56) 36%,
+        rgba(125, 211, 252, 0.24) 54%,
+        rgba(224, 242, 254, 0.66) 80%,
+        rgba(216, 180, 254, 0.84) 100%
+      );
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      text-shadow: 0 2px 16px rgba(56, 189, 248, 0.24);
-      display: inline-block;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 0.7px rgba(255, 255, 255, 0.54);
+      filter:
+        drop-shadow(0 1px 0 rgba(255, 255, 255, 0.28))
+        drop-shadow(0 3px 8px rgba(0, 0, 0, 0.36))
+        drop-shadow(0 0 14px rgba(56, 189, 248, 0.30));
+    }
+
+    .credit-sig::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      padding: 0 4px;
+      pointer-events: none;
+      background: linear-gradient(
+        112deg,
+        transparent 0%,
+        transparent 38%,
+        rgba(255, 255, 255, 0.96) 49%,
+        rgba(186, 230, 253, 0.85) 54%,
+        transparent 64%,
+        transparent 100%
+      );
+      background-size: 260% 100%;
+      background-position: 140% 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 0;
+      animation: glassSigShimmer 5.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes glassSigShimmer {
+      0%, 22% { background-position: 140% 0; opacity: 0; }
+      30% { opacity: 1; }
+      68% { opacity: 1; }
+      78%, 100% { background-position: -60% 0; opacity: 0; }
     }
 
     html.light .credit-sig {
-      background: linear-gradient(135deg, #0f172a 0%, #0284c7 55%, #4f46e5 100%);
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(56, 189, 248, 0.52) 34%,
+        rgba(2, 132, 199, 0.78) 62%,
+        rgba(79, 70, 229, 0.84) 100%
+      );
       -webkit-background-clip: text;
       background-clip: text;
-      color: transparent;
-      text-shadow: none;
+      -webkit-text-stroke: 0.65px rgba(14, 116, 144, 0.44);
+      filter:
+        drop-shadow(0 1px 0 rgba(255, 255, 255, 0.92))
+        drop-shadow(0 3px 10px rgba(2, 132, 199, 0.22));
     }
 
     .credit-meta {
-      margin-top: 3px;
+      margin-top: 2px;
       font-size: 11px;
-      letter-spacing: 0.02em;
-      color: var(--text-3);
+      letter-spacing: 0.025em;
+      color: rgba(226, 240, 255, 0.68);
+    }
+
+    html.light .credit-meta {
+      color: rgba(15, 23, 42, 0.62);
     }
 
     .hidden { display: none !important; }
@@ -2906,7 +2975,7 @@
       </a>
     </div>
     <footer class="app-credit-footer" aria-label="Copyright" oncontextmenu="return false;">
-      <div class="credit-sig">Ye Min Phoye</div>
+      <div class="credit-sig" data-text="Ye Min Phoye">Ye Min Phoye</div>
       <div class="credit-meta">© 2026 MM Video Saver · All Rights Reserved</div>
     </footer>
   </div>
@@ -3364,7 +3433,7 @@
     </section>
 
     <footer class="app-credit-footer" aria-label="Copyright" oncontextmenu="return false;">
-      <div class="credit-sig">Ye Min Phoye</div>
+      <div class="credit-sig" data-text="Ye Min Phoye">Ye Min Phoye</div>
       <div class="credit-meta">© 2026 MM Video Saver · All Rights Reserved</div>
     </footer>
   </div>
@@ -4974,6 +5043,7 @@
         }
         try {
           const ta = document.createElement("textarea");
+          ta.dataset.mmvsInternalCopy = "1";
           ta.value = text;
           ta.style.position = "fixed";
           ta.style.opacity = "0";
@@ -9176,6 +9246,63 @@
         updateStudioCoverUi();
       }
 
+      function initCopyProtection() {
+        const isEditableTarget = (el) => {
+          if (!el || el.nodeType !== 1) return false;
+          if (el.dataset && el.dataset.mmvsInternalCopy === "1") return true;
+          const tag = el.tagName;
+          if (tag === "TEXTAREA") return true;
+          if (tag === "INPUT") {
+            const tp = (el.type || "text").toLowerCase();
+            return tp !== "range" && tp !== "button" && tp !== "checkbox" && tp !== "radio" && tp !== "file" && tp !== "submit";
+          }
+          return !!el.isContentEditable;
+        };
+
+        document.addEventListener("contextmenu", (e) => {
+          if (!isEditableTarget(e.target)) {
+            e.preventDefault();
+          }
+        });
+
+        document.addEventListener("selectstart", (e) => {
+          if (!isEditableTarget(e.target)) {
+            e.preventDefault();
+          }
+        });
+
+        document.addEventListener("dragstart", (e) => {
+          if (!isEditableTarget(e.target)) {
+            e.preventDefault();
+          }
+        });
+
+        document.addEventListener("copy", (e) => {
+          if (!isEditableTarget(e.target) && !isEditableTarget(document.activeElement)) {
+            e.preventDefault();
+          }
+        });
+
+        document.addEventListener("cut", (e) => {
+          if (!isEditableTarget(e.target) && !isEditableTarget(document.activeElement)) {
+            e.preventDefault();
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (!(e.ctrlKey || e.metaKey)) return;
+          const k = String(e.key || "").toLowerCase();
+          if (k === "s" || k === "u") {
+            e.preventDefault();
+            return;
+          }
+          if ((k === "c" || k === "x" || k === "a") && !isEditableTarget(e.target)) {
+            e.preventDefault();
+          }
+        });
+      }
+
+      initCopyProtection();
       wireFeaturePack34();
       wireFeaturePack12Owner();
       initLiquidInteractions();
