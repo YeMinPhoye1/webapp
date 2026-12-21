@@ -1,4 +1,6 @@
 import asyncio
+import math
+from concurrent.futures import ThreadPoolExecutor
 import os
 import re
 import secrets
@@ -166,18 +168,97 @@ def _sanitize_filename(name: str, fallback: str = "mmvs_clip") -> str:
 
 
 # ============================================================
-# 1) PUBLIC SEARCH ENDPOINT (POST /api/public/search)
+# 1) PUBLIC SEARCH ENDPOINT (POST /api/public/search) — Official-First Ranking
 # ============================================================
-def _public_search_sync(query: str, search_type: str) -> list:
-    if yt_dlp is None:
-        raise RuntimeError("yt_dlp is not installed")
+_NON_OFFICIAL_INTENT_RE = re.compile(
+    r"\b(?:cover|remix|slowed|reverb|nightcore|sped\s*up|karaoke|instrumental|"
+    r"live|acoustic|unplugged|lyrics?|lyric|interview|reaction|piano|guitar|"
+    r"tutorial|mashup|1\s*hour|loop|8d|parody|shorts|podcast)\b",
+    re.I,
+)
+_LYRIC_CHANNEL_RE = re.compile(
+    r"(?:7clouds|syrebralvibes|unique\s*vibes|chilltracks|latinnow|pizza\s*music|"
+    r"vibe\s*music|shadow\s*music|latin\s*hype|dope\s*lyrics|cassiopeia|aura\s*melodic|"
+    r"royal\s*bass|lyric\s*video|lyrics\s*channel|music\s*lyrics|clouds\s*nation)",
+    re.I,
+)
+_HARD_PENALTY_TERMS = (
+    "interview", "reaction", "podcast", "behind the scenes", "making of",
+    "parody", "cover", "karaoke", "instrumental", "tutorial", "piano cover",
+    "guitar cover", "1 hour", "10 hours", "loop", "mashup", "tik tok", "tiktok",
+    "sing ", "sings ", "singing",
+)
+_SOFT_PENALTY_TERMS = (
+    "slowed", "reverb", "nightcore", "sped up", "8d audio", "remix",
+    "acoustic", "unplugged", "live at", "live performance", "lyric video", "lyrics",
+)
 
-    q_clean = query.strip()
-    if search_type == "lyrics":
-        search_expr = f"ytsearch12:{q_clean} lyrics"
-    else:
-        search_expr = f"ytsearch12:{q_clean}"
 
+def _score_search_entry(title: str, channel: str, dur_sec: int, view_count: int, query: str, search_type: str, rank_idx: int) -> float:
+    t_low = title.lower()
+    c_low = channel.lower()
+    q_low = query.lower()
+    score = max(0.0, 14.0 - rank_idx * 0.9)
+
+    # 1) Strong official signals
+    if re.search(r"\bofficial\s+music\s+video\b|\bofficial\s+video\b|\bofficial\s+mv\b", t_low):
+        score += 56.0
+    elif re.search(r"\bofficial\s+audio\b|\bofficial\s+visualizer\b", t_low):
+        score += 50.0
+    elif re.search(r"\bofficial\s+lyric\s+video\b", t_low):
+        score += 34.0
+    elif "official" in t_low:
+        score += 22.0
+
+    if channel.endswith(" - Topic"):
+        score += 48.0
+    elif re.search(r"vevo$", c_low):
+        score += 50.0
+    elif "official" in c_low:
+        score += 20.0
+
+    # 2) View count signal (Official MVs usually have millions-billions of views)
+    if view_count and view_count > 100:
+        score += min(46.0, math.log10(view_count) * 5.2)
+
+    # 3) Query word match ratio
+    q_tokens = [w for w in re.split(r"[\s\-–—_.,!?'\"()\[\]]+", q_low) if len(w) >= 2]
+    if q_tokens:
+        hay = t_low + " " + c_low
+        matched = sum(1 for w in q_tokens if w in hay)
+        score += (matched / len(q_tokens)) * 26.0
+
+    # 4) Duration sanity (normal songs are ~1:30 - 8:00)
+    wants_long = bool(re.search(r"\b(?:mix|playlist|album|full|1\s*hour|nonstop|compilation)\b", q_low))
+    if 0 < dur_sec < 65:
+        score -= 42.0  # Shorts / snippets
+    elif 95 <= dur_sec <= 480:
+        score += 12.0
+    elif dur_sec > 720 and not wants_long:
+        score -= 36.0
+
+    # 5) Penalize non-official junk unless user explicitly asked for it
+    if search_type != "lyrics":
+        if _LYRIC_CHANNEL_RE.search(c_low):
+            score -= 34.0
+        if "apple music" in c_low and "apple music" not in q_low:
+            score -= 58.0
+        for term in _HARD_PENALTY_TERMS:
+            if term in t_low and term.strip() not in q_low:
+                score -= 54.0
+                break
+        for term in _SOFT_PENALTY_TERMS:
+            if term in t_low and term not in q_low:
+                # Don't double-penalize Official Lyric Video
+                if term in ("lyric video", "lyrics") and "official" in t_low:
+                    continue
+                score -= 26.0
+                break
+
+    return score
+
+
+def _yt_flat_search(search_expr: str) -> list:
     opts = {
         "quiet": True,
         "no_warnings": True,
@@ -185,64 +266,107 @@ def _public_search_sync(query: str, search_type: str) -> list:
         "extract_flat": "in_playlist",
         "noplaylist": True,
         "source_address": "0.0.0.0",
-        "socket_timeout": 8,
+        "socket_timeout": 7,
         "retries": 1,
     }
+    try:
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(search_expr, download=False)
+        return (info or {}).get("entries") or []
+    except Exception:
+        return []
 
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        info = ydl.extract_info(search_expr, download=False)
 
-    entries = (info or {}).get("entries") or []
-    items = []
-    seen = set()
+def _public_search_sync(query: str, search_type: str) -> list:
+    if yt_dlp is None:
+        raise RuntimeError("yt_dlp is not installed")
 
-    for e in entries:
-        if not e:
-            continue
-        vid_id = e.get("id") or ""
-        raw_url = e.get("url") or e.get("webpage_url") or ""
-        if vid_id and re.match(r"^[A-Za-z0-9_-]{11}$", vid_id):
-            watch_url = f"https://www.youtube.com/watch?v={vid_id}"
-        elif raw_url.startswith("http"):
-            watch_url = raw_url
+    q_clean = query.strip()
+    if search_type == "lyrics":
+        exprs = [f"ytsearch14:{q_clean} lyrics"]
+    elif search_type == "artist":
+        exprs = [f"ytsearch14:{q_clean} official"]
+    else:
+        if _NON_OFFICIAL_INTENT_RE.search(q_clean):
+            exprs = [f"ytsearch14:{q_clean}"]
         else:
-            continue
+            # Fetch normal + official music video results in parallel so Official MV / Topic / VEVO always surface #1
+            exprs = [f"ytsearch12:{q_clean}", f"ytsearch8:{q_clean} official music video"]
 
-        if watch_url in seen:
-            continue
-        seen.add(watch_url)
+    raw_batches = []
+    if len(exprs) == 1:
+        raw_batches.append(_yt_flat_search(exprs[0]))
+    else:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futs = [pool.submit(_yt_flat_search, ex) for ex in exprs]
+            for fut in futs:
+                raw_batches.append(fut.result())
 
-        title = (e.get("title") or "").strip()
-        if not title:
-            continue
+    candidates = []
+    seen = {}
 
-        channel = (e.get("channel") or e.get("uploader") or "").strip()
-        dur_sec = int(float(e.get("duration") or 0))
-        dur_str = _fmt_duration(dur_sec)
-        thumb = ""
-        thumbs = e.get("thumbnails")
-        if isinstance(thumbs, list) and thumbs:
-            thumb = thumbs[-1].get("url") or thumbs[0].get("url") or ""
-        if not thumb and e.get("thumbnail"):
-            thumb = e.get("thumbnail")
-        if not thumb and vid_id and re.match(r"^[A-Za-z0-9_-]{11}$", vid_id):
-            thumb = f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg"
+    for batch in raw_batches:
+        for idx, e in enumerate(batch):
+            if not e:
+                continue
+            vid_id = e.get("id") or ""
+            raw_url = e.get("url") or e.get("webpage_url") or ""
+            if vid_id and re.match(r"^[A-Za-z0-9_-]{11}$", vid_id):
+                watch_url = f"https://www.youtube.com/watch?v={vid_id}"
+            elif raw_url.startswith("http"):
+                watch_url = raw_url
+            else:
+                continue
 
-        items.append(
-            {
+            title = (e.get("title") or "").strip()
+            if not title:
+                continue
+
+            channel = (e.get("channel") or e.get("uploader") or "").strip()
+            dur_sec = int(float(e.get("duration") or 0))
+            view_count = int(float(e.get("view_count") or 0))
+            sc = _score_search_entry(title, channel, dur_sec, view_count, q_clean, search_type, idx)
+
+            if watch_url in seen:
+                prev = seen[watch_url]
+                if sc > prev["_score"]:
+                    prev["_score"] = sc
+                continue
+
+            thumb = ""
+            thumbs = e.get("thumbnails")
+            if isinstance(thumbs, list) and thumbs:
+                thumb = thumbs[-1].get("url") or thumbs[0].get("url") or ""
+            if not thumb and e.get("thumbnail"):
+                thumb = e.get("thumbnail")
+            if not thumb and vid_id and re.match(r"^[A-Za-z0-9_-]{11}$", vid_id):
+                thumb = f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg"
+
+            is_official = bool(
+                re.search(r"\bofficial\b", title, re.I)
+                or channel.endswith(" - Topic")
+                or re.search(r"vevo$", channel, re.I)
+            )
+            item = {
                 "title": title,
                 "channel": channel,
-                "duration": dur_str,
+                "duration": _fmt_duration(dur_sec),
                 "duration_sec": dur_sec,
                 "thumb": thumb,
                 "url": watch_url,
                 "webPayload": watch_url,
+                "official": is_official,
+                "_score": sc,
             }
-        )
-        if len(items) >= 12:
-            break
+            seen[watch_url] = item
+            candidates.append(item)
 
-    return items
+    candidates.sort(key=lambda x: x["_score"], reverse=True)
+    out = []
+    for it in candidates[:12]:
+        it.pop("_score", None)
+        out.append(it)
+    return out
 
 
 async def handle_public_search(request: web.Request) -> web.Response:
@@ -1041,10 +1165,11 @@ def _clean_track_query(title: str, artist: str):
         left, right = re.split(r"\s+[-–—]\s+", t, maxsplit=1)
         left, right = left.strip(), right.strip()
         generic_artists = ("youtube", "media", "music", "vevo", "topic", "official", "")
+        is_reupload = bool(_LYRIC_CHANNEL_RE.search(a))
         a_norm = _norm_cmp(a)
         l_norm = _norm_cmp(left)
         if left and right:
-            if (a.lower() in generic_artists or a.lower().startswith("saved ")):
+            if (a.lower() in generic_artists or a.lower().startswith("saved ") or is_reupload):
                 a, t = left, right
             elif a_norm and (l_norm == a_norm or a_norm in l_norm or l_norm in a_norm):
                 a = left if len(left) >= len(a) else a
@@ -1052,6 +1177,8 @@ def _clean_track_query(title: str, artist: str):
 
     if a and t.lower().startswith(a.lower() + " - "):
         t = t[len(a) + 3:].strip()
+    if _LYRIC_CHANNEL_RE.search(a):
+        a = ""
     t = _TRAILING_FEAT_RE.sub("", t).strip(" -–—")
     return t[:120], a[:80]
 

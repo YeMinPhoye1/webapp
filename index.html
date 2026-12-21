@@ -2428,31 +2428,118 @@
       border-top: 1px dashed rgba(255, 255, 255, 0.14);
     }
 
-    /* ---- Live Synced Lyrics Sheet (Karaoke Mode) ---- */
-    .lyrics-scroll {
-      max-height: 39vh;
-      overflow-y: auto;
-      padding: 12px 8px 18px;
+    /* ---- Official Track Pill Badge ---- */
+    .official-tag {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.46);
+      color: var(--accent);
+      margin-right: 4px;
+      vertical-align: 1px;
+    }
+
+    /* ---- Live Synced Lyrics Sheet (Beat-Reactive Color Glow + Music Box Docked on Top) ---- */
+    #lyricsSheet {
+      padding: var(--lyrics-top-gap, 168px) 8px calc(8px + var(--safe-bottom));
+      align-items: stretch;
+      background: rgba(3, 7, 16, 0.38);
+      transition: padding-top 0.22s ease;
+    }
+
+    #lyricsSheet .sheet {
+      position: relative;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      max-height: 100%;
+      height: 100%;
+      padding: 10px 14px calc(14px + var(--safe-bottom));
+      background:
+        radial-gradient(92% 62% at 18% 12%, rgba(var(--glow-rgb), calc(0.24 + var(--beat-energy) * 0.24)) 0%, transparent 66%),
+        radial-gradient(88% 60% at 86% 84%, rgba(var(--glow-rgb2), calc(0.22 + var(--beat-energy) * 0.22)) 0%, transparent 66%),
+        radial-gradient(66% 48% at 50% 48%, rgba(var(--glow-rgb), calc(0.10 + var(--beat-energy) * 0.14)) 0%, transparent 72%),
+        var(--glass-sheet);
+      border-color: rgba(var(--glow-rgb), calc(0.42 + var(--beat-energy) * 0.46));
+      box-shadow:
+        var(--glass-rim),
+        0 20px 54px rgba(0, 0, 0, 0.48),
+        0 0 calc(20px + var(--beat-energy) * 34px) rgba(var(--glow-rgb), calc(0.20 + var(--beat-energy) * 0.34));
+    }
+
+    html.light #lyricsSheet .sheet {
+      background:
+        radial-gradient(92% 62% at 18% 12%, rgba(var(--glow-rgb), calc(0.20 + var(--beat-energy) * 0.20)) 0%, transparent 66%),
+        radial-gradient(88% 60% at 86% 84%, rgba(var(--glow-rgb2), calc(0.18 + var(--beat-energy) * 0.18)) 0%, transparent 66%),
+        var(--glass-sheet);
+    }
+
+    #lyricsSheet #lrcBadge {
+      border-color: rgba(var(--glow-rgb), 0.52);
+      background: rgba(var(--glow-rgb), 0.16);
+    }
+
+    /* Move Music Box cleanly ABOVE Lyrics Sheet when Lyrics is open */
+    body.lyrics-open #miniPlayerWrap {
+      top: calc(8px + env(safe-area-inset-top, 0px));
+      bottom: auto !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: auto !important;
+      padding: 0 8px !important;
+      z-index: 75 !important;
+      transform: translate3d(0, 0, 0) !important;
+    }
+
+    body.lyrics-open #miniPlayerCard {
+      max-width: 544px;
+      margin: 0 auto;
+      padding: 8px 11px 8px;
+    }
+
+    body.lyrics-open #miniPlayerCard .mp-drag-handle {
+      display: none !important;
+    }
+
+    body.lyrics-open #miniPlayerCard .mini-video-stage:not(.audio-hidden) {
+      max-height: 112px;
+      margin-bottom: 6px;
+    }
+
+    body.lyrics-open #miniPlayerCard.collapsed {
+      max-width: 280px;
+      margin: 0 auto;
+    }
+
+    .lyrics-scroll {
+      flex: 1;
+      min-height: 120px;
+      overflow-y: auto;
+      padding: 12px 6px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
       scroll-behavior: smooth;
     }
 
     .lrc-line {
       font-size: 15px;
       line-height: 1.55;
-      color: rgba(240, 247, 255, 0.44);
-      padding: 6px 12px;
-      border-radius: 12px;
+      color: rgba(240, 247, 255, 0.48);
+      padding: 7px 12px;
+      border-radius: 13px;
       cursor: pointer;
       text-align: center;
-      transition: color 0.22s ease, transform 0.22s ease, background 0.22s ease;
+      transition: color 0.22s ease, transform 0.22s ease, background 0.22s ease, border-color 0.22s ease;
       word-break: break-word;
     }
 
     html.light .lrc-line {
-      color: rgba(15, 23, 42, 0.42);
+      color: rgba(15, 23, 42, 0.44);
     }
 
     .lrc-line:hover {
@@ -2465,9 +2552,10 @@
       font-weight: 700;
       font-size: 17px;
       transform: scale(1.03);
-      background: linear-gradient(135deg, rgba(var(--glow-rgb), 0.24), rgba(255, 255, 255, 0.08));
-      border: 1px solid rgba(var(--glow-rgb), 0.42);
-      text-shadow: 0 2px 14px rgba(var(--glow-rgb), 0.55);
+      background: linear-gradient(135deg, rgba(var(--glow-rgb), calc(0.26 + var(--beat-energy) * 0.26)), rgba(var(--glow-rgb2), calc(0.16 + var(--beat-energy) * 0.18)));
+      border: 1px solid rgba(var(--glow-rgb), calc(0.48 + var(--beat-energy) * 0.44));
+      box-shadow: 0 4px 18px rgba(var(--glow-rgb), calc(0.20 + var(--beat-energy) * 0.26));
+      text-shadow: 0 2px 14px rgba(var(--glow-rgb), 0.72);
     }
 
     html.light .lrc-line.active {
@@ -4118,7 +4206,10 @@
           btn.innerHTML = state.mpCollapsed ? CHEVRON_UP_SVG : CHEVRON_DOWN_SVG;
           btn.title = state.mpCollapsed ? "ချဲ့ကြည့်မယ်" : "သေးထားမယ်";
         }
-        requestAnimationFrame(clampMiniPlayerPos);
+        requestAnimationFrame(() => {
+          clampMiniPlayerPos();
+          syncLyricsTopGap();
+        });
       }
 
       function stopPreviewAudio() {
@@ -4171,7 +4262,10 @@
           stage.classList.remove("hidden");
           stage.classList.toggle("audio-hidden", mode === "audio");
         }
-        requestAnimationFrame(clampMiniPlayerPos);
+        requestAnimationFrame(() => {
+          clampMiniPlayerPos();
+          syncLyricsTopGap();
+        });
         updateStreamModeButtons(mode, true);
         syncSaveStreamButtons(state.streamItem, mode);
         const ch = state.streamItem && (state.streamItem.channel || state.streamItem.author);
@@ -5160,7 +5254,31 @@
         $("searchResults").innerHTML = "";
         $("searchLoading").classList.remove("hidden");
 
-        const data = isWebMode ? await runSearchWeb(q) : await api("/api/search", { query: q, type: state.searchMode });
+        let data = null;
+        if (isWebMode) {
+          data = await runSearchWeb(q);
+        } else if (state.searchMode !== "lyrics") {
+          // Use Official-First VPS search for Tracks & Artist so Official MV / VEVO / Topic always rank #1
+          const pub = await fetchJsonWithTimeout(
+            "/api/public/search",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ query: q, type: state.searchMode }),
+            },
+            10000
+          );
+          if (pub && pub.ok && Array.isArray(pub.items) && pub.items.length) {
+            data = pub;
+          } else {
+            data = await api("/api/search", { query: q, type: state.searchMode });
+            if (data && data.ok && Array.isArray(data.items)) {
+              data.items = rankOfficialSearchItems(data.items, q, state.searchMode);
+            }
+          }
+        } else {
+          data = await api("/api/search", { query: q, type: state.searchMode });
+        }
         $("searchLoading").classList.add("hidden");
 
         if (!data || !data.ok) {
@@ -5214,7 +5332,7 @@
             </div>
             <div class="track-info">
               <div class="track-title">${escHtml(it.title)}</div>
-              <div class="track-meta">${escHtml(metaParts || "Music")}</div>
+              <div class="track-meta">${(it.official || /\bofficial\b/i.test(it.title || "") || / - Topic$|VEVO$/i.test(it.channel || "")) ? '<span class="official-tag">Official</span>' : ""}${escHtml(metaParts || "Music")}</div>
             </div>
             <div class="track-actions">
               ${hasPreview ? `<button class="preview-play-btn${isPlayingThis ? " playing" : ""}" type="button" title="Play Preview">${isPlayingThis ? PAUSE_ICON_SVG : PLAY_ICON_SVG}</button>` : ""}
@@ -6065,7 +6183,7 @@
         window.addEventListener("pointermove", onMove);
         window.addEventListener("pointerup", onUp);
         window.addEventListener("pointercancel", onUp);
-        window.addEventListener("resize", () => requestAnimationFrame(clampMiniPlayerPos));
+        window.addEventListener("resize", () => requestAnimationFrame(() => { clampMiniPlayerPos(); syncLyricsTopGap(); }));
       })();
 
       $("mpPlayPauseBtn").addEventListener("click", () => {
@@ -7831,6 +7949,33 @@
       // FEATURE PACK 1, 2 & OWNER DASHBOARD
       // ================================================================
 
+      function rankOfficialSearchItems(items, query, mode) {
+        if (!Array.isArray(items) || items.length < 2 || mode === "lyrics") return items || [];
+        const qLow = String(query || "").toLowerCase();
+        const reuploadCh = /(?:7clouds|syrebralvibes|unique\s*vibes|chilltracks|latinnow|pizza\s*music|vibe\s*music|shadow\s*music|latin\s*hype|dope\s*lyrics|cassiopeia|aura\s*melodic|royal\s*bass|lyric\s*video|lyrics\s*channel|music\s*lyrics|clouds\s*nation)/i;
+        const hardPen = ["interview", "reaction", "podcast", "parody", "cover", "karaoke", "instrumental", "tutorial", "1 hour", "mashup", "sing ", "sings ", "singing"];
+        const softPen = ["slowed", "reverb", "nightcore", "sped up", "8d", "remix", "acoustic", "live at", "lyric video", "lyrics"];
+        return items
+          .map((it, idx) => {
+            const t = String(it.title || "").toLowerCase();
+            const c = String(it.channel || "").toLowerCase();
+            let s = Math.max(0, 12 - idx * 0.8);
+            if (/\bofficial\s+music\s+video\b|\bofficial\s+video\b|\bofficial\s+mv\b/.test(t)) s += 55;
+            else if (/\bofficial\s+audio\b|\bofficial\s+visualizer\b/.test(t)) s += 48;
+            else if (/\bofficial\b/.test(t)) s += 24;
+            if (/ - topic$/i.test(it.channel || "")) s += 46;
+            else if (/vevo$/i.test(c)) s += 48;
+            else if (c.includes("official")) s += 18;
+            if (reuploadCh.test(c)) s -= 34;
+            if (c.includes("apple music") && !qLow.includes("apple music")) s -= 55;
+            for (const p of hardPen) { if (t.includes(p) && !qLow.includes(p.trim())) { s -= 52; break; } }
+            for (const p of softPen) { if (t.includes(p) && !qLow.includes(p) && !(p.includes("lyric") && t.includes("official"))) { s -= 24; break; } }
+            return { it, s };
+          })
+          .sort((a, b) => b.s - a.s)
+          .map((x) => x.it);
+      }
+
       function _normCmp(s) {
         return String(s || "").toLowerCase().replace(/[\s_\W]+/g, "");
       }
@@ -7846,6 +7991,8 @@
         t = t.replace(/\s{2,}/g, " ").replace(/^[\s\-–—]+|[\s\-–—]+$/g, "");
 
         const generic = /^(youtube|media|music|vevo|topic|official|saved\s.*)?$/i;
+        const reuploadCh = /(?:7clouds|syrebralvibes|unique\s*vibes|chilltracks|latinnow|pizza\s*music|vibe\s*music|shadow\s*music|latin\s*hype|dope\s*lyrics|cassiopeia|aura\s*melodic|royal\s*bass|lyric\s*video|lyrics\s*channel|music\s*lyrics|clouds\s*nation)/i;
+        if (reuploadCh.test(a)) a = "";
         if (/\s+[-–—]\s+/.test(t)) {
           const parts = t.split(/\s+[-–—]\s+/);
           const left = (parts[0] || "").trim();
@@ -7865,7 +8012,7 @@
         if (a && t.toLowerCase().startsWith(a.toLowerCase() + " - ")) {
           t = t.slice(a.length + 3).trim();
         }
-        if (generic.test(a)) a = "";
+        if (generic.test(a) || reuploadCh.test(a)) a = "";
         t = t.replace(/\s+(?:feat\.?|ft\.?|featuring)\s+.*$/i, "").replace(/^[\s\-–—]+|[\s\-–—]+$/g, "");
         return { title: t || String(rawTitle || "").trim(), artist: a };
       }
@@ -8496,9 +8643,24 @@
         }
       }
 
+      function syncLyricsTopGap() {
+        if (!document.body.classList.contains("lyrics-open")) return;
+        const card = $("miniPlayerCard");
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        const gap = Math.max(84, Math.round(rect.bottom + 8));
+        document.documentElement.style.setProperty("--lyrics-top-gap", `${gap}px`);
+      }
+
       function closeLyricsSheet() {
         stopLyricsSyncPoll();
         if ($("lyricsSheet")) $("lyricsSheet").classList.remove("open");
+        document.body.classList.remove("lyrics-open");
+        if ($("mpLyricsBtn")) $("mpLyricsBtn").classList.remove("active");
+        requestAnimationFrame(() => {
+          applyMiniPlayerPos();
+          clampMiniPlayerPos();
+        });
       }
 
       async function loadLyricsIntoSheet(title, artist, durSec) {
@@ -8531,7 +8693,13 @@
         $("lrcTrackArtist").textContent = cleaned.artist || "";
         $("lrcQueryInput").value = [cleaned.artist, cleaned.title].filter(Boolean).join(" ").trim();
         $("lrcSearchBox").classList.remove("hidden");
+        document.body.classList.add("lyrics-open");
+        if ($("mpLyricsBtn")) $("mpLyricsBtn").classList.add("active");
         $("lyricsSheet").classList.add("open");
+        requestAnimationFrame(() => {
+          syncLyricsTopGap();
+          setTimeout(syncLyricsTopGap, 180);
+        });
 
         const key = (item.url || item.title || "") + "::" + cleaned.title;
         if (state.lrcTrackKey === key && (state.lrcLines.length || state.lrcPlain)) {
@@ -8715,12 +8883,22 @@
       // ---- Wire All Feature Pack 1, 2 & Owner Controls ----
       function wireFeaturePack12Owner() {
         $("mpRepeatBtn").addEventListener("click", cycleRepeatMode);
-        $("mpLyricsBtn").addEventListener("click", openLyricsSheet);
+        $("mpLyricsBtn").addEventListener("click", () => {
+          if ($("lyricsSheet").classList.contains("open")) {
+            haptic("light");
+            closeLyricsSheet();
+          } else {
+            openLyricsSheet();
+          }
+        });
         $("mpFxBtn").addEventListener("click", () => {
           haptic("light");
           $("mpFxPanel").classList.toggle("hidden");
           updateFxAvailabilityUi();
-          requestAnimationFrame(clampMiniPlayerPos);
+          requestAnimationFrame(() => {
+            clampMiniPlayerPos();
+            syncLyricsTopGap();
+          });
         });
         $("mpSleepBtn").addEventListener("click", () => {
           haptic("light");
