@@ -17,14 +17,17 @@ except ImportError:
 # ---- Configuration (Optimized for VPSFree IPv4 + Vercel Proxy + Fast Start) ----
 TOKEN_TTL_SEC = 1800            # 30 minutes per stream token
 EXTRACT_CACHE_TTL_SEC = 1200    # 20 minutes yt-dlp URL cache
+SEARCH_CACHE_TTL_SEC = 600      # 10 minutes public search/inspect cache
 MAX_CONCURRENT_STREAMS = 12     # Protect VPS bandwidth/RAM
-RATE_LIMIT_PER_MIN = 30         # Max stream-prepare calls per IP per minute
-AUDIO_CHUNK_WINDOW = 524_288    # 512 KB per HTTP 206 range window (instant start!)
-VIDEO_CHUNK_WINDOW = 1_048_576  # 1.0 MB per HTTP 206 range window (smooth seeking!)
+RATE_LIMIT_PER_MIN = 35         # Max API calls per IP per minute
+AUDIO_CHUNK_WINDOW = 524_288    # 512 KB per HTTP 206 range window
+VIDEO_CHUNK_WINDOW = 1_048_576  # 1.0 MB per HTTP 206 range window
 READ_BLOCK_SIZE = 65_536        # 64 KB streaming block
 
 _STREAM_TOKENS = {}
 _EXTRACT_CACHE = {}
+_SEARCH_CACHE = {}
+_INSPECT_CACHE = {}
 _IP_RATE = defaultdict(list)
 _STREAM_SEM = asyncio.Semaphore(MAX_CONCURRENT_STREAMS)
 _RANGE_RE = re.compile(r"^bytes=(\d+)-(\d*)$")
@@ -34,7 +37,6 @@ _HTTP_SESSION = None
 async def _get_http_session() -> ClientSession:
     global _HTTP_SESSION
     if _HTTP_SESSION is None or _HTTP_SESSION.closed:
-        # Force IPv4 (AF_INET) so upstream googlevideo IP matches yt-dlp's source_address=0.0.0.0!
         connector = TCPConnector(family=socket.AF_INET, limit=24, ttl_dns_cache=300)
         timeout = ClientTimeout(total=None, sock_connect=10, sock_read=20)
         _HTTP_SESSION = ClientSession(connector=connector, timeout=timeout)
@@ -50,10 +52,18 @@ async def _close_http_session(app):
 
 def _cleanup_expired():
     now = time.time()
-    for k in [k for k, v in _STREAM_TOKENS.items() if v["exp"] <= now]:
-        _STREAM_TOKENS.pop(k, None)
-    for k in [k for k, v in _EXTRACT_CACHE.items() if v["exp"] <= now]:
-        _EXTRACT_CACHE.pop(k, None)
+    for store in (_STREAM_TOKENS, _EXTRACT_CACHE, _SEARCH_CACHE, _INSPECT_CACHE):
+        for k in [k for k, v in store.items() if v["exp"] <= now]:
+            store.pop(k, None)
+
+
+def _get_client_ip(request: web.Request) -> str:
+    return (
+        request.headers.get("CF-Connecting-IP")
+        or request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+        or request.remote
+        or "unknown"
+    )
 
 
 def _check_rate_limit(ip: str) -> bool:
@@ -79,12 +89,285 @@ def _find_cookiefile():
     return None
 
 
+def _fmt_duration(sec) -> str:
+    try:
+        total = int(float(sec or 0))
+    except (TypeError, ValueError):
+        return ""
+    if total <= 0:
+        return ""
+    h = total // 3600
+    m = (total % 3600) // 60
+    s = total % 60
+    if h > 0:
+        return f"{h}:{m:02d}:{s:02d}"
+    return f"{m:02d}:{s:02d}"
+
+
+def _detect_platform(url: str):
+    u = str(url or "").lower()
+    if "youtu.be" in u or "youtube.com" in u:
+        return "YOUTUBE", True
+    if "tiktok.com" in u:
+        return "TIKTOK", False
+    if "spotify.com" in u:
+        return "SPOTIFY", False
+    if "instagram.com" in u or "instagr.am" in u:
+        return "INSTAGRAM", False
+    if "facebook.com" in u or "fb.watch" in u or "fb.com" in u:
+        return "FACEBOOK", False
+    if "twitter.com" in u or "x.com" in u:
+        return "X / TWITTER", False
+    if "pinterest." in u or "pin.it" in u:
+        return "PINTEREST", False
+    if "soundcloud.com" in u:
+        return "SOUNDCLOUD", False
+    return "MEDIA", False
+
+
+# ============================================================
+# 1) PUBLIC SEARCH ENDPOINT (POST /api/public/search)
+#    Gives Website full YouTube Search (Tracks / Artist / Lyrics)
+# ============================================================
+def _public_search_sync(query: str, search_type: str) -> list:
+    if yt_dlp is None:
+        raise RuntimeError("yt_dlp is not installed")
+
+    q_clean = query.strip()
+    if search_type == "lyrics":
+        search_expr = f"ytsearch12:{q_clean} lyrics"
+    elif search_type == "artist":
+        search_expr = f"ytsearch12:{q_clean}"
+    else:
+        search_expr = f"ytsearch12:{q_clean}"
+
+    opts = {
+        "quiet": True,
+        "no_warnings": True,
+        "skip_download": True,
+        "extract_flat": "in_playlist",
+        "noplaylist": True,
+        "source_address": "0.0.0.0",
+        "socket_timeout": 8,
+        "retries": 1,
+    }
+
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(search_expr, download=False)
+
+    entries = (info or {}).get("entries") or []
+    items = []
+    seen = set()
+
+    for e in entries:
+        if not e:
+            continue
+        vid_id = e.get("id") or ""
+        raw_url = e.get("url") or e.get("webpage_url") or ""
+        if vid_id and re.match(r"^[A-Za-z0-9_-]{11}$", vid_id):
+            watch_url = f"https://www.youtube.com/watch?v={vid_id}"
+        elif raw_url.startswith("http"):
+            watch_url = raw_url
+        else:
+            continue
+
+        if watch_url in seen:
+            continue
+        seen.add(watch_url)
+
+        title = (e.get("title") or "").strip()
+        if not title:
+            continue
+
+        channel = (e.get("channel") or e.get("uploader") or "").strip()
+        dur_str = _fmt_duration(e.get("duration"))
+        thumb = ""
+        thumbs = e.get("thumbnails")
+        if isinstance(thumbs, list) and thumbs:
+            # Prefer a clean medium thumbnail
+            thumb = thumbs[-1].get("url") or thumbs[0].get("url") or ""
+        if not thumb and e.get("thumbnail"):
+            thumb = e.get("thumbnail")
+        if not thumb and vid_id and re.match(r"^[A-Za-z0-9_-]{11}$", vid_id):
+            thumb = f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg"
+
+        items.append(
+            {
+                "title": title,
+                "channel": channel,
+                "duration": dur_str,
+                "thumb": thumb,
+                "url": watch_url,
+                "webPayload": watch_url,
+            }
+        )
+        if len(items) >= 12:
+            break
+
+    return items
+
+
+async def handle_public_search(request: web.Request) -> web.Response:
+    _cleanup_expired()
+    if not _check_rate_limit(_get_client_ip(request)):
+        return web.json_response(
+            {"ok": False, "error": "ခဏစောင့်ပြီးမှ ပြန်ရှာပေးပါ (Rate limit)"},
+            status=429,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Invalid JSON"}, status=400)
+
+    query = str(body.get("query") or "").strip()
+    search_type = str(body.get("type") or "youtube").strip().lower()
+    if search_type not in ("youtube", "artist", "lyrics"):
+        search_type = "youtube"
+
+    if len(query) < 2 or len(query) > 200:
+        return web.json_response({"ok": False, "error": "အနည်းဆုံး စာလုံး ၂ လုံး ရိုက်ပါ"}, status=400)
+
+    cache_key = (query.lower(), search_type)
+    now = time.time()
+    cached = _SEARCH_CACHE.get(cache_key)
+    if cached and cached["exp"] > now:
+        return web.json_response(
+            {"ok": True, "items": cached["items"]},
+            headers={"Cache-Control": "no-store"},
+        )
+
+    loop = asyncio.get_running_loop()
+    try:
+        items = await asyncio.wait_for(
+            loop.run_in_executor(None, _public_search_sync, query, search_type),
+            timeout=10.0,
+        )
+        _SEARCH_CACHE[cache_key] = {"items": items, "exp": now + SEARCH_CACHE_TTL_SEC}
+        return web.json_response(
+            {"ok": True, "items": items},
+            headers={"Cache-Control": "no-store"},
+        )
+    except asyncio.TimeoutError:
+        return web.json_response(
+            {"ok": False, "error": "Search timeout — ထပ်စမ်းကြည့်ပါ"},
+            status=504,
+            headers={"Cache-Control": "no-store"},
+        )
+    except Exception as exc:
+        return web.json_response(
+            {"ok": False, "error": f"Search error: {str(exc)[:120]}"},
+            status=502,
+            headers={"Cache-Control": "no-store"},
+        )
+
+
+# ============================================================
+# 2) PUBLIC INSPECT ENDPOINT (POST /api/public/inspect)
+#    Gives Website full Link Preview (TikTok, IG, FB, YT, X, etc.)
+# ============================================================
+def _public_inspect_sync(url: str) -> dict:
+    if yt_dlp is None:
+        raise RuntimeError("yt_dlp is not installed")
+
+    tmp_cookie = None
+    try:
+        opts = {
+            "quiet": True,
+            "no_warnings": True,
+            "noplaylist": True,
+            "skip_download": True,
+            "source_address": "0.0.0.0",
+            "socket_timeout": 8,
+            "retries": 1,
+        }
+        cookiefile = _find_cookiefile()
+        if cookiefile:
+            fd, tmp_cookie = tempfile.mkstemp(prefix="mmvs_inck_", suffix=".txt")
+            os.close(fd)
+            shutil.copy2(cookiefile, tmp_cookie)
+            opts["cookiefile"] = tmp_cookie
+
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+    finally:
+        if tmp_cookie and os.path.exists(tmp_cookie):
+            try:
+                os.remove(tmp_cookie)
+            except OSError:
+                pass
+
+    if not info:
+        raise RuntimeError("Could not inspect URL")
+    if "entries" in info and info["entries"]:
+        info = next((e for e in info["entries"] if e), info["entries"][0])
+
+    plat_name, is_yt = _detect_platform(url)
+    return {
+        "ok": True,
+        "platform": plat_name,
+        "is_youtube": is_yt,
+        "title": (info.get("title") or url).strip(),
+        "author": (info.get("channel") or info.get("uploader") or plat_name).strip(),
+        "thumb": info.get("thumbnail") or "",
+        "duration": _fmt_duration(info.get("duration")),
+    }
+
+
+async def handle_public_inspect(request: web.Request) -> web.Response:
+    _cleanup_expired()
+    if not _check_rate_limit(_get_client_ip(request)):
+        return web.json_response(
+            {"ok": False, "error": "ခဏစောင့်ပြီးမှ ပြန်စစ်ပေးပါ (Rate limit)"},
+            status=429,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Invalid JSON"}, status=400)
+
+    url = str(body.get("url") or "").strip()
+    if not re.match(r"^https?://\S+$", url, re.I) or len(url) > 1500:
+        return web.json_response({"ok": False, "error": "Invalid URL"}, status=400)
+
+    now = time.time()
+    cached = _INSPECT_CACHE.get(url)
+    if cached and cached["exp"] > now:
+        return web.json_response(cached["data"], headers={"Cache-Control": "no-store"})
+
+    loop = asyncio.get_running_loop()
+    try:
+        data = await asyncio.wait_for(
+            loop.run_in_executor(None, _public_inspect_sync, url),
+            timeout=9.0,
+        )
+        _INSPECT_CACHE[url] = {"data": data, "exp": now + SEARCH_CACHE_TTL_SEC}
+        return web.json_response(data, headers={"Cache-Control": "no-store"})
+    except asyncio.TimeoutError:
+        return web.json_response(
+            {"ok": False, "error": "Inspect timeout"},
+            status=504,
+            headers={"Cache-Control": "no-store"},
+        )
+    except Exception as exc:
+        return web.json_response(
+            {"ok": False, "error": f"Inspect failed: {str(exc)[:120]}"},
+            status=502,
+            headers={"Cache-Control": "no-store"},
+        )
+
+
+# ============================================================
+# 3) AUDIO + VIDEO STREAM PROXY ENDPOINTS
+# ============================================================
 def _extract_stream_sync(url: str, mode: str) -> dict:
     if yt_dlp is None:
         raise RuntimeError("yt_dlp is not installed in this Python environment")
 
     if mode == "video":
-        # Direct HTTP progressive MP4 with BOTH video + audio (excludes HLS m3u8/DASH manifests)
         fmt = (
             "best[ext=mp4][height<=480][acodec!=none][vcodec!=none][protocol^=http][protocol!*=m3u8][protocol!*=dash]/"
             "best[ext=mp4][height<=720][acodec!=none][vcodec!=none][protocol^=http][protocol!*=m3u8][protocol!*=dash]/"
@@ -93,7 +376,6 @@ def _extract_stream_sync(url: str, mode: str) -> dict:
             "best[acodec!=none][vcodec!=none]/best"
         )
     else:
-        # Direct HTTP audio-only preferring M4A (AAC) for 100% Android/iOS/Desktop WebView playback
         fmt = (
             "bestaudio[ext=m4a][protocol^=http][protocol!*=m3u8][protocol!*=dash]/"
             "bestaudio[ext=mp4][protocol^=http][protocol!*=m3u8][protocol!*=dash]/"
@@ -110,7 +392,7 @@ def _extract_stream_sync(url: str, mode: str) -> dict:
             "no_warnings": True,
             "noplaylist": True,
             "skip_download": True,
-            "source_address": "0.0.0.0",   # Match bot.py: IPv4-only prevents IPv6 hangs & 403 mismatch
+            "source_address": "0.0.0.0",
             "socket_timeout": 10,
             "retries": 1,
         }
@@ -174,13 +456,7 @@ def _extract_stream_sync(url: str, mode: str) -> dict:
 
 async def handle_stream_prepare(request: web.Request) -> web.Response:
     _cleanup_expired()
-    ip = (
-        request.headers.get("CF-Connecting-IP")
-        or request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
-        or request.remote
-        or "unknown"
-    )
-    if not _check_rate_limit(ip):
+    if not _check_rate_limit(_get_client_ip(request)):
         return web.json_response(
             {"ok": False, "error": "ခဏစောင့်ပြီးမှ ပြန်ဖွင့်ပေးပါ (Rate limit)"},
             status=429,
@@ -334,7 +610,22 @@ async def _pipe_upstream(request: web.Request, up, fallback_ctype: str) -> web.S
     return resp
 
 
+def _route_exists(app: web.Application, method: str, path: str) -> bool:
+    for r in app.router.routes():
+        res = getattr(r, "resource", None)
+        if getattr(res, "canonical", None) == path and getattr(r, "method", "").upper() == method.upper():
+            return True
+    return False
+
+
 def register_stream_routes(app: web.Application):
-    app.router.add_post("/api/stream-prepare", handle_stream_prepare)
-    app.router.add_get("/api/stream/{token}", handle_stream_proxy)
-    app.on_cleanup.append(_close_http_session)
+    if not _route_exists(app, "POST", "/api/stream-prepare"):
+        app.router.add_post("/api/stream-prepare", handle_stream_prepare)
+    if not _route_exists(app, "GET", "/api/stream/{token}"):
+        app.router.add_get("/api/stream/{token}", handle_stream_proxy)
+    if not _route_exists(app, "POST", "/api/public/search"):
+        app.router.add_post("/api/public/search", handle_public_search)
+    if not _route_exists(app, "POST", "/api/public/inspect"):
+        app.router.add_post("/api/public/inspect", handle_public_inspect)
+    if _close_http_session not in app.on_cleanup:
+        app.on_cleanup.append(_close_http_session)
