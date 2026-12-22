@@ -3244,6 +3244,268 @@
       color: rgba(15, 23, 42, 0.62);
     }
 
+    /* ---- Top Navigation (Hidden on Mobile/TG Mini App, Active on Desktop >= 960px) ---- */
+    .top-nav {
+      display: none;
+    }
+
+    .track-item {
+      min-width: 0;
+    }
+
+    /* ============================================================
+       WINDOWS / DESKTOP RESPONSIVE LAYOUT (>= 960px)
+       Mobile & Telegram Mini App (< 960px) remain 100% unchanged!
+       ============================================================ */
+    @media (min-width: 960px) {
+      #mainApp.app-shell {
+        max-width: 1020px;
+        padding: 20px 28px 54px;
+      }
+
+      body.has-mini-player #mainApp.app-shell {
+        padding-bottom: 58px;
+      }
+
+      /* Topbar + Integrated Crystal Top Nav */
+      .topbar {
+        padding: 4px 2px 18px;
+        margin-bottom: 10px;
+        gap: 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      }
+
+      html.light .topbar {
+        border-bottom-color: rgba(15, 23, 42, 0.09);
+      }
+
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+      }
+
+      .brand-title {
+        font-size: 16.5px;
+      }
+
+      #bottomNav {
+        display: none !important;
+      }
+
+      .top-nav {
+        display: block;
+        flex: 0 1 420px;
+      }
+
+      .top-nav-inner {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+        padding: 4px;
+        border-radius: 999px;
+        background: var(--glass-dock);
+        -webkit-backdrop-filter: blur(6px) saturate(150%);
+        backdrop-filter: blur(6px) saturate(150%);
+        border: 1px solid var(--border-strong);
+        box-shadow: var(--glass-rim), var(--glass-shadow-sm);
+        touch-action: none;
+        user-select: none;
+        cursor: grab;
+        overflow: visible;
+        transform: translateZ(0);
+      }
+
+      .top-nav-inner.dragging {
+        cursor: grabbing;
+      }
+
+      .top-nav-inner .nav-liquid-pill {
+        top: 3px;
+        bottom: 3px;
+      }
+
+      .top-nav-inner .nav-btn {
+        flex-direction: row;
+        justify-content: center;
+        gap: 6px;
+        padding: 7.5px 12px;
+        font-size: 12.5px;
+        font-weight: 650;
+      }
+
+      .top-nav-inner .nav-btn svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+
+      .toast,
+      body.has-mini-player .toast {
+        bottom: 26px;
+      }
+
+      /* TAB 1: SAVE — 2-Column Preview Card + 2-Column Info Cards */
+      .preview-card:not(.hidden) {
+        display: grid;
+        grid-template-columns: minmax(290px, 345px) minmax(0, 1fr);
+        align-items: stretch;
+      }
+
+      .preview-head {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 18px;
+        border-right: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.015);
+      }
+
+      .preview-thumb-wrap {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        border-radius: 14px;
+      }
+
+      .preview-head > div:last-child {
+        justify-content: flex-end;
+        margin-top: auto;
+        padding-top: 4px;
+      }
+
+      .preview-body {
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .save-info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-top: 14px;
+      }
+
+      .save-info-grid .subtle-card {
+        margin-top: 0;
+      }
+
+      .playlist-scroll {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        max-height: 360px;
+      }
+
+      /* TAB 2: SEARCH — Inline Toolbar + 2-Column Track Grid */
+      .search-top-bar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 310px;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .search-top-bar .segmented {
+        margin-top: 0;
+      }
+
+      #searchResults.track-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+      }
+
+      /* TAB 3: STUDIO — Side-by-Side Editor & Sticky Live Preview */
+      .studio-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+        gap: 22px;
+        align-items: start;
+        margin-top: 12px;
+      }
+
+      .studio-form-col .field-group {
+        margin-top: 0;
+      }
+
+      .studio-form-col .field-textarea {
+        min-height: 205px;
+      }
+
+      .studio-preview-col {
+        position: sticky;
+        top: 18px;
+      }
+
+      .studio-preview-col .theme-row {
+        margin-top: 0;
+      }
+
+      .studio-preview-col .card-preview {
+        margin-top: 10px;
+        padding: 22px 20px;
+      }
+
+      .studio-preview-col .card-preview-cols {
+        font-size: 12px;
+      }
+
+      /* TAB 4: LIBRARY — Wide Stats, 2-Column Tracks & Bottom Cards */
+      .lib-banners-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 12px;
+      }
+
+      #favList.track-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+      }
+
+      .lib-bottom-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      .lib-bottom-grid .subtle-card {
+        margin-top: 0 !important;
+      }
+
+      /* Centered Modal Dialogs on Desktop (Lyrics keeps top-docked player behavior) */
+      .sheet-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+
+      .sheet {
+        max-width: 580px;
+        padding: 16px 20px 22px;
+      }
+
+      #ownerDashSheet .sheet {
+        max-width: 700px;
+      }
+
+      .owner-kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      #lyricsSheet .sheet {
+        max-width: 680px;
+      }
+
+      .app-credit-footer {
+        margin-top: 32px;
+        padding-bottom: 10px;
+      }
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -3309,6 +3571,27 @@
           <div class="brand-sub">mmvideosaver.online</div>
         </div>
       </div>
+      <nav id="topNav" class="top-nav" aria-label="Main Navigation">
+        <div id="topNavInner" class="top-nav-inner">
+          <div id="topNavLiquidPill" class="nav-liquid-pill"></div>
+          <button class="nav-btn active" type="button" data-tab="save">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Save</span>
+          </button>
+          <button class="nav-btn" type="button" data-tab="search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Search</span>
+          </button>
+          <button class="nav-btn" type="button" data-tab="studio">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+            <span>Studio</span>
+          </button>
+          <button class="nav-btn" type="button" data-tab="library">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <span>Library</span>
+          </button>
+        </div>
+      </nav>
       <div class="topbar-right">
         <button id="webThemeBtn" class="icon-btn hidden" type="button" title="Switch Theme" style="width:32px;height:32px;">
           <svg id="webThemeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
@@ -3541,48 +3824,52 @@
         </div>
       </div>
 
-      <div class="subtle-card">
-        <div style="font-size:13px;font-weight:600;">Supported Platforms</div>
-        <div style="font-size:12px;color:var(--text-2);margin-top:2px;">
-          ဒေါင်းလုဒ်ဖိုင်များကို Telegram Chat ထဲသို့ တိုက်ရိုက်ပို့ပေးပါမယ် (2GB အထိ)။
+      <div class="save-info-grid">
+        <div class="subtle-card">
+          <div style="font-size:13px;font-weight:600;">Supported Platforms</div>
+          <div style="font-size:12px;color:var(--text-2);margin-top:2px;">
+            ဒေါင်းလုဒ်ဖိုင်များကို Telegram Chat ထဲသို့ တိုက်ရိုက်ပို့ပေးပါမယ် (2GB အထိ)။
+          </div>
+          <div class="platform-strip">
+            <span class="platform-pill">YouTube</span>
+            <span class="platform-pill">TikTok</span>
+            <span class="platform-pill">Spotify</span>
+            <span class="platform-pill">Instagram</span>
+            <span class="platform-pill">Facebook</span>
+            <span class="platform-pill">X / Twitter</span>
+            <span class="platform-pill">Pinterest</span>
+          </div>
         </div>
-        <div class="platform-strip">
-          <span class="platform-pill">YouTube</span>
-          <span class="platform-pill">TikTok</span>
-          <span class="platform-pill">Spotify</span>
-          <span class="platform-pill">Instagram</span>
-          <span class="platform-pill">Facebook</span>
-          <span class="platform-pill">X / Twitter</span>
-          <span class="platform-pill">Pinterest</span>
-        </div>
-      </div>
 
-      <div class="subtle-card">
-        <div style="font-size:13px;font-weight:600;">Chat Media Tools</div>
-        <div style="font-size:12px;color:var(--text-2);margin-top:3px;">
-          Bot Chat ထဲ ဗီဒီယို / သီချင်းဖိုင် တိုက်ရိုက်ပို့ပြီး <b>MP3 ခွဲထုတ်၊ Trim ဖြတ်၊ Slowed+Reverb၊ Bass Boost၊ Karaoke၊ 8D Audio၊ Tag/Cover ပြင် နဲ့ Voice ရှာ</b> တွေကိုလည်း အချိန်မရွေး တွဲသုံးနိုင်ပါတယ်။
+        <div class="subtle-card">
+          <div style="font-size:13px;font-weight:600;">Chat Media Tools</div>
+          <div style="font-size:12px;color:var(--text-2);margin-top:3px;">
+            Bot Chat ထဲ ဗီဒီယို / သီချင်းဖိုင် တိုက်ရိုက်ပို့ပြီး <b>MP3 ခွဲထုတ်၊ Trim ဖြတ်၊ Slowed+Reverb၊ Bass Boost၊ Karaoke၊ 8D Audio၊ Tag/Cover ပြင် နဲ့ Voice ရှာ</b> တွေကိုလည်း အချိန်မရွေး တွဲသုံးနိုင်ပါတယ်။
+          </div>
         </div>
       </div>
     </section>
 
     <!-- TAB 2: SEARCH -->
     <section id="view-search" class="view">
-      <div class="input-card">
-        <span class="input-icon">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        </span>
-        <input id="searchInput" class="text-input" type="text" inputmode="search" name="mm_track_query_no_autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" placeholder="သီချင်းနာမည်၊ အဆိုတော် သို့ စာသားရိုက်ပါ..." />
-        <button id="clearSearchBtn" class="icon-btn hidden" type="button" title="Clear">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-        <button id="searchGoBtn" class="chip-btn primary" type="button">ရှာမယ်</button>
-      </div>
+      <div class="search-top-bar">
+        <div class="input-card">
+          <span class="input-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input id="searchInput" class="text-input" type="text" inputmode="search" name="mm_track_query_no_autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" placeholder="သီချင်းနာမည်၊ အဆိုတော် သို့ စာသားရိုက်ပါ..." />
+          <button id="clearSearchBtn" class="icon-btn hidden" type="button" title="Clear">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+          <button id="searchGoBtn" class="chip-btn primary" type="button">ရှာမယ်</button>
+        </div>
 
-      <div class="segmented" id="searchModeSeg">
-        <div class="seg-liquid-pill"></div>
-        <button class="seg-item active" type="button" data-smode="youtube">Tracks</button>
-        <button class="seg-item" type="button" data-smode="artist">Artist</button>
-        <button class="seg-item" type="button" data-smode="lyrics">By Lyrics</button>
+        <div class="segmented" id="searchModeSeg">
+          <div class="seg-liquid-pill"></div>
+          <button class="seg-item active" type="button" data-smode="youtube">Tracks</button>
+          <button class="seg-item" type="button" data-smode="artist">Artist</button>
+          <button class="seg-item" type="button" data-smode="lyrics">By Lyrics</button>
+        </div>
       </div>
 
       <div id="recentSearchWrap" class="history-strip hidden"></div>
@@ -3604,6 +3891,8 @@
         </div>
       </div>
 
+      <div class="studio-layout">
+        <div class="studio-form-col">
       <div class="field-group">
         <input id="cardTitle" class="field-input" type="text" autocomplete="off" placeholder="သီချင်းနာမည် (ဥပမာ — Daisy)" />
         <input id="cardArtist" class="field-input" type="text" autocomplete="off" placeholder="အဆိုတော်နာမည် (Optional)" />
@@ -3642,7 +3931,9 @@
           <span id="sendCardBtnText">Lyric Card ထုတ်ပြီး Chat ထဲပို့မယ်</span>
         </button>
       </div>
+        </div>
 
+        <div class="studio-preview-col">
       <div class="theme-row">
         <div class="section-label" style="margin:0;">Live Preview</div>
         <div id="cardThemeSwatches" class="swatch-group">
@@ -3670,6 +3961,8 @@
           <div id="lpFoot" class="card-preview-foot">t.me/MelodyScript</div>
         </div>
       </div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 4: LIBRARY (FAVORITES & ACCOUNT) -->
@@ -3685,23 +3978,25 @@
         </div>
       </div>
 
-      <div id="ownerEntryCard" class="owner-entry-card hidden" role="button" tabindex="0">
-        <div style="min-width:0;">
-          <div style="font-size:13px;font-weight:700;">Owner Dashboard</div>
-          <div id="ownerEntrySub" style="font-size:11.5px;color:var(--text-2);">Telegram Users &amp; Website Visitor Stats</div>
-        </div>
-        <span class="chip-btn primary" style="padding:5px 11px;font-size:11.5px;pointer-events:none;">ဖွင့်မယ်</span>
-      </div>
-
-      <div id="webCloudCard" class="cloud-entry-card hidden" role="button" tabindex="0">
-        <div style="min-width:0;flex:1;">
-          <div style="font-size:13px;font-weight:700;display:flex;align-items:center;">
-            <span class="cloud-status-dot"></span>
-            <span id="webCloudTitle">Cloud Auto-Backup</span>
+      <div class="lib-banners-grid">
+        <div id="ownerEntryCard" class="owner-entry-card hidden" role="button" tabindex="0">
+          <div style="min-width:0;">
+            <div style="font-size:13px;font-weight:700;">Owner Dashboard</div>
+            <div id="ownerEntrySub" style="font-size:11.5px;color:var(--text-2);">Telegram Users &amp; Website Visitor Stats</div>
           </div>
-          <div id="webCloudSub" style="font-size:11.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Storage ပျက်သွားလည်း အလိုအလျောက် ပြန်တင်ပေးမယ်</div>
+          <span class="chip-btn primary" style="padding:5px 11px;font-size:11.5px;pointer-events:none;">ဖွင့်မယ်</span>
         </div>
-        <span id="webCloudActionLbl" class="chip-btn primary" style="padding:5px 11px;font-size:11.5px;pointer-events:none;">Cloud ID</span>
+
+        <div id="webCloudCard" class="cloud-entry-card hidden" role="button" tabindex="0">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:13px;font-weight:700;display:flex;align-items:center;">
+              <span class="cloud-status-dot"></span>
+              <span id="webCloudTitle">Cloud Auto-Backup</span>
+            </div>
+            <div id="webCloudSub" style="font-size:11.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Storage ပျက်သွားလည်း အလိုအလျောက် ပြန်တင်ပေးမယ်</div>
+          </div>
+          <span id="webCloudActionLbl" class="chip-btn primary" style="padding:5px 11px;font-size:11.5px;pointer-events:none;">Cloud ID</span>
+        </div>
       </div>
 
       <div id="folderStrip" class="folder-strip"></div>
@@ -3726,23 +4021,25 @@
         သိမ်းထားတဲ့ သီချင်း မရှိသေးပါဘူး။ Search သို့မဟုတ် Save ထဲကနေ Heart ခလုတ်နှိပ်ပြီး သိမ်းထားနိုင်ပါတယ်။
       </div>
 
-      <div class="subtle-card" style="margin-top:18px;">
-        <div class="row-between">
-          <div>
-            <div id="inviteCardTitle" style="font-size:13px;font-weight:600;">Invite Friends</div>
-            <div id="refCountText" style="font-size:12px;color:var(--text-2);">ဖိတ်ခေါ်ပြီး 0 ဦး</div>
+      <div class="lib-bottom-grid">
+        <div class="subtle-card" style="margin-top:18px;">
+          <div class="row-between">
+            <div>
+              <div id="inviteCardTitle" style="font-size:13px;font-weight:600;">Invite Friends</div>
+              <div id="refCountText" style="font-size:12px;color:var(--text-2);">ဖိတ်ခေါ်ပြီး 0 ဦး</div>
+            </div>
+            <button id="copyInviteBtn" class="chip-btn primary" type="button">Copy Link</button>
           </div>
-          <button id="copyInviteBtn" class="chip-btn primary" type="button">Copy Link</button>
         </div>
-      </div>
 
-      <div id="openFeedbackCard" class="subtle-card" style="margin-top:11px;cursor:pointer;" role="button" tabindex="0">
-        <div class="row-between">
-          <div style="min-width:0;">
-            <div style="font-size:13px;font-weight:650;">Feedback &amp; Bug Report</div>
-            <div style="font-size:12px;color:var(--text-2);">Error တွေ့တာ (သို့) အကြံပြုချင်တာ ပေးပို့ရန်</div>
+        <div id="openFeedbackCard" class="subtle-card" style="margin-top:11px;cursor:pointer;" role="button" tabindex="0">
+          <div class="row-between">
+            <div style="min-width:0;">
+              <div style="font-size:13px;font-weight:650;">Feedback &amp; Bug Report</div>
+              <div style="font-size:12px;color:var(--text-2);">Error တွေ့တာ (သို့) အကြံပြုချင်တာ ပေးပို့ရန်</div>
+            </div>
+            <span class="chip-btn" style="padding:5px 11px;font-size:11.5px;pointer-events:none;">💬 ပို့မယ်</span>
           </div>
-          <span class="chip-btn" style="padding:5px 11px;font-size:11.5px;pointer-events:none;">💬 ပို့မယ်</span>
         </div>
       </div>
     </section>
@@ -7587,7 +7884,18 @@
             if (btn && btn.dataset.tab) switchTab(btn.dataset.tab);
           }
         );
-        window.__lgSyncNav = (instant) => navSlider.sync(!!instant);
+        const topNavSlider = createLiquidSlider(
+          $("topNavInner"),
+          $("topNavLiquidPill"),
+          ".nav-btn",
+          (btn) => {
+            if (btn && btn.dataset.tab) switchTab(btn.dataset.tab);
+          }
+        );
+        window.__lgSyncNav = (instant) => {
+          navSlider.sync(!!instant);
+          topNavSlider.sync(!!instant);
+        };
 
         const segSliders = [];
         document.querySelectorAll(".segmented").forEach((seg) => {
@@ -7605,6 +7913,7 @@
 
         window.addEventListener("resize", () => {
           navSlider.sync(true);
+          topNavSlider.sync(true);
           segSliders.forEach((s) => s.sync(true));
         });
 
