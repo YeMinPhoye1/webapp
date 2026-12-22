@@ -2535,11 +2535,69 @@
       flex: 1;
       min-height: 120px;
       overflow-y: auto;
-      padding: 12px 6px 18px;
+      overflow-x: hidden;
+      padding: 12px 10px 18px;
       display: flex;
       flex-direction: column;
       gap: 9px;
       scroll-behavior: smooth;
+    }
+
+    .lrc-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .lrc-sync-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    html.light .lrc-sync-ctrl {
+      background: rgba(15, 23, 42, 0.05);
+    }
+
+    .lrc-sync-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.10);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      transition: transform 0.12s ease, background 0.14s ease;
+    }
+
+    html.light .lrc-sync-btn {
+      background: rgba(15, 23, 42, 0.10);
+    }
+
+    .lrc-sync-btn:active { transform: scale(0.9); }
+
+    .lrc-sync-val {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 10.5px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      padding: 0 4px;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .lrc-line {
@@ -3960,9 +4018,16 @@
   <div id="lyricsSheet" class="sheet-backdrop">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="row-between" style="margin-bottom:8px;">
+      <div class="row-between" style="margin-bottom:6px;">
         <div style="min-width:0;flex:1;">
-          <div id="lrcBadge" class="handoff-badge">Live Synced Lyrics</div>
+          <div class="lrc-top-bar">
+            <div id="lrcBadge" class="handoff-badge" style="margin-bottom:0;">Live Synced Lyrics</div>
+            <div id="lrcSyncCtrl" class="lrc-sync-ctrl hidden" title="စာသားမြန်/နှေး ချိန်ရန်">
+              <button id="lrcSlowBtn" class="lrc-sync-btn" type="button" title="စာသား 0.5s နှေးမယ်">−</button>
+              <button id="lrcSyncValBtn" class="lrc-sync-val" type="button" title="Reset sync">Sync 0.0s</button>
+              <button id="lrcFastBtn" class="lrc-sync-btn" type="button" title="စာသား 0.5s မြန်မယ်">+</button>
+            </div>
+          </div>
           <div id="lrcTrackTitle" style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Lyrics</div>
           <div id="lrcTrackArtist" style="font-size:11.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
         </div>
@@ -4292,6 +4357,7 @@
       const WEB_PID_KEY = "mmvs_web_pid_v1";
       const WEB_HANDLE_KEY = "mmvs_web_handle_v1";
       const WEB_OWNER_TOK_KEY = "mmvs_owner_tok_v1";
+      const LRC_OFFSETS_KEY = "mmvs_lrc_offsets_v1";
 
       const state = {
         me: null,
@@ -4349,6 +4415,8 @@
         lrcTrackKey: "",
         lrcActiveIdx: -1,
         lrcPollTimer: null,
+        lrcOffset: 0,
+        lrcDefaultOffset: 0,
         cardRatio: "auto",
         cardCoverUrl: "",
         cardCoverOn: false,
@@ -9092,7 +9160,13 @@
       function parseLrcText(lrc) {
         const out = [];
         const lines = String(lrc || "").split(/\r?\n/);
+        let tagOffsetSec = 0;
         for (const raw of lines) {
+          const om = raw.match(/^\[offset:\s*([+-]?\d+)\s*\]$/i);
+          if (om) {
+            tagOffsetSec = (Number(om[1]) || 0) / 1000;
+            continue;
+          }
           const matches = Array.from(raw.matchAll(/\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g));
           if (!matches.length) continue;
           const text = raw.replace(/\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g, "").trim();
@@ -9101,12 +9175,64 @@
             const sec = Number(m[2]) || 0;
             const fracRaw = m[3] || "0";
             const frac = Number(fracRaw) / (fracRaw.length === 3 ? 1000 : (fracRaw.length === 2 ? 100 : 10));
-            const t = min * 60 + sec + frac;
+            const t = Math.max(0, min * 60 + sec + frac - tagOffsetSec);
             if (text) out.push({ time: t, text });
           }
         }
         out.sort((a, b) => a.time - b.time);
         return out;
+      }
+
+      function hasMyanmarLyrics(lines) {
+        if (!Array.isArray(lines) || !lines.length) return false;
+        let myCount = 0;
+        const lim = Math.min(lines.length, 16);
+        for (let i = 0; i < lim; i++) {
+          if (/[\u1000-\u109F]/.test(lines[i].text || "")) myCount += 1;
+        }
+        return myCount >= 2;
+      }
+
+      function readSavedLrcOffset(key) {
+        if (!key) return null;
+        try {
+          const map = JSON.parse(localStorage.getItem(LRC_OFFSETS_KEY) || "{}");
+          if (map && typeof map[key] === "number" && Number.isFinite(map[key])) {
+            return map[key];
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function writeSavedLrcOffset(key, val) {
+        if (!key) return;
+        try {
+          const map = JSON.parse(localStorage.getItem(LRC_OFFSETS_KEY) || "{}") || {};
+          map[key] = Number(val) || 0;
+          const keys = Object.keys(map);
+          if (keys.length > 80) {
+            keys.slice(0, keys.length - 80).forEach((k) => delete map[k]);
+          }
+          localStorage.setItem(LRC_OFFSETS_KEY, JSON.stringify(map));
+        } catch (_) {}
+      }
+
+      function updateLrcSyncLabel() {
+        const el = $("lrcSyncValBtn");
+        if (!el) return;
+        const v = Math.round((Number(state.lrcOffset) || 0) * 100) / 100;
+        const sign = v > 0 ? "+" : "";
+        el.textContent = `Sync ${sign}${v.toFixed(1)}s`;
+      }
+
+      function initLrcOffsetForCurrentTrack() {
+        const isMy = hasMyanmarLyrics(state.lrcLines);
+        // Burmese YouTube audio/MVs typically trail LRCLIB studio timing slightly
+        const defOff = isMy ? -0.7 : 0;
+        state.lrcDefaultOffset = defOff;
+        const saved = readSavedLrcOffset(state.lrcTrackKey);
+        state.lrcOffset = saved !== null ? saved : defOff;
+        updateLrcSyncLabel();
       }
 
       function getCurrentPlaybackSec() {
@@ -9204,7 +9330,10 @@
         state.lrcActiveIdx = -1;
 
         if (state.lrcLines.length) {
-          $("lrcBadge").textContent = "Live Synced Lyrics · Tap line to seek";
+          $("lrcSearchBox").classList.add("hidden");
+          $("lrcSyncCtrl").classList.remove("hidden");
+          initLrcOffsetForCurrentTrack();
+          $("lrcBadge").textContent = "Live Synced Lyrics";
           const frag = document.createDocumentFragment();
           state.lrcLines.forEach((ln, idx) => {
             const div = document.createElement("div");
@@ -9213,18 +9342,22 @@
             div.textContent = ln.text;
             div.addEventListener("click", () => {
               haptic("light");
-              seekCurrentPlayback(ln.time);
-              updateActiveLyricHighlight(ln.time + 0.05);
+              const targetAudioSec = Math.max(0, ln.time - (Number(state.lrcOffset) || 0));
+              seekCurrentPlayback(targetAudioSec);
+              updateActiveLyricHighlight(targetAudioSec + 0.05);
             });
             frag.appendChild(div);
           });
           body.appendChild(frag);
+          updateActiveLyricHighlight();
           startLyricsSyncPoll();
           return;
         }
 
         stopLyricsSyncPoll();
+        $("lrcSyncCtrl").classList.add("hidden");
         if (state.lrcPlain) {
+          $("lrcSearchBox").classList.add("hidden");
           $("lrcBadge").textContent = "Plain Lyrics";
           const p = document.createElement("div");
           p.className = "lrc-plain";
@@ -9258,10 +9391,11 @@
 
       function updateActiveLyricHighlight(curSec) {
         if (!state.lrcLines.length) return;
-        const t = curSec !== undefined ? curSec : getCurrentPlaybackSec();
+        const rawT = curSec !== undefined ? curSec : getCurrentPlaybackSec();
+        const t = rawT + (Number(state.lrcOffset) || 0);
         let activeIdx = -1;
         for (let i = 0; i < state.lrcLines.length; i++) {
-          if (state.lrcLines[i].time <= t + 0.22) activeIdx = i;
+          if (state.lrcLines[i].time <= t) activeIdx = i;
           else break;
         }
         if (activeIdx === state.lrcActiveIdx) return;
@@ -9318,6 +9452,8 @@
 
       async function loadLyricsIntoSheet(title, artist, durSec) {
         $("lrcBody").innerHTML = "";
+        $("lrcSearchBox").classList.add("hidden");
+        $("lrcSyncCtrl").classList.add("hidden");
         $("lrcLoading").classList.remove("hidden");
         state.lrcLines = [];
         state.lrcPlain = "";
@@ -9345,7 +9481,8 @@
         $("lrcTrackTitle").textContent = cleaned.title || "Lyrics";
         $("lrcTrackArtist").textContent = cleaned.artist || "";
         $("lrcQueryInput").value = [cleaned.artist, cleaned.title].filter(Boolean).join(" ").trim();
-        $("lrcSearchBox").classList.remove("hidden");
+        $("lrcSearchBox").classList.add("hidden");
+        $("lrcSyncCtrl").classList.add("hidden");
         document.body.classList.add("lyrics-open");
         if ($("mpLyricsBtn")) $("mpLyricsBtn").classList.add("active");
         $("lyricsSheet").classList.add("open");
@@ -9927,6 +10064,31 @@
         $("lyricsSheetCloseBtn").addEventListener("click", closeLyricsSheet);
         $("lyricsSheet").addEventListener("click", (e) => {
           if (e.target === $("lyricsSheet")) closeLyricsSheet();
+        });
+        $("lrcSlowBtn").addEventListener("click", () => {
+          haptic("light");
+          state.lrcOffset = Math.max(-15, Math.round(((Number(state.lrcOffset) || 0) - 0.5) * 10) / 10);
+          writeSavedLrcOffset(state.lrcTrackKey, state.lrcOffset);
+          updateLrcSyncLabel();
+          state.lrcActiveIdx = -2;
+          updateActiveLyricHighlight();
+        });
+        $("lrcFastBtn").addEventListener("click", () => {
+          haptic("light");
+          state.lrcOffset = Math.min(15, Math.round(((Number(state.lrcOffset) || 0) + 0.5) * 10) / 10);
+          writeSavedLrcOffset(state.lrcTrackKey, state.lrcOffset);
+          updateLrcSyncLabel();
+          state.lrcActiveIdx = -2;
+          updateActiveLyricHighlight();
+        });
+        $("lrcSyncValBtn").addEventListener("click", () => {
+          haptic("light");
+          state.lrcOffset = state.lrcDefaultOffset || 0;
+          writeSavedLrcOffset(state.lrcTrackKey, state.lrcOffset);
+          updateLrcSyncLabel();
+          state.lrcActiveIdx = -2;
+          updateActiveLyricHighlight();
+          showToast(`Sync Offset reset (${state.lrcOffset.toFixed(1)}s)`);
         });
         $("lrcRetryBtn").addEventListener("click", () => {
           const q = $("lrcQueryInput").value.trim();
