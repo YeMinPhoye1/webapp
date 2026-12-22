@@ -1761,12 +1761,19 @@ def _fetch_web_stats_sync() -> dict:
             )
 
         ev_rows = conn.execute(
-            "SELECT ts, vid, kind, detail, device FROM web_recent_events ORDER BY id DESC LIMIT 40"
+            """
+            SELECT e.ts, e.vid, e.kind, e.detail, e.device, COALESCE(p.handle, '') AS handle
+            FROM web_recent_events e
+            LEFT JOIN web_profiles p ON p.pid = e.vid
+            ORDER BY e.id DESC
+            LIMIT 40
+            """
         ).fetchall()
         recent_activity = [
             {
                 "ts": int(r["ts"]),
                 "vid": str(r["vid"])[-6:],
+                "handle": str(r["handle"] or "").strip(),
                 "kind": r["kind"],
                 "detail": r["detail"],
                 "device": r["device"],
@@ -1874,6 +1881,18 @@ def _profile_load_sync(pid: str):
         "data": data,
         "updated_at": int(row["updated_at"] or 0),
     }
+
+
+def _lookup_profile_handle_sync(pid: str) -> str:
+    if not pid:
+        return ""
+    with _DB_LOCK:
+        conn = _get_web_db()
+        row = conn.execute(
+            "SELECT handle FROM web_profiles WHERE pid = ?",
+            (pid,),
+        ).fetchone()
+    return str(row["handle"] or "").strip() if row else ""
 
 
 def _profile_save_sync(pid: str, data: dict) -> int:
@@ -3156,7 +3175,18 @@ async def handle_public_feedback(request: web.Request) -> web.Response:
     else:
         source = "web"
         vid = _resolve_pid_from_request(request, body)
-        sender_name = f"Web #{vid[-6:]}" if vid else "Web Visitor"
+        web_handle = ""
+        if vid:
+            try:
+                web_handle = await asyncio.get_running_loop().run_in_executor(
+                    None, _lookup_profile_handle_sync, vid
+                )
+            except Exception:
+                web_handle = ""
+        if web_handle:
+            sender_name = f"@{web_handle}"
+        else:
+            sender_name = f"Web #{vid[-6:]}" if vid else "Web Visitor"
         sender_id = vid[-12:] if vid else ""
 
     loop = asyncio.get_running_loop()

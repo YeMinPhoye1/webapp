@@ -9734,11 +9734,15 @@
               const pillCls = kind === "play" ? "ok" : (kind === "search" ? "" : "warn");
               const pillTxt = kind === "play" ? "Play" : (kind === "search" ? "Search" : "Visit");
               const titleTxt = ev.detail || (kind === "visit" ? "Opened Website" : pillTxt);
-              const subTxt = `#${ev.vid || "anon"} · ${ev.device || "Web"} · ${fmtEpochShort(ev.ts)}`;
+              const handleTxt = String(ev.handle || "").trim().replace(/^@+/, "");
+              const actorHtml = handleTxt
+                ? `<span style="color:var(--accent);font-weight:650;">@${escHtml(handleTxt)}</span>`
+                : `#${escHtml(ev.vid || "anon")}`;
+              const subHtml = `${actorHtml} · ${escHtml(ev.device || "Web")} · ${escHtml(fmtEpochShort(ev.ts))}`;
               r.innerHTML = `
                 <div class="owner-row-main">
                   <div class="owner-row-title">${escHtml(titleTxt)}</div>
-                  <div class="owner-row-sub">${escHtml(subTxt)}</div>
+                  <div class="owner-row-sub">${subHtml}</div>
                 </div>
                 <span class="owner-pill ${pillCls}">${pillTxt}</span>
               `;
