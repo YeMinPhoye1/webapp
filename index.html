@@ -2550,6 +2550,17 @@
       scroll-behavior: smooth;
     }
 
+    #lyricsSheet .lrc-actions {display:flex;flex-wrap:wrap;gap:7px;margin:3px 0 8px}
+    #lyricsSheet .lrc-actions button {min-height:32px;padding:5px 11px;font-size:11.5px;line-height:1.75}
+    #lyricsSheet #lrcMyOnly[aria-pressed=true] {background:var(--accent);color:#06212d}
+    #lyricsSheet #lrcCopyBtn:disabled {opacity:.46;cursor:default}
+    #lyricsSheet #lrcBody {min-height:42px;overscroll-behavior:contain}
+    #lyricsSheet .sheet {overflow-y:auto}
+    #lyricsSheet #lrcBody .empty-state {font-size:12.5px;line-height:1.9;padding:12px 4px}
+    #lyricsSheet #lrcBody .empty-state button {white-space:normal;line-height:1.7}
+    #lyricsSheet #lrcLoading {padding:12px!important}
+    #lyricsSheet #lrcSearchBox input {min-width:0}
+    @media(max-height:620px){#lyricsSheet #lrcBody {min-height:110px}#lyricsSheet .sheet>* {flex-shrink:0}}
     .lrc-top-bar {
       display: flex;
       align-items: center;
@@ -3989,6 +4000,36 @@
     }
     @media(prefers-reduced-motion:reduce){#mainApp #pasteUrlBtn[data-phase=pending]::before{animation:none}}
   </style>
+<style>
+    #cloudAccountSheet .sheet {background:var(--glass-sheet);max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+    html:not(.light) #cloudAccountSheet .sheet {background-color:rgba(17,30,49,.98)!important}
+    html.light #cloudAccountSheet .sheet {background-color:rgba(245,251,254,.98)!important}
+    #tgPair {border:1px solid var(--border-strong);border-radius:18px;background:rgba(60,180,195,.085);padding:13px;margin:10px 0 14px;font-size:12.5px;line-height:1.85}
+    #tgPairTitle {font-size:14px;font-weight:750;color:var(--text-1);overflow-wrap:anywhere}
+    #tgPair p {margin:6px 0 10px;color:var(--text-2)}
+    #tgPair .chip-btn {display:inline-flex;align-items:center;justify-content:center;text-decoration:none;line-height:1.7;padding:7px 12px;min-height:40px;gap:7px;font-size:12px}
+    #tgPair .pair-row {display:flex;gap:8px;flex-wrap:wrap}
+    #matchPanel {display:flex;align-items:center;gap:13px;padding:10px 12px;margin:12px 0;background:var(--glass-bg-soft);border:1px solid var(--border);border-radius:15px;font-size:12px}
+    #pairMark {font:24px/1.4 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;flex-shrink:0;white-space:nowrap}
+    #tgPair :is(#requestPair,#pairRetry) {width:100%;min-height:46px;font-size:14px;font-weight:750;border-radius:14px}
+    #requestPair[aria-disabled=true] {opacity:.55;pointer-events:none}
+    #linkNote:not(:empty) {margin-top:10px;font-size:12px;color:var(--text-2);text-align:center}
+    #cloudLegacy {font-size:12px;color:var(--text-2);line-height:1.8}
+    #cloudLegacy summary {cursor:pointer;padding:9px 0;font-weight:650}
+    #profileHandle {font-size:12.5px;color:var(--text-2);overflow-wrap:anywhere}
+    #userPillText {overflow:hidden;text-overflow:ellipsis}
+    #tgPairTitle,#webCloudTitle,#userPillText {unicode-bidi:plaintext}
+    #tgPairTitle {font-size:16px}
+    #tgPair .pair-row button {flex:1 1 auto}
+    #tgPair #pairImport {width:100%}
+    @media(max-width:340px){#matchPanel{padding:8px;gap:8px}#pairMark{font-size:21px}#tgPair {padding:10px}}
+
+    #tgPair #pairStatus:not(:empty) {margin-top:9px;font-weight:650}
+    #tgPair #pairImportArea {border-top:1px solid var(--border-strong);margin-top:12px;padding-top:5px}
+    #tgPair .hidden,#tgPair .chip-btn.hidden,#cloudLegacy.hidden,#showOldHandle.hidden {display:none!important}
+    #webCloudTitle {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #webCloudActionLbl {flex-shrink:0}
+</style>
 </head>
 <body>
   <div id="liquidBg" class="liquid-bg" aria-hidden="true">
@@ -4607,11 +4648,11 @@
           <div style="min-width:0;flex:1;">
             <div style="font-size:13px;font-weight:700;display:flex;align-items:center;">
               <span class="cloud-status-dot"></span>
-              <span id="webCloudTitle">Cloud Auto-Backup</span>
+              <span id="webCloudTitle">ဒီစက်ရဲ့ Library</span>
             </div>
             <div id="webCloudSub" style="font-size:11.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Storage ပျက်သွားလည်း အလိုအလျောက် ပြန်တင်ပေးမယ်</div>
           </div>
-          <span id="webCloudActionLbl" class="chip-btn primary" style="padding:5px 11px;font-size:11.5px;pointer-events:none;">Cloud ID</span>
+          <span id="webCloudActionLbl" class="chip-btn primary" style="padding:5px 11px;font-size:11.5px;pointer-events:none;">ချိတ်မယ်</span>
         </div>
       </div>
 
@@ -4970,8 +5011,13 @@
         </button>
       </div>
 
+      <div class="lrc-actions">
+        <button type="button" id="lrcMyOnly" class="chip-btn" aria-pressed="false">မြန်မာစာပဲ</button>
+        <button type="button" id="lrcChooseFile" class="chip-btn">+ LRC / TXT ဖွင့်မယ်</button>
+        <input type="file" accept=".lrc,.txt" id="lrcLocalFile" hidden />
+      </div>
       <div id="lrcSearchBox" class="input-card hidden" style="margin-bottom:8px;">
-        <input id="lrcQueryInput" class="text-input" type="text" autocomplete="off" placeholder="သီချင်းနာမည် သို့ Artist ပြင်ရှာပါ..." style="padding:7px 8px;font-size:13px;" />
+        <input id="lrcQueryInput" class="text-input" type="text" autocomplete="off" placeholder="အဆိုတော် - သီချင်းနာမည်" aria-label="အဆိုတော် - သီချင်းနာမည်" style="padding:7px 8px;font-size:13px;" />
         <button id="lrcRetryBtn" class="chip-btn primary" type="button" style="padding:6px 11px;font-size:11.5px;">ရှာမယ်</button>
       </div>
 
@@ -5154,16 +5200,46 @@
       <div class="sheet-handle"></div>
       <div class="row-between" style="margin-bottom:8px;">
         <div style="min-width:0;flex:1;">
-          <div id="cloudStatusBadge" class="handoff-badge">Auto Cloud Backup · Active</div>
-          <div style="font-size:16px;font-weight:700;">Cloud Backup &amp; Restore</div>
+          <div id="cloudStatusBadge" class="handoff-badge">MM Video Saver</div>
+          <div style="font-size:16px;font-weight:700;" id="cloudSheetTitle">Telegram Library</div>
         </div>
-        <button id="cloudSheetCloseBtn" class="icon-btn" type="button">
+        <button id="cloudSheetCloseBtn" aria-label="ပိတ်မယ်" class="icon-btn" type="button">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
-      <div style="font-size:12px;color:var(--text-2);line-height:1.55;margin-bottom:10px;">
-        Saved Tracks၊ Folders နဲ့ History တွေကို <b>Browser Vault + VPS Cloud</b> ထဲ အလိုအလျောက် Backup သိမ်းထားပေးပါတယ်။ Storage ရှင်းမိရင် အလိုအလျောက် ပြန်တင်ပေးပြီး၊ Cookie ပါဖျက်ပစ် (သို့) ဖုန်း/Browser အသစ်ပြောင်းသုံးရင်တော့ အောက်က <b>Cloud ID + PIN</b> နဲ့ ချက်ချင်း ပြန်ဆွဲယူနိုင်ပါတယ်။
-      </div>
+      <section id="tgPair" aria-labelledby="tgPairTitle">
+        <div id="tgPairTitle" dir="auto">သီချင်းစာရင်း ချိတ်မယ်</div>
+        <div id="pairIntro">
+          <p>Bot နဲ့ Mini App မှာ သိမ်းထားတဲ့ သီချင်းနဲ့ Folder တွေကို ဒီမှာလည်း သုံးနိုင်မယ်။</p>
+          <div id="matchPanel" class="hidden">
+            <span id="pairMark" dir="ltr"></span>
+            <span>Bot မှာ ဒီပုံနှစ်ခု တူမှ<br><b>အတည်ပြုမယ်</b> ကို နှိပ်ပါ။</span>
+          </div>
+          <a class="chip-btn primary" id="requestPair" target="_blank" rel="noopener noreferrer" aria-disabled="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="m21 3-7 18-4-7-7-4 18-7Zm0 0L10 14"/></svg>
+            <span id="pairLinkLabel">Telegram နဲ့ ချိတ်မယ်</span>
+          </a>
+          <button class="chip-btn primary hidden" id="pairRetry" type="button">ပြန်ချိတ်မယ်</button>
+          <div id="linkNote" role="status" aria-live="polite"></div>
+        </div>
+        <div id="pairActive" class="hidden">
+          <div id="profileHandle" dir="ltr"></div>
+          <p id="pairInfo"></p>
+          <div class="pair-row">
+            <button type="button" id="pairSync" class="chip-btn primary">ပြန်စစ်မယ်</button>
+            <button type="button" id="pairRevoke" class="chip-btn hidden">Web စက်အားလုံး ဖြုတ်မယ်</button>
+            <button type="button" id="pairExit" class="chip-btn">ဒီစက်ဖြုတ်မယ်</button>
+          </div>
+          <div id="pairImportArea"><p id="importLabel"></p>
+            <button type="button" id="pairImport" class="chip-btn">Library ထဲ ပေါင်းမယ်</button>
+          </div>
+        </div>
+        <div id="pairStatus" role="status"></div>
+      </section>
+      <details id="cloudLegacy">
+        <summary>အရင် Cloud စာရင်း ပြန်ယူရန်</summary>
+        <p style="margin-bottom:10px">Cloud ID နဲ့ PIN ကို အရင်က သုံးခဲ့ရင် ဒီမှာ ပြန်ထည့်နိုင်ပါတယ်။ Telegram နဲ့ ချိတ်တဲ့အခါ ID နဲ့ PIN ထည့်စရာ မလိုပါ။</p>
+        <button type="button" id="showOldHandle" class="chip-btn hidden" style="margin-bottom:10px">အရင် Cloud ID ကြည့်မယ်</button>
       <div class="field-group" style="margin-top:0;">
         <input id="cloudHandleInput" class="field-input" type="text" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cloud ID (ဥပမာ — yemin01 · ၃–၂၄ လုံး)" />
         <input id="cloudPinInput" class="field-input" type="password" maxlength="20" autocomplete="off" placeholder="PIN / Password (အနည်းဆုံး ၄ လုံး)" />
@@ -5178,8 +5254,9 @@
         </button>
       </div>
       <div id="cloudFootNote" style="font-size:11px;color:var(--text-3);margin-top:10px;text-align:center;">
-        Anonymous Device Vault · Zero Personal Data Collected
+        ဒီစက်ရဲ့ အရန်စာရင်း
       </div>
+      </details>
     </div>
   </div>
 
@@ -6064,6 +6141,7 @@
             if (data.title && (!item.title || item.title === item.url)) {
               item.title = data.title;
               $("miniPlayerTitle").textContent = data.title;
+              if($("lyricsSheet").classList.contains("open")&&lyricIdentity(item)!==state.lrcTrackKey)openLyricsSheet(true);
             }
             if (data.thumb && !item.thumb) {
               item.thumb = data.thumb;
@@ -6345,7 +6423,7 @@
 
       // Only the exact Library row explicitly selected by the listener may be repaired.
       function sourceLocation(t) {
-        if (isWebMode && state.favorites.includes(t)) return {key:WEB_FAVS_KEY, index:state.favorites.indexOf(t)};
+        if ((isWebMode||peer.account) && state.favorites.includes(t)) return {key:WEB_FAVS_KEY, index:state.favorites.indexOf(t)};
         for (const folder of state.folders) {
           if (Array.isArray(folder.items) && folder.items.includes(t)) {
             return {key:FOLDERS_KEY, folderId:folder.id, index:folder.items.indexOf(t)};
@@ -6356,7 +6434,8 @@
       function saveSourceChoice(t, loc, hit) {
         const originalKey = sourceKey(t);
         try {
-          const data = JSON.parse(localStorage.getItem(loc.key));
+          if (peer.account && !sourceLocation(t)) return false;
+          const data = peer.account ? (loc.key===WEB_FAVS_KEY ? peer.data.favorites : peer.data.folders) : JSON.parse(localStorage.getItem(loc.key));
           const rows = loc.key === WEB_FAVS_KEY ? data : data.find(f=>f.id===loc.folderId).items;
           const row = rows[loc.index];
           if (!row || sourceKey(row) !== originalKey) return false;
@@ -6368,11 +6447,11 @@
           };
           Object.assign(row,patch);
           delete row._resolvedYtHit;
-          localStorage.setItem(loc.key,JSON.stringify(data));
+          if (!peer.account) localStorage.setItem(loc.key,JSON.stringify(data));
           sessionSources.delete(originalKey);
           Object.assign(t,patch);
           delete t._resolvedYtHit;
-          if (isWebMode) scheduleCloudBackup();
+          if (peer.account) queuePeer();else if (isWebMode) scheduleCloudBackup();
           return true;
         } catch (_) { return false; }
       }
@@ -6667,6 +6746,7 @@
         if (window.__lgSyncNav) window.__lgSyncNav(false);
         if (window.__lgSyncSegs) requestAnimationFrame(() => window.__lgSyncSegs(true));
         if (tab === "library") {
+          if(peer.account||!isWebMode) syncPeer();
           loadFavorites();
         }
       }
@@ -7045,7 +7125,7 @@
           (extractYoutubeId(url) || new URL(url).hostname);
         $("previewAuthor").textContent=current.author || current.duration || (initial ? "အချက်အလက် ရယူနေပါတယ်…" : "လင့်ခ်ထည့်ထားပြီးပါပြီ");
         $("ytSummaryBtn").classList.toggle("hidden",!current.is_youtube);
-        if (!same) $("previewFavBtn").classList.toggle("active-heart",isWebMode && readWebFavs().some(x=>x && x.url===url));
+        if (!same) $("previewFavBtn").classList.toggle("active-heart",(isWebMode||peer.account) && readWebFavs().some(x=>x && x.url===url));
         $("previewFavBtn").disabled=initial;
         $("previewCardBtn").disabled=initial;
         const wrap=$("previewThumbWrap");
@@ -7075,6 +7155,7 @@
           if (!playing.title || playing.title===url || playing.title===previous?.title) {
             playing.title=current.title || url; playing.channel=current.author || ""; playing.thumb=current.thumb || playing.thumb;
             $("miniPlayerTitle").textContent=playing.title;
+            if($("lyricsSheet").classList.contains("open")&&lyricIdentity(playing)!==state.lrcTrackKey)openLyricsSheet(true);
             updateMediaSession(playing);
           }
         }
@@ -7298,7 +7379,7 @@
           },
           14500
         );
-        if (pub && pub.ok && Array.isArray(pub.items) && pub.items.length) return pub;
+        if (pub && pub.ok && Array.isArray(pub.items) && rankMusic(pub.items,q,state.searchMode).length) return pub;
 
         if (version!==searchVersion) return null;
         // 2) By Lyrics mode on Web without public VPS API -> direct Telegram Bot handoff card
@@ -7360,8 +7441,8 @@
         }
       }
       async function searchCurrent(q,version) {
-        if (q.length < 2) {
-          showToast("အနည်းဆုံး စာလုံး ၂ လုံး ရိုက်ပါ");
+        if (!q) {
+          showToast("ရှာချင်တဲ့ နာမည် ရိုက်ပါ");
           return;
         }
         pushRecentSearch(q, state.searchMode);
@@ -7380,7 +7461,7 @@
         if (isWebMode) {
           data = await runSearchWeb(q,version);
         } else if (state.searchMode !== "lyrics") {
-          // Use Official-First VPS search for Tracks & Artist so Official MV / VEVO / Topic always rank #1
+          // Prefer VPS name matches, with authenticated search as fallback
           const pub = await fetchJsonWithTimeout(
             "/api/public/search",
             {
@@ -7391,7 +7472,7 @@
             10000
           );
           if (version!==searchVersion) return;
-          if (pub && pub.ok && Array.isArray(pub.items) && pub.items.length) {
+          if (pub && pub.ok && Array.isArray(pub.items) && rankMusic(pub.items,q,state.searchMode).length) {
             data = pub;
           } else {
             data = await api("/api/search", { query: q, type: state.searchMode });
@@ -7439,7 +7520,7 @@
           $("searchHintBanner").classList.remove("hidden");
         }
 
-        const items = data.items || [];
+        const items = rankMusic(data.items,q,state.searchMode);
         if (!items.length) {
           $("searchEmpty").textContent = "ကိုက်ညီတဲ့ သီချင်း ရှာမတွေ့ပါ။ တခြားစာလုံးနဲ့ ပြန်ရှာကြည့်ပါ။";
           $("searchEmpty").classList.remove("hidden");
@@ -7988,6 +8069,7 @@
 
       // ---- Tab 4: Library (Server in TG Mode, LocalStorage in Web Mode) ----
       function readWebFavs() {
+        if(peer.account) return peer.data.favorites.slice();
         try {
           const arr = JSON.parse(localStorage.getItem(WEB_FAVS_KEY) || "[]");
           return Array.isArray(arr) ? arr : [];
@@ -7997,6 +8079,10 @@
       }
 
       function writeWebFavs(arr) {
+        if(peer.account){
+          if(arr.length>200){showToast("Telegram Library မှာ သီချင်း ၂၀၀ ပြည့်နေပါတယ်။");return false;}
+          peer.data.favorites=arr;state.favorites=arr;queuePeer();return true;
+        }
         try { localStorage.setItem(WEB_FAVS_KEY, JSON.stringify(arr.slice(0, 100))); }
         catch (_) {showToast("Browser ထဲ သိမ်းမရပါ။ Storage နေရာလွတ် စစ်ပေးပါ။");return false;}
         if (isWebMode && !state.cloudHydrating) scheduleCloudBackup();
@@ -8016,7 +8102,7 @@
         const version=++favoriteVersion;
         $("favEmpty").classList.add("hidden");
         loadFoldersFromStorage();
-        if (isWebMode) {
+        if (isWebMode || peer.account) {
           state.favorites = readWebFavs();
           $("statFavorites").textContent = state.favorites.length;
         } else {
@@ -8072,7 +8158,7 @@
             </div>
             <div class="track-info">
               <div class="track-title">${escHtml(it.title)}</div>
-              <div class="track-meta">${escHtml(it.channel ? (it.channel + (it.duration ? " · " + it.duration : "")) : (it.duration || (isWebMode ? "Saved in Browser" : "Saved Track")))}</div>
+              <div class="track-meta">${escHtml(it.channel ? (it.channel + (it.duration ? " · " + it.duration : "")) : (it.duration || (peer.account ? "Telegram Library" : isWebMode ? "Saved in Browser" : "Saved Track")))}</div>
             </div>
             <div class="track-actions">
               ${hasPreview ? `<button class="preview-play-btn fav-play${isPlayingThis ? " playing" : ""}" type="button" title="Play">${isPlayingThis ? PAUSE_ICON_SVG : PLAY_ICON_SVG}</button>` : ""}
@@ -8093,7 +8179,7 @@
               startQueuePlayback(items, idx, pBtn);
             });
           }
-          if (hasPreview && (isWebMode || curFolder)) {
+          if (hasPreview && (isWebMode || peer.account || curFolder)) {
             const edit=document.createElement("button");
             edit.className="source-edit";
             edit.type="button";
@@ -8127,9 +8213,10 @@
               loadFavorites();
               return;
             }
-            if (isWebMode) {
+            if (isWebMode || peer.account) {
               const next = readWebFavs().filter((x) => x.id !== it.id);
               if (!writeWebFavs(next)) return;
+              if (peer.account && !await flushPeer())return;
               showToast("Playlist ထဲမှ ဖျက်လိုက်ပါပြီ");
               loadFavorites();
             } else {
@@ -8148,7 +8235,9 @@
 
       async function saveFavorite(url, title, thumb, webPayload, extraMeta) {
         haptic("light");
-        if (isWebMode) {
+        if (peer.ready) await peer.ready;
+        if (peer.conflict) {showToast("Library မှာ Refresh အရင်နှိပ်ပါ။");return false;}
+        if (isWebMode || peer.account) {
           const meta = extraMeta || {};
           const favs = readWebFavs();
           const key = webPayload || url || title;
@@ -8173,9 +8262,10 @@
             if (meta.channel && !existing.channel) existing.channel = meta.channel;
             if (!writeWebFavs(favs)) return false;
           }
+          if (peer.account && !await flushPeer()) return false;
           const exists = !!existing;
           $("statFavorites").textContent = favs.length;
-          showToast(exists ? "Library ထဲမှာ ရှိပြီးသားပါ" : "Browser Library ထဲ သိမ်းလိုက်ပါပြီ");
+          showToast(exists ? "Library ထဲမှာ ရှိပြီးသားပါ" : peer.account ? "Telegram Library ထဲ သိမ်းပြီးပါပြီ" : "Browser Library ထဲ သိမ်းလိုက်ပါပြီ");
           return true;
         }
         const r = await api("/api/favorites/add", { url, title: title || "" });
@@ -8563,8 +8653,8 @@
         if (!state.sheetTrack) return;
         const t = state.sheetTrack;
         closeTrackSheet();
-        await saveFavorite(t.url, t.title, t.thumb || "", t.webPayload || t.url, { previewUrl: t.previewUrl || "", isItunes: !!t.isItunes, channel: t.channel || "", duration: t.duration || "", sourceKind:t.sourceKind || "" });
-        openFolderPicker([t]);
+        const saved=await saveFavorite(t.url, t.title, t.thumb || "", t.webPayload || t.url, { previewUrl: t.previewUrl || "", isItunes: !!t.isItunes, channel: t.channel || "", duration: t.duration || "", sourceKind:t.sourceKind || "" });
+        if(saved)openFolderPicker([t]);
       });
 
       ["cardTitle", "cardArtist", "cardLyrics"].forEach((id) => {
@@ -8610,8 +8700,9 @@
         }
       });
 
-      $("refreshFavBtn").addEventListener("click", () => {
+      $("refreshFavBtn").addEventListener("click", async () => {
         haptic("light");
+        await syncPeer(true);
         loadFavorites();
       });
 
@@ -8662,6 +8753,8 @@
             state.vaultPending=false;
             if (state.deferredSave) {state.deferredSave=false;scheduleCloudBackup();}
           });
+          peer.ready=syncPeer();
+          peer.ready.then(resumeLink);
           checkWebOwnerSession();
 
           try {
@@ -8698,6 +8791,7 @@
         }
 
         state.me = data;
+        peer.ready=syncPeer();
         state.channelUrl = data.channel_url || state.channelUrl;
         $("userPillText").textContent = data.first_name || "Connected";
         $("statDownloads").textContent = data.downloads || 0;
@@ -9097,7 +9191,7 @@
 
       function pushRecentSearch(query, mode) {
         const q = String(query || "").trim();
-        if (q.length < 2) return;
+        if (!q) return;
         const list = readJsonArray(RECENT_SEARCH_KEY).filter(
           (x) => String(x.q || "").toLowerCase() !== q.toLowerCase()
         );
@@ -9508,6 +9602,7 @@
 
       // ---- 4B. Custom Playlist Folders ----
       function loadFoldersFromStorage() {
+        if(peer.account) {state.folders=peer.data.folders;return;}
         let raw = null;
         try { raw = localStorage.getItem(FOLDERS_KEY); } catch (_) {}
         if (!raw) {
@@ -9527,6 +9622,7 @@
       }
 
       function saveFoldersToStorage() {
+        if(peer.account) {peer.data.folders=state.folders;queuePeer();return;}
         try { localStorage.setItem(FOLDERS_KEY, JSON.stringify(state.folders.slice(0, 30))); } catch (_) {}
         if (isWebMode && !state.cloudHydrating) scheduleCloudBackup();
       }
@@ -9560,7 +9656,12 @@
             added += 1;
           }
         });
-        folder.items = folder.items.slice(0, 120);
+        if(peer.account && folder.items.length>150){
+          folder.items.splice(0,added);
+          showToast("Folder တစ်ခုကို ၁၅၀ ပုဒ်အထိ သိမ်းနိုင်ပါတယ်။");
+          return 0;
+        }
+        if(!peer.account)folder.items = folder.items.slice(0,120);
         saveFoldersToStorage();
         return added;
       }
@@ -9675,7 +9776,7 @@
               return;
             }
             const added = addTracksToFolder(f.id, state.folderPickerTracks);
-            if (isWebMode && state.folderPickerTracks.length > 0) {
+            if ((isWebMode||peer.account) && state.folderPickerTracks.length > 0) {
               const favs = readWebFavs();
               state.folderPickerTracks.forEach((t) => {
                 const n = normalizeTrackObj(t);
@@ -9811,7 +9912,7 @@
         loadFoldersFromStorage();
         const folder = createCustomFolder(pl.name) || state.folders[0];
         const added = addTracksToFolder(folder.id, pl.items);
-        if (isWebMode) {
+        if (isWebMode||peer.account) {
           const favs = readWebFavs();
           pl.items.forEach((t) => {
             const k = t.webPayload || t.url || t.title;
@@ -10135,6 +10236,47 @@
       // FEATURE PACK 1, 2 & OWNER DASHBOARD
       // ================================================================
 
+      // Keep the provider's ordering only within the same name-match tier.
+      function rankMusic(items,query,mode) {
+        if (!Array.isArray(items)) return [];
+        if (mode==="lyrics") return items;
+        const q=textKey(query);
+        if (!q) return [];
+        const artist=s=>textKey(String(s||"").trim().replace(/(?:\s*[-–—]?\s*(?:\btopic|\bofficial(?: artist channel)?|vevo))+$/i,""));
+        const clean=s=>textKey(String(s||"").replace(/\s*[\[(|•-]*\s*\b(?:official(?: music video| mv| audio| video| visualizer| lyric video)?|music video|lyric video|audio|lyrics|mv)\b\s*[\])]*\s*$/i,""));
+        const phrase=s=>(" "+s+" ").includes(" "+q+" ");
+        const all=s=>q.split(" ").every(t=>s.split(" ").includes(t));
+        const burmese=s=>/[\u1000-\u109f]/.test(q)&&s.replaceAll(" ","").includes(q.replaceAll(" ",""));
+        function tier(it) {
+          const t=String(it.title||""), c=artist(it.channel||it.artist);
+          const parts=t.split(/\s+[-–—|:]\s+|[–—|]/), names=[c];
+          const last=parts[parts.length-1];
+          if (parts.length>1) names.push(artist(parts[0]),...parts[0].split(/\s+(?:feat\.?|ft\.?|featuring|x|&)\s+|,\s*/i).map(artist));
+          if (mode==="artist") {
+            if (c===q) return 6;
+            if (names.includes(q)||(parts.length>1&&clean(last)===q)) return 5;
+            if (names.some(phrase)) return 3;
+            if (names.some(all)) return 2;
+            return names.some(burmese)?1:0;
+          }
+          const whole=textKey(t), titles=[clean(t),whole];
+          if (parts.length>1) {
+            titles.push(clean(parts.slice(1).join(" ")));
+            if (artist(last)===c) titles.push(clean(parts[0]));
+          }
+          if (titles.includes(q)) return 6;
+          if (c===q || names.includes(q)) return 4;
+          if (parts.length>1 && artist(parts[0])===c && phrase(c) && !phrase(titles[2])) return 0;
+          if (titles.some(phrase)) return 5;
+          if (all(whole)) return 4;
+          if (c===q || all(whole+" "+c)) return 3;
+          return burmese(whole)?2:0;
+        }
+        const rows=items.filter(Boolean).map(it=>({it,k:tier(it)}));
+        const min=mode==="artist" && rows.some(r=>r.k>=5)?5:1;
+        return rows.filter(r=>r.k>=min).sort((a,b)=>b.k-a.k).map(r=>r.it);
+      }
+
       function rankOfficialSearchItems(items, query, mode) {
         if (!Array.isArray(items) || items.length < 2 || mode === "lyrics") return items || [];
         const qLow = String(query || "").toLowerCase();
@@ -10189,8 +10331,8 @@
             if (generic.test(a)) {
               a = left;
               t = right;
-            } else if (aNorm && (lNorm === aNorm || aNorm.includes(lNorm) || lNorm.includes(aNorm))) {
-              a = left.length >= a.length ? left : a;
+            } else if (aNorm && lNorm === aNorm) {
+              a = left;
               t = right;
             }
           }
@@ -10729,7 +10871,7 @@
       function initLrcOffsetForCurrentTrack() {
         const isMy = hasMyanmarLyrics(state.lrcLines);
         // Burmese YouTube audio/MVs typically trail LRCLIB studio timing slightly
-        const defOff = isMy ? -0.7 : 0;
+        const defOff = isMy && state.lyricSource==="lrclib" ? -0.7 : 0;
         state.lrcDefaultOffset = defOff;
         const saved = readSavedLrcOffset(state.lrcTrackKey);
         state.lrcOffset = saved !== null ? saved : defOff;
@@ -10764,64 +10906,66 @@
         }
       }
 
-      async function fetchSyncedLyrics(rawTitle, rawArtist, durationSec) {
-        const cleaned = cleanTrackMeta(rawTitle, rawArtist);
-        const pub = await fetchJsonWithTimeout(
-          "/api/public/lyrics-sync",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ title: cleaned.title, artist: cleaned.artist, duration: Math.round(durationSec || 0) }),
-          },
-          9000
-        );
-        if (pub && pub.ok) return pub;
+      $("miniPlayerThumb").addEventListener("error",e=>{
+        if(e.target.tagName==="IMG"&&e.target.parentNode===$("miniPlayerThumb")) $("miniPlayerThumb").textContent="♫";
+      },true);
+      const lyricHasMy=v=>/[\u1000-\u109f\uaa60-\uaa7f\ua9e0-\ua9ff]/.test(v||"");
+      function lyricIdentity(item) {
+        if(!item)return "";
+        const m=cleanTrackMeta(item.title,item.channel||item.author||"");
+        return JSON.stringify([extractYoutubeId(item.url)||item.url||"",_normCmp(m.artist),_normCmp(m.title)]);
+      }
+      const myLyricsOnly=new Set(), localLyrics=new Map();
+      function checkedLyrics(row,meta,duration,vid,myOnly) {
+        if(!row||typeof row!=="object"||row.instrumental===true||row.ok===false)return null;
+        const video=row.source==="video-my"&&vid&&row.videoId===vid;
+        if(row.source==="video-my"&&!video)return null;
+        const wantA=_normCmp(meta.artist),wantT=_normCmp(meta.title);
+        const gotA=artistKey(row.artistName).replace(/\s/g,"");
+        if(!video&&(!wantA||!wantT||gotA!==wantA||_normCmp(row.trackName)!==wantT))return null;
+        if(video&&(_normCmp(row.trackName)!==wantT||_normCmp(row.artistName)!==wantA))return null;
+        const n=Number(row.duration)||0;
+        if(n&&duration&&Math.abs(n-duration)>Math.min(18,Math.max(8,duration*.06)))return null;
+        const get=v=>typeof v==="string"&&v.length<=250000?v.trim():"";
+        let synced=get(row.syncedLyrics),plain=get(row.plainLyrics);
+        const lines=synced?parseLrcText(synced):[];
+        if(!lines.length)synced="";
+        const mySync=lines.some(l=>lyricHasMy(l.text)),myText=lyricHasMy(plain);
+        if(myOnly||video||mySync||myText){
+          if(!mySync)synced="";
+          if(!myText)plain="";
+        }
+        if(!plain&&!synced)return null;
+        return {ok:true,artistName:meta.artist,trackName:meta.title,plainLyrics:plain,syncedLyrics:synced,
+          source:video?"video-my":"lrclib",hasMy:myText||mySync,delta:n&&duration?Math.abs(n-duration):9999};
+      }
 
-        const pickHit = (arr) => {
-          if (!Array.isArray(arr) || !arr.length) return null;
-          const synced = arr.filter((x) => x && x.syncedLyrics);
-          const plain = arr.filter((x) => x && x.plainLyrics);
-          if (synced.length) {
-            if (durationSec >= 20) synced.sort((a, b) => Math.abs((a.duration || 0) - durationSec) - Math.abs((b.duration || 0) - durationSec));
-            return synced[0];
-          }
-          if (plain.length) {
-            if (durationSec >= 20) plain.sort((a, b) => Math.abs((a.duration || 0) - durationSec) - Math.abs((b.duration || 0) - durationSec));
-            return plain[0];
-          }
-          return null;
-        };
-
-        try {
-          let best = null;
-          if (cleaned.artist && cleaned.title) {
-            const p = new URLSearchParams({ track_name: cleaned.title, artist_name: cleaned.artist });
-            if (durationSec >= 20 && durationSec <= 1200) p.set("duration", String(Math.round(durationSec)));
-            const g = await fetchJsonWithTimeout("https://lrclib.net/api/get?" + p.toString(), {}, 6000);
-            if (g && (g.syncedLyrics || g.plainLyrics)) best = g;
-          }
-          if (!best || !best.syncedLyrics) {
-            const q = [cleaned.artist, cleaned.title].filter(Boolean).join(" ").trim();
-            if (q) {
-              const hit = pickHit(await fetchJsonWithTimeout("https://lrclib.net/api/search?q=" + encodeURIComponent(q), {}, 6000));
-              if (hit && (!best || hit.syncedLyrics)) best = hit;
-            }
-          }
-          if ((!best || !best.syncedLyrics) && cleaned.artist && cleaned.title && cleaned.title.length >= 2) {
-            const hit = pickHit(await fetchJsonWithTimeout("https://lrclib.net/api/search?q=" + encodeURIComponent(cleaned.title), {}, 6000));
-            if (hit && (!best || hit.syncedLyrics)) best = hit;
-          }
-          if (best) {
-            return {
-              ok: true,
-              trackName: best.trackName || cleaned.title,
-              artistName: best.artistName || cleaned.artist,
-              syncedLyrics: best.syncedLyrics || "",
-              plainLyrics: best.plainLyrics || "",
-            };
-          }
-        } catch (_) {}
-        return { ok: false, error: "Synced lyrics မတွေ့ပါ" };
+      async function fetchSyncedLyrics(rawTitle,rawArtist,durationSec,track,strict=false) {
+        const meta=cleanTrackMeta(rawTitle,rawArtist);
+        const vid=extractYoutubeId(track?.url||"")||"";
+        const duration=Math.round(Number(durationSec)||trackSeconds(track||{})||0);
+        const myOnly=!!(strict||lyricHasMy(meta.artist+meta.title));
+        const none={ok:false,error:"ကိုက်ညီတဲ့ စာသား မတွေ့သေးပါ။"};
+        if(!meta.title||(!vid&&!meta.artist))return none;
+        const check=row=>checkedLyrics(row,meta,duration,vid,myOnly);
+        const pub=await fetchJsonWithTimeout("/api/public/lyrics-sync",{
+          method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({title:meta.title,artist:meta.artist,duration,videoId:vid,myOnly})},11500);
+        const result=pub?.ok?check(pub):null;
+        if(result)return result;
+        if(pub?.code==="NO_VERIFIED_LYRICS"||!meta.artist)return none;
+        // Older VPS builds could send a same-title recording from a different singer.
+        // Only query the catalog with both fields and recheck the actual response.
+        const p=new URLSearchParams({track_name:meta.title,artist_name:meta.artist});
+        const exact=new URLSearchParams(p);
+        if(duration>0)exact.set("duration",String(duration));
+        const [one,rows]=await Promise.all([
+          fetchJsonWithTimeout("https://lrclib.net/api/get?"+exact,{},4400),
+          fetchJsonWithTimeout("https://lrclib.net/api/search?"+p,{},4400)
+        ]);
+        const valid=[one,...(Array.isArray(rows)?rows.slice(0,50):[])].map(check).filter(Boolean);
+        valid.sort((a,b)=>Number(b.hasMy)-Number(a.hasMy)||Number(!!b.syncedLyrics)-Number(!!a.syncedLyrics)||a.delta-b.delta);
+        return valid[0]||none;
       }
 
       function renderLyricsBody() {
@@ -10834,7 +10978,7 @@
           $("lrcSearchBox").classList.add("hidden");
           $("lrcSyncCtrl").classList.remove("hidden");
           initLrcOffsetForCurrentTrack();
-          $("lrcBadge").textContent = "Live Synced Lyrics";
+          $("lrcBadge").textContent = state.lyricSource==="local"?"LRC":state.lyricSource==="video-my"?"Video · မြန်မာ":"Live Synced Lyrics";
           const frag = document.createDocumentFragment();
           state.lrcLines.forEach((ln, idx) => {
             const div = document.createElement("div");
@@ -10859,7 +11003,7 @@
         $("lrcSyncCtrl").classList.add("hidden");
         if (state.lrcPlain) {
           $("lrcSearchBox").classList.add("hidden");
-          $("lrcBadge").textContent = "Plain Lyrics";
+          $("lrcBadge").textContent = state.lyricSource==="local"?"TXT":"Plain Lyrics";
           const p = document.createElement("div");
           p.className = "lrc-plain";
           p.textContent = state.lrcPlain;
@@ -10867,12 +11011,12 @@
           return;
         }
 
-        $("lrcBadge").textContent = "Lyrics Not Found";
-        const box = document.createElement("div");
-        box.className = "empty-state";
-        box.style.padding = "18px 10px";
-        box.innerHTML =
-          '<div>ဒီသီချင်းအတွက် Live Synced Lyrics Database (LRCLIB) ထဲမှာ မရှိသေးပါဘူး။<br/><span style="font-size:12px;opacity:0.78;">မြန်မာသီချင်းအချို့က LRCLIB ထဲ မတင်ရသေးလို့ပါ — Bot Chat မှာ စာသားအပြည့်အစုံ တိုက်ရိုက်ရှာနိုင်ပါတယ်။</span></div>';
+        $("lrcBadge").textContent = "Lyrics";
+        const box=document.createElement("div");
+        box.className="empty-state";
+        const msg=document.createElement("div");
+        msg.textContent=(myLyricsOnly.has(state.lrcTrackKey)?"ဒီသီချင်းအတွက် မြန်မာစာသား မတွေ့သေးပါ။":"အဆိုတော်နဲ့ သီချင်းနာမည် ကိုက်ညီတဲ့ စာသား မတွေ့သေးပါ။")+" နာမည်ပြင်ရှာပါ သို့မဟုတ် ကိုယ့် LRC / TXT ဖိုင်ကို ဖွင့်ပါ။";
+        box.appendChild(msg);
         if (state.streamItem && state.streamItem.url) {
           const btn = document.createElement("button");
           btn.type = "button";
@@ -10953,58 +11097,94 @@
         });
       }
 
-      async function loadLyricsIntoSheet(title, artist, durSec) {
-        $("lrcBody").innerHTML = "";
+      function lyricTools(key) {
+        $("lrcMyOnly").setAttribute("aria-pressed",String(myLyricsOnly.has(key)));
+        $("lrcMyOnly").textContent=(myLyricsOnly.has(key)?"✓ ":"")+"မြန်မာစာပဲ";
+      }
+      function applyVerifiedLyrics(data) {
+        $("lrcLoading").classList.add("hidden");
+        state.lrcLines=data?.syncedLyrics?parseLrcText(data.syncedLyrics):[];
+        state.lrcPlain=data?.plainLyrics||state.lrcLines.map(l=>l.text).join("\n");
+        state.lyricSource=data?.source||"";
+        $("lrcCopyBtn").disabled=!state.lrcPlain;
+        renderLyricsBody();
+      }
+      async function loadLyricsIntoSheet(title,artist,durSec,manual=false) {
+        const item=state.streamItem, key=lyricIdentity(item);
+        if(!key)return;
+        const ticket=++lyricVersion, strict=myLyricsOnly.has(key);
+        stopLyricsSyncPoll();
+        state.lrcTrackKey=key;
+        state.lrcLines=[];state.lrcPlain="";state.lyricSource="";
+        $("lrcTrackTitle").textContent=title||"Lyrics";
+        $("lrcTrackArtist").textContent=artist||"";
+        $("lrcBody").replaceChildren();
+        $("lrcBadge").textContent="Lyrics";
         $("lrcSearchBox").classList.add("hidden");
         $("lrcSyncCtrl").classList.add("hidden");
         $("lrcLoading").classList.remove("hidden");
-        state.lrcLines = [];
-        state.lrcPlain = "";
-        const ticket=++lyricVersion;
-        const data = await fetchSyncedLyrics(title, artist, durSec).catch(()=>null);
-        if (ticket!==lyricVersion) return;
-        $("lrcLoading").classList.add("hidden");
-        if (data && data.ok) {
-          if (data.syncedLyrics) {
-            state.lrcLines = parseLrcText(data.syncedLyrics);
-          }
-          state.lrcPlain = data.plainLyrics || (state.lrcLines.map((x) => x.text).join("\n"));
-          if (data.trackName) $("lrcTrackTitle").textContent = data.trackName;
-          if (data.artistName) $("lrcTrackArtist").textContent = data.artistName;
+        $("lrcCopyBtn").disabled=true;
+        lyricTools(key);
+        const saved=localLyrics.get(key);
+        if(!manual&&saved&&(!strict||lyricHasMy(saved.plainLyrics+saved.syncedLyrics))){
+          applyVerifiedLyrics(saved);return;
         }
-        renderLyricsBody();
-      }
-
-      async function openLyricsSheet() {
-        const item = state.streamItem;
-        if (!item) {
-          showToast("သီချင်းတစ်ပုဒ် အရင်ဖွင့်ထားပေးပါ");
+        const data=await fetchSyncedLyrics(title,artist,durSec,manual?null:item,strict).catch(()=>null);
+        if(ticket!==lyricVersion)return;
+        if(key!==lyricIdentity(state.streamItem)){
+          if($("lyricsSheet").classList.contains("open")&&state.streamItem)openLyricsSheet(true);
           return;
         }
+        applyVerifiedLyrics(data?.ok?data:null);
+      }
+      async function openLyricsSheet(force=false) {
+        const item=state.streamItem;
+        if(!item){showToast("သီချင်းတစ်ပုဒ် အရင်ဖွင့်ထားပေးပါ");return;}
         haptic("light");
-        const cleaned = cleanTrackMeta(item.title, item.channel || item.author || "");
-        $("lrcTrackTitle").textContent = cleaned.title || "Lyrics";
-        $("lrcTrackArtist").textContent = cleaned.artist || "";
-        $("lrcQueryInput").value = [cleaned.artist, cleaned.title].filter(Boolean).join(" ").trim();
-        $("lrcSearchBox").classList.add("hidden");
-        $("lrcSyncCtrl").classList.add("hidden");
+        const cleaned=cleanTrackMeta(item.title,item.channel||item.author||"");
+        const key=lyricIdentity(item);
+        $("lrcQueryInput").value=[cleaned.artist,cleaned.title].filter(Boolean).join(" - ");
         document.body.classList.add("lyrics-open");
-        if ($("mpLyricsBtn")) $("mpLyricsBtn").classList.add("active");
+        $("mpLyricsBtn").classList.add("active");
         $("lyricsSheet").classList.add("open");
-        requestAnimationFrame(() => {
-          syncLyricsTopGap();
-          setTimeout(syncLyricsTopGap, 180);
-        });
-
-        const key = (item.url || item.title || "") + "::" + cleaned.title;
-        if (state.lrcTrackKey === key && (state.lrcLines.length || state.lrcPlain)) {
-          renderLyricsBody();
-          updateActiveLyricHighlight();
-          return;
+        requestAnimationFrame(()=>{syncLyricsTopGap();setTimeout(syncLyricsTopGap,180);});
+        lyricTools(key);
+        if(!force&&state.lrcTrackKey===key&&(state.lrcLines.length||state.lrcPlain)){
+          renderLyricsBody();updateActiveLyricHighlight();return;
         }
-        state.lrcTrackKey = key;
-        await loadLyricsIntoSheet(cleaned.title, cleaned.artist, getCurrentPlaybackDuration());
+        await loadLyricsIntoSheet(cleaned.title,cleaned.artist,getCurrentPlaybackDuration());
       }
+      $("lrcMyOnly").addEventListener("click",()=>{
+        const key=lyricIdentity(state.streamItem);
+        if(!key)return;
+        if(myLyricsOnly.has(key))myLyricsOnly.delete(key);else myLyricsOnly.add(key);
+        openLyricsSheet(true);
+      });
+      $("lrcChooseFile").addEventListener("click",()=>{
+        $("lrcLocalFile").dataset.key=lyricIdentity(state.streamItem);
+        $("lrcLocalFile").click();
+      });
+      $("lrcLocalFile").addEventListener("change",async e=>{
+        const f=e.target.files?.[0],key=e.target.dataset.key;
+        e.target.value="";
+        if(!f||!key||key!==lyricIdentity(state.streamItem))return;
+        if(f.size>256000||!/\.(lrc|txt)$/i.test(f.name)){showToast("LRC သို့မဟုတ် TXT ဖိုင် 250 KB အောက် ရွေးပါ။");return;}
+        let content;
+        try{content=(await f.text()).trim();}catch(_){showToast("ဖိုင်ဖတ်မရပါ။");return;}
+        if(!content||content.includes("\0")||content.includes("\uFFFD")){showToast("UTF-8 စာသားဖိုင် ရွေးပါ။");return;}
+        if(key!==lyricIdentity(state.streamItem)||!$("lyricsSheet").classList.contains("open"))return;
+        const timed=parseLrcText(content).length>0;
+        const data={source:"local",plainLyrics:timed?"":content,syncedLyrics:timed?content:""};
+        if(myLyricsOnly.has(key)&&!lyricHasMy(content)){showToast("ဒီဖိုင်မှာ မြန်မာစာ မတွေ့ပါ။");return;}
+        if(localLyrics.size>=12)localLyrics.delete(localLyrics.keys().next().value);
+        localLyrics.set(key,data);
+        ++lyricVersion;stopLyricsSyncPoll();
+        const m=cleanTrackMeta(state.streamItem.title,state.streamItem.channel||state.streamItem.author||"");
+        $("lrcTrackTitle").textContent=m.title;
+        $("lrcTrackArtist").textContent=m.artist;
+        state.lrcTrackKey=key;
+        applyVerifiedLyrics(data);
+      });
 
       // ---- 2. One-Tap Make Lyric Card ----
       async function openTrackInStudio(track, explicitLyrics) {
@@ -11031,8 +11211,12 @@
 
         if (!hasExplicit && cleaned.title) {
           showToast("Studio ထဲ ထည့်ပြီးပါပြီ — စာသား ရှာပေးနေပါတယ်...");
-          const lr = await fetchSyncedLyrics(cleaned.title, cleaned.artist, parseDurationToSec(track.duration || 0));
+          const key=lyricIdentity(track);
+          const saved=localLyrics.get(key);
+          const useLocal=saved&&(!myLyricsOnly.has(key)||lyricHasMy(saved.plainLyrics+saved.syncedLyrics));
+          const lr=useLocal?{ok:true,...saved}:await fetchSyncedLyrics(cleaned.title,cleaned.artist,trackSeconds(track),track,myLyricsOnly.has(key));
           if (ticket!==studioVersion || $("cardTitle").value!==cleaned.title || $("cardArtist").value!==(cleaned.artist || "")) return;
+          if (!lr?.ok && !$("cardLyrics").value.trim()) showToast("စာသားမှန် မတွေ့သေးပါ။ ကိုယ်တိုင် ထည့်နိုင်ပါတယ်။");
           if (lr && lr.ok && !$("cardLyrics").value.trim()) {
             const text = lr.plainLyrics || parseLrcText(lr.syncedLyrics || "").map((x) => x.text).join("\n");
             if (text) {
@@ -11510,7 +11694,7 @@
         $("mpCardBtn").addEventListener("click", () => {
           if (!state.streamItem) return;
           const prefLyrics = state.lrcPlain || (state.lrcLines.map((x) => x.text).join("\n"));
-          openTrackInStudio(state.streamItem, state.lrcTrackKey.startsWith(state.streamItem.url || state.streamItem.title || "__") ? prefLyrics : "");
+          openTrackInStudio(state.streamItem, state.lrcTrackKey===lyricIdentity(state.streamItem) ? prefLyrics : "");
         });
 
         document.querySelectorAll("#mpSpeedPills .mp-pill-btn").forEach((btn) => {
@@ -11602,8 +11786,17 @@
         $("lrcRetryBtn").addEventListener("click", () => {
           const q = $("lrcQueryInput").value.trim();
           if (!q) return;
-          state.lrcTrackKey = "manual::" + q;
-          loadLyricsIntoSheet(q, "", getCurrentPlaybackDuration());
+          const active=state.streamItem;
+          if(!active)return;
+          const meta=cleanTrackMeta(active.title,active.channel||active.author||"");
+          const parts=q.split(/\s+[-–—]\s+/);
+          const artist=parts.length>1?parts.shift().trim():meta.artist;
+          const title=parts.join(" - ").trim();
+          if(!artist||!title){showToast("အဆိုတော် - သီချင်းနာမည် ထည့်ပါ။");return;}
+          if(meta.artist&&_normCmp(artist)!==_normCmp(meta.artist)){
+            showToast("ဖွင့်ထားတဲ့ အဆိုတော်နဲ့ မတူပါ။");return;
+          }
+          loadLyricsIntoSheet(title,artist,getCurrentPlaybackDuration(),true);
         });
         $("lrcQueryInput").addEventListener("keydown", (e) => {
           if (e.key === "Enter") { e.preventDefault(); $("lrcRetryBtn").click(); }
@@ -11612,7 +11805,7 @@
           const text = state.lrcPlain || state.lrcLines.map((x) => x.text).join("\n");
           const item = state.streamItem || { title: $("lrcTrackTitle").textContent, channel: $("lrcTrackArtist").textContent };
           openTrackInStudio(
-            { title: $("lrcTrackTitle").textContent || item.title, channel: $("lrcTrackArtist").textContent || item.channel, thumb: item.thumb || "" },
+            { ...item, title: $("lrcTrackTitle").textContent || item.title, channel: $("lrcTrackArtist").textContent || item.channel, thumb: item.thumb || "" },
             text
           );
         });
@@ -11794,7 +11987,7 @@
       }
 
       function readLocalVaultSnapshot() {
-        const favs = readWebFavs();
+        const favs = legacyLibrary().favorites;
         let folders = [];
         try {
           const parsed = JSON.parse(localStorage.getItem(FOLDERS_KEY) || "[]");
@@ -11962,29 +12155,14 @@
       }
 
       function updateCloudCardUi() {
+        if (peer.account) {pairUi();return;}
         if (!isWebMode) return;
-        const tEl = $("webCloudTitle");
-        const sEl = $("webCloudSub");
-        const bEl = $("webCloudActionLbl");
-        const badgeEl = $("cloudStatusBadge");
-        const footEl = $("cloudFootNote");
-        if (state.webHandle) {
-          if (tEl) tEl.textContent = `Cloud ID · @${state.webHandle}`;
-          if (sEl) sEl.textContent = "Device ပြောင်း / Storage ရှင်းလည်း အချိန်မရွေး ပြန်ယူနိုင်ပါပြီ";
-          if (bEl) bEl.textContent = "Synced";
-          if (badgeEl) badgeEl.textContent = `Cloud Linked · @${state.webHandle}`;
-          if ($("cloudHandleInput") && !$("cloudHandleInput").value) $("cloudHandleInput").value = state.webHandle;
-        } else {
-          if (tEl) tEl.textContent = "Cloud Auto-Backup Active";
-          if (sEl) sEl.textContent = "Storage ပျက်သွားလည်း အလိုအလျောက် ပြန်တင်ပေးမယ်";
-          if (bEl) bEl.textContent = "Cloud ID";
-          if (badgeEl) badgeEl.textContent = "Auto Cloud Backup · Active";
-        }
-        if (footEl) {
-          const shortPid = state.webPid ? state.webPid.slice(-6) : "auto";
-          const savedTxt = state.cloudLastSavedAt ? ` · Last Sync ${fmtEpochShort(state.cloudLastSavedAt)}` : "";
-          footEl.textContent = `Vault #${shortPid}${savedTxt}`;
-        }
+        $("webCloudTitle").textContent="ဒီစက်ရဲ့ Library";
+        $("webCloudSub").textContent="Telegram နဲ့ သီချင်းစာရင်း ချိတ်ထားမယ်";
+        $("webCloudActionLbl").textContent="ချိတ်မယ်";
+        $("cloudStatusBadge").textContent="MM Video Saver";
+        $("showOldHandle").classList.toggle("hidden",!state.webHandle);
+        $("cloudFootNote").textContent=state.cloudLastSavedAt?"နောက်ဆုံးသိမ်းချိန် "+fmtEpochShort(state.cloudLastSavedAt):"ဒီစက်ရဲ့ အရန်စာရင်း";
       }
 
       async function saveVaultToCloudNow(silent) {
@@ -12181,16 +12359,352 @@
         trackWebEvent("visit", "home");
       }
 
+      // Linked data stays in memory. Anonymous Web backups never include Telegram lists.
+      const peer={account:"",name:"",handle:"",rev:0,data:null,tick:0,dirty:false,writing:null,epoch:0,status:"",timer:0,conflict:false};
+      function legacyLibrary(){
+        const read=k=>{try{const a=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(a)?a:[];}catch(_){return [];}};
+        return {favorites:isWebMode?read(WEB_FAVS_KEY):[],folders:read(FOLDERS_KEY)};
+      }
+      function mergePeer(current,other) {
+        const copy=JSON.parse(JSON.stringify(current));
+        const merge=(dst,items)=>{
+          const key=x=>extractYoutubeId(x.url)||x.url;
+          const have=new Set(dst.map(key));
+          for (const t of items) {
+            if (!t || typeof t.url!=="string" || !/^https?:\/\/\S+$/i.test(t.url)) throw Error("လင့်ခ်မပါတဲ့ သီချင်းကို မူရင်း Library မှာ အရင်ပြင်ပါ။");
+            if (!have.has(key(t))) {dst.push(t);have.add(key(t));}
+          }
+        };
+        merge(copy.favorites,other.favorites);
+        for (const f of other.folders) {
+          if (!Array.isArray(f?.items)) continue;
+          if (!f.items.length && ["fld_sad","fld_chill"].includes(f.id)) continue;
+          let dst=copy.folders.find(a=>a.id===f.id||a.name===f.name);
+          if (!dst) {dst={id:f.id,name:f.name,items:[]};copy.folders.push(dst);}
+          merge(dst.items,f.items);
+        }
+        if (copy.favorites.length>200||copy.folders.length>40||copy.folders.some(f=>f.items.length>150)) throw Error("စာရင်းကြီးလွန်းလို့ မပေါင်းရသေးပါ။ သီချင်း ၂၀၀၊ Folder ၄၀ အထိ သိမ်းနိုင်ပါတယ်။");
+        return copy;
+      }
+      async function peerCall(op,fields={}) {
+        const headers={"Content-Type":"application/json","X-MMVS-Library":"1"};
+        if (!isWebMode) headers["X-Telegram-Init-Data"]=initData;
+        const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),9500);
+        try {
+          const r=await fetch("/api/library",{method:"POST",headers,credentials:"same-origin",cache:"no-store",signal:ctl.signal,body:JSON.stringify({op,...fields})});
+          let payload=null;
+          try {payload=await r.json();}catch(_){}
+          return {...payload,ok:!!(r.ok&&payload?.ok),status:r.status};
+        } catch(_){return {ok:false,error:"လိုင်းမကောင်းသေးပါ။ ခဏနေ ပြန်စမ်းပါ။"};}
+        finally{clearTimeout(timer);}
+      }
+      function pairUi(note="") {
+        const linked=!!peer.account;
+        const label=peer.name||"Telegram";
+        $("pairStatus").textContent=note||peer.status;
+        $("pairActive").classList.toggle("hidden",!linked);
+        $("pairIntro").classList.toggle("hidden",linked||!isWebMode);
+        $("cloudLegacy").classList.toggle("hidden",linked||!isWebMode);
+        $("pairExit").classList.toggle("hidden",!isWebMode);
+        $("pairRevoke").classList.toggle("hidden",isWebMode);
+        $("tgPairTitle").textContent=linked?label:"သီချင်းစာရင်း ချိတ်မယ်";
+        if(!linked)$("profileHandle").textContent="";
+        if(!linked) return;
+        $("webCloudCard").classList.remove("hidden");
+        $("webCloudTitle").textContent=label;
+        if(!isWebMode)$("userPillText").textContent=label;
+        const handle=peer.handle!==label?peer.handle:"";
+        $("webCloudSub").textContent=peer.status||(handle?handle+" · ":"")+"Telegram Library";
+        $("profileHandle").textContent=handle;
+        $("webCloudActionLbl").textContent=peer.conflict?"ပြန်စစ်":peer.dirty?"Sync":peer.status?"စစ်မယ်":"ချိတ်ပြီး";
+        $("cloudStatusBadge").textContent="Telegram · ချိတ်ပြီး";
+        $("pairInfo").textContent=isWebMode?"ဒီမှာ သိမ်းတဲ့ သီချင်းနဲ့ Folder တွေကို Telegram Mini App မှာလည်း တွေ့နိုင်ပြီ။":"Browser မှာလည်း ဒီစာရင်းကို သုံးဖို့ mmvideosaver.online ကိုဖွင့်ပြီး Library ထဲက ချိတ်မယ် ကို နှိပ်ပါ။";
+        const src=legacyLibrary();
+        const has=src.favorites.length||src.folders.some(f=>f?.items?.length||!["fld_chill","fld_sad"].includes(f?.id));
+        $("pairImportArea").classList.toggle("hidden",!has);
+        $("importLabel").textContent=isWebMode?"အရင် Web Library က သီချင်း "+src.favorites.length+" ပုဒ်နဲ့ Folder တွေကို ဒီအကောင့်ထဲ ပေါင်းနိုင်ပါတယ်။ မူရင်း Web စာရင်းကို ဆက်ထားပေးမယ်။":"ဒီစက်ထဲက မူလ Folder တွေကို Telegram Library ထဲ ပေါင်းနိုင်ပါတယ်။";
+      }
+      function clearPeer(){
+        clearTimeout(peer.timer);
+        peer.epoch++;peer.tick++;
+        Object.assign(peer,{account:"",name:"",handle:"",rev:0,data:null,dirty:false,status:"",conflict:false});
+        state.activeFolderId="all";state.favorites=[];state.folders=[];
+        state.sheetTrack=null;state.folderPickerTracks=[];state.playQueue=[];
+        stopPreviewAudio();
+        $("folderPickerSheet").classList.remove("open");
+        $("folderPickerList").replaceChildren();
+        $("favList").replaceChildren();
+        $("previewFavBtn").classList.remove("active-heart");
+        $("cloudAccountSheet").classList.remove("open");
+        if (!isWebMode) $("webCloudCard").classList.add("hidden");
+        pairUi();updateCloudCardUi();loadFavorites();
+      }
+      function installPeer(res) {
+        if (!res?.ok||!res.linked||!res.account||!Array.isArray(res.data?.favorites)||!Array.isArray(res.data?.folders)) return false;
+        if(isWebMode&&!peer.account){peer.epoch++;forgetLink();}
+        if(peer.account!==res.account) state.activeFolderId="all";
+        Object.assign(peer,{account:res.account,name:res.name,handle:res.handle||"",rev:res.rev,data:res.data,dirty:false,status:"",conflict:false});
+        peer.base=JSON.parse(JSON.stringify(res.data));
+        state.folders=res.data.folders;
+        state.favorites=res.data.favorites;
+        if(state.currentMedia?.url) $("previewFavBtn").classList.toggle("active-heart",state.favorites.some(t=>t.url===state.currentMedia.url));
+        loadFavorites();pairUi();
+        return true;
+      }
+      async function syncPeer(manual=false) {
+        if(peer.writing) return peer.writing;
+        if(peer.dirty) {
+          if(!manual) return;
+          if(!peer.conflict) return flushPeer();
+          if(!confirm("တခြားစက်က စာရင်း ပြောင်းသွားပါတယ်။ ဒီစက်က မသိမ်းရသေးတဲ့ ပြင်ဆင်ချက်တွေ ပယ်ပြီး ဆာဗာစာရင်း ပြန်ယူမလား။"))return;
+        }
+        const epoch=++peer.epoch, tick=peer.tick;
+        const r=await peerCall("read");
+        if(epoch!==peer.epoch||tick!==peer.tick)return;
+        if(r.linked===false||(r.status===403||r.status===401)){
+          if(peer.account) {clearPeer();showToast("Telegram ချိတ်ဆက်မှု ပြတ်သွားပါတယ်။");}
+          return;
+        }
+        if(!r.ok||!r.linked){
+          if(peer.account){peer.status="ချိတ်ဆက်မရပါ။ ပြန်စစ်ပါ။";pairUi();}
+          return;
+        }
+        if(peer.account&&r.account!==peer.account) {location.reload();return;}
+        if(manual||peer.rev!==r.rev||!peer.account||peer.status||peer.name!==r.name||peer.handle!==(r.handle||"")) installPeer(r);
+        if(manual)pairUi("နောက်ဆုံးစာရင်း ရပါပြီ။");
+      }
+      // A second device may have edited the Library since the last refresh.
+      // Rebase new additions only. Deletions and edits always require a fresh revision.
+      function additionsOnly(prev,next){
+        if(!prev||JSON.stringify(prev.folders)!==JSON.stringify(next.folders))return null;
+        const additions=next.favorites.filter(x=>!prev.favorites.some(y=>x.id===y.id));
+        if(!additions.length || JSON.stringify(next.favorites.filter(t=>!additions.includes(t)))!==JSON.stringify(prev.favorites))return null;
+        return additions;
+      }
+      function queuePeer(){
+        peer.tick++;peer.dirty=true;
+        if(!peer.conflict)peer.status="သိမ်းနေပါတယ်…";
+        pairUi();clearTimeout(peer.timer);
+        peer.timer=setTimeout(flushPeer,60);
+      }
+      function flushPeer(){
+        clearTimeout(peer.timer);
+        if(peer.writing) return peer.writing;
+        if(!peer.account||peer.conflict) return Promise.resolve(false);
+        peer.writing=(async()=>{
+          let rebased=false;
+          while(peer.account&&peer.dirty){
+            const tick=peer.tick, account=peer.account;
+            const r=await peerCall("save",{account,rev:peer.rev,data:peer.data});
+            if(account!==peer.account) return false;
+            if(r.status===409&&!rebased&&tick===peer.tick) {
+              const added=additionsOnly(peer.base,peer.data);
+              if(added) {
+                const latest=await peerCall("read");
+                if(latest.ok&&latest.linked&&latest.account===account&&peer.account===account&&tick===peer.tick) {
+                  const fresh=latest.data.favorites;
+                  const key=t=>extractYoutubeId(t.url)||t.url;
+                  const extra=added.filter(t=>!fresh.some(u=>key(t)===key(u)));
+                  if(extra.length+fresh.length<=200){
+                    peer.data={...latest.data,favorites:[...extra,...fresh]};peer.rev=latest.rev;
+                    rebased=true;continue;
+                  }
+                }
+              }
+            }
+            if(!r.ok || r.account!==account){
+              if(r.status===401||r.status===403){clearPeer();showToast("Telegram ပြန်ချိတ်ပါ။");return false;}
+              peer.status=r.error||"မသိမ်းရသေးပါ။ Refresh နှိပ်ပါ။";
+              peer.conflict=[409,422].includes(r.status);
+              pairUi();showToast(peer.status);return false;
+            }
+            if(!r.data || !Array.isArray(r.data.favorites) || !Array.isArray(r.data.folders)){
+              peer.status="စာရင်း ပြန်စစ်ပါ။";pairUi();return false;
+            }
+            peer.rev=r.rev;peer.base=r.data;
+            if(tick===peer.tick)installPeer(r);
+          }
+          return true;
+        })().finally(()=>{peer.writing=null;});
+        return peer.writing;
+      }
+      // Only the short-lived public request reference crosses into Telegram.
+      // The browser proof and the established Library session stay in HttpOnly cookies.
+      const pairKey="mmvs_in_progress";
+      let pendingLink=null;
+      function forgetLink(cancel=false){
+        const link=pendingLink;
+        pendingLink=null;
+        clearTimeout(link?.timer);
+        try{sessionStorage.removeItem(pairKey);}catch(_){}
+        $("requestPair").removeAttribute("href");
+        $("requestPair").setAttribute("aria-disabled","true");
+        $("matchPanel").classList.add("hidden");
+        $("pairMark").textContent="";
+        $("linkNote").textContent="";
+        if(cancel&&link?.ref) void peerCall("cancel",{ref:link.ref});
+      }
+      function retryLink(msg){
+        forgetLink();
+        $("linkNote").textContent=msg;
+        $("requestPair").classList.add("hidden");
+        $("pairRetry").classList.remove("hidden");
+      }
+      function showLink(link){
+        const bot=String(state.botUsername||"").replace(/^@/,"");
+        const username=/^[A-Za-z0-9_]{5,32}$/.test(bot)?bot:"mm_videosaver_bot";
+        $("requestPair").href="https://t.me/"+username+"?start=pair_"+link.ref;
+        $("requestPair").setAttribute("aria-disabled","false");
+        $("matchPanel").classList.remove("hidden");
+        $("pairMark").textContent=link.mark;
+        $("linkNote").textContent=link.opened?"Telegram မှာ အတည်ပြုပြီးရင် ဒီစာမျက်နှာကို ပြန်လာပါ။":"Start ပေါ်လာရင် နှိပ်ပါ။ လင့်ခ်သက်တမ်း ၅ မိနစ်ပါ။";
+        $("pairLinkLabel").textContent=link.opened?"Telegram ပြန်ဖွင့်မယ်":"Telegram နဲ့ ချိတ်မယ်";
+      }
+      function waitForLink(link){
+        clearTimeout(link.timer);
+        const left=link.until-Date.now();
+        link.timer=setTimeout(()=>pollLink(link),link.opened?Math.min(2000,left):left);
+      }
+      async function pollLink(link){
+        if(!link||link!==pendingLink||peer.account||link.busy||!link.ref)return;
+        clearTimeout(link.timer);
+        const expired="လင့်ခ်သက်တမ်း ကုန်သွားပြီ။ ပြန်ချိတ်ပါ။";
+        if(Date.now()>=link.until){retryLink(expired);return;}
+        if(!link.opened||document.hidden)return;
+        link.busy=true;
+        let r=await peerCall("poll",{ref:link.ref});
+        if(link!==pendingLink)return;
+        if(r.linked&&r.ok){
+          const verify=await peerCall("read");
+          if(link!==pendingLink)return;
+          if(verify.ok&&verify.account===r.account&&installPeer(verify)){
+            $("cloudPinInput").value="";
+            $("cloudHandleInput").value="";
+            pairUi("ချိတ်ပြီးပါပြီ။");
+            haptic("ok");
+            return;
+          }
+          if(verify.ok){retryLink("Browser မှာ Cookie ခွင့်ပြုပြီး ပြန်ချိတ်ပါ။");return;}
+          r=verify;
+        }
+        link.busy=false;
+        if(r.state==="denied"){retryLink("Telegram မှာ ချိတ်ဆက်မှု ပယ်ဖျက်ထားပါတယ်။");return;}
+        if(r.state==="expired"||r.state==="cancelled"){retryLink(expired);return;}
+        if(!r.ok&&r.status>=400&&r.status<500){
+          retryLink(r.error||"ချိတ်လို့ မရသေးပါ။ ခဏနေ ပြန်စမ်းပါ။");return;
+        }
+        $("linkNote").textContent=!r.ok?"လိုင်းပြန်ရရင် အလိုအလျောက် ထပ်စစ်မယ်။":
+          r.state==="prompted"?"Telegram မှာ အတည်ပြုဖို့ စောင့်နေပါတယ်။":"Telegram မှာ Start ပေါ်လာရင် နှိပ်ပြီး အတည်ပြုပါ။";
+        waitForLink(link);
+      }
+      async function prepareLink(saved=null){
+        if(!isWebMode||peer.account||pendingLink)return;
+        const link=pendingLink={};
+        $("requestPair").classList.remove("hidden");
+        $("pairRetry").classList.add("hidden");
+        $("pairLinkLabel").textContent="ပြင်ဆင်နေပါတယ်…";
+        $("linkNote").textContent="";
+        if(saved){
+          Object.assign(link,{ref:saved.ref,mark:saved.mark,until:saved.until,opened:true});
+          showLink(link);
+          return pollLink(link);
+        }
+        const r=await peerCall("begin");
+        if(link!==pendingLink)return;
+        if(r.ok&&r.linked&&installPeer(r))return;
+        if(!r.ok||!/^[A-Za-z0-9_-]{24}$/.test(r.ref)||!r.mark||!r.ttl){
+          retryLink(r.error||"Telegram ချိတ်လို့ မရသေးပါ။ ခဏနေ ပြန်စမ်းပါ။");return;
+        }
+        Object.assign(link,{ref:r.ref,mark:r.mark,until:Date.now()+Number(r.ttl)*1000,opened:false});
+        showLink(link);
+        waitForLink(link);
+      }
+      function resumeLink(){
+        if(!isWebMode||peer.account||pendingLink)return;
+        let s;
+        try{s=JSON.parse(sessionStorage.getItem(pairKey));}catch(_){}
+        if(!s||!/^[A-Za-z0-9_-]{24}$/.test(s.ref)||typeof s.mark!=="string"||!(s.until>Date.now()))return;
+        $("cloudAccountSheet").classList.add("open");
+        prepareLink(s);
+      }
+      function wirePair(){
+        $("requestPair").onclick=e=>{
+          const link=pendingLink;
+          if(!link?.ref||link.until<=Date.now()){
+            e.preventDefault();retryLink("လင့်ခ်သက်တမ်း ကုန်သွားပြီ။ ပြန်ချိတ်ပါ။");return;
+          }
+          link.opened=true;
+          const {ref,mark,until}=link;
+          try{sessionStorage.setItem(pairKey,JSON.stringify({ref,mark,until}));}catch(_){}
+          showLink(link);
+          waitForLink(link);
+        };
+        $("pairRetry").onclick=()=>prepareLink();
+        window.addEventListener("focus",()=>pollLink(pendingLink));
+        $("pairRevoke").onclick=async()=>{
+          if(isWebMode||!peer.account||!confirm("ဒီအကောင့်နဲ့ ချိတ်ထားတဲ့ Web စက်အားလုံး ဖြုတ်မလား။ သိမ်းထားတဲ့ သီချင်းတွေ မပျက်ပါ။"))return;
+          $("pairRevoke").disabled=true;
+          const r=await peerCall("revoke");
+          $("pairRevoke").disabled=false;
+          pairUi(r.ok?"Web စက်အားလုံး ဖြုတ်ပြီးပါပြီ။":"ဖြုတ်မရသေးပါ။ ပြန်စမ်းပါ။");
+        };
+        $("pairExit").onclick=async()=>{
+          if(!isWebMode||!peer.account)return;
+          if(peer.writing)await peer.writing;
+          if(peer.dirty&&!confirm("မသိမ်းရသေးတဲ့ ပြင်ဆင်ချက်တွေ ပယ်ပြီး ချိတ်ဆက်မှု ဖြုတ်မလား။"))return;
+          const r=await peerCall("exit");
+          if(r.ok&&r.linked===false){clearPeer();location.reload();}
+          else pairUi("ဖြုတ်မရသေးပါ။ ပြန်စမ်းပါ။");
+        };
+        $("pairImport").onclick=async()=>{
+          if(!peer.account||peer.dirty)return;
+          if(!confirm("မူလစာရင်းကို "+peer.name+" ရဲ့ Telegram Library ထဲ ပေါင်းမလား။")) return;
+          try {
+            const account=peer.account;
+            if(state.vaultReady) await state.vaultReady;
+            if(account!==peer.account||peer.dirty)return;
+            peer.data=mergePeer(peer.data,legacyLibrary());
+            state.folders=peer.data.folders;state.favorites=peer.data.favorites;
+            queuePeer();
+            if(await flushPeer())pairUi("မူလစာရင်းနဲ့ ပေါင်းပြီးပါပြီ။");
+          }catch(e){pairUi(e.message);}
+        };
+        $("pairSync").onclick=()=>syncPeer(true);
+        window.addEventListener("beforeunload",e=>{if(peer.dirty){e.preventDefault();e.returnValue="";}});
+        $("webCloudCard").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("webCloudCard").click();}});
+        const check=()=>{
+          if(document.hidden)return;
+          if(peer.account)syncPeer();
+          else if(pendingLink)pollLink(pendingLink);
+        };
+        document.addEventListener("visibilitychange",check);
+        window.addEventListener("pageshow",check);
+        window.addEventListener("online",()=>{if(peer.account&&peer.dirty&&!peer.conflict)flushPeer();else check();});
+        setInterval(()=>{if(state.currentTab==="library")check();},18000);
+        pairUi();
+      }
+
       function wireWebCloudSheet() {
         const card = $("webCloudCard");
         const sheet = $("cloudAccountSheet");
         if (!card || !sheet) return;
 
-        const closeCloud = () => sheet.classList.remove("open");
+        const closeCloud = () => {
+          sheet.classList.remove("open");
+          $("cloudLegacy").open=false;
+          $("cloudHandleInput").value="";
+          $("cloudPinInput").value="";
+          if(pendingLink)forgetLink(true);
+        };
+        $("showOldHandle").onclick=()=>{
+          $("cloudHandleInput").value=state.webHandle||"";
+          $("cloudHandleInput").focus();
+        };
         card.addEventListener("click", () => {
           haptic("light");
-          updateCloudCardUi();
-          sheet.classList.add("open");
+          updateCloudCardUi(); pairUi();
+          sheet.classList.add("open");sheet.querySelector(".sheet").scrollTop=0;
+          if(isWebMode&&!peer.account)prepareLink();
         });
         $("cloudSheetCloseBtn").addEventListener("click", closeCloud);
         sheet.addEventListener("click", (e) => {
@@ -12231,11 +12745,7 @@
               persistLocalMirrorLayers(readLocalVaultSnapshot());
               $("cloudPinInput").value = "";
               closeCloud();
-              showToast(
-                res.mode === "restored"
-                  ? `@${res.handle} မှ သိမ်းထားသမျှ ပြန်ဆွဲတင်ပြီးပါပြီ!`
-                  : `Cloud ID @${res.handle} ချိတ်ဆက်သိမ်းဆည်းပြီးပါပြီ!`
-              );
+              showToast(res.mode==="restored"?"အရင်စာရင်း ပြန်ယူပြီးပါပြီ။":"Cloud ထဲ သိမ်းပြီးပါပြီ။");
             } else {
               showToast((res && res.error) || "Cloud ID ချိတ်ဆက်မရပါ");
             }
@@ -12413,6 +12923,7 @@
       }
 
       wireWebCloudSheet();
+      wirePair();
       function wireFeedbackControls() {
         const sheet = $("feedbackSheet");
         if (!sheet) return;
