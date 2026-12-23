@@ -10,9 +10,16 @@
   <meta name="copyright" content="© 2026 Ye Min Phoye. All Rights Reserved." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&display=swap" />
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&display=swap" />
   <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22%2338bdf8%22/%3E%3Cstop%20offset=%2252%25%22%20stop-color=%22%236366f1%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22%23c084fc%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22bg%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22%230b1730%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22%23171236%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x=%222%22%20y=%222%22%20width=%2260%22%20height=%2260%22%20rx=%2216%22%20fill=%22url%28%23bg%29%22%20stroke=%22url%28%23g%29%22%20stroke-width=%223.5%22/%3E%3Cpath%20d=%22M32%2016v22m0%200-10-10m10%2010%2010-10%22%20fill=%22none%22%20stroke=%22%23ffffff%22%20stroke-width=%225%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M18%2047h28%22%20fill=%22none%22%20stroke=%22url%28%23g%29%22%20stroke-width=%225%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E" />
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    let mmResumeTelegram=false;
+    try {mmResumeTelegram=!!sessionStorage.getItem("__telegram__initParams");} catch (_) {}
+    if (mmResumeTelegram || /(?:[?#&])tgWebApp(?:Data|Version|Platform|ThemeParams)=/.test(location.hash+location.search) ||
+        window.TelegramWebviewProxy || window.external?.notify || window.webkit?.messageHandlers?.performAction) {
+      document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');
+    }
+  </script>
   <style>
     :root {
       color-scheme: dark;
@@ -3940,6 +3947,47 @@
       #favList .source-edit {min-height:28px}
       #sourceQuery {font-size:16px}
     }
+    #mainApp #pasteUrlBtn {
+      min-width:104px;min-height:44px;padding:6px 10px;font-size:13px;line-height:1.85;
+      justify-content:center;touch-action:manipulation;white-space:nowrap;
+    }
+    #mainApp .input-card #pasteUrlBtn[data-phase=pending]::before {
+      display:inline-block!important;content:"";width:13px;height:13px;box-sizing:border-box;
+      border-radius:50%;border:2px solid currentColor;border-right-color:transparent;
+      background:none;mask:none;-webkit-mask:none;animation:spin .8s linear infinite;
+    }
+    #mainApp .input-card #pasteUrlBtn[data-phase=done]::before {
+      display:inline-block!important;content:"✓";height:auto;width:auto;background:none;
+      mask:none;-webkit-mask:none;font-size:14px;line-height:1;
+    }
+    #mainApp #pasteUrlBtn[data-phase=retry] {background:#ffdd9f;color:#41250c}
+    #inspectLoading {padding:9px 13px;border-radius:14px;line-height:1.8;font-size:13px;color:var(--text-2)}
+    #inspectLoading:not([data-phase=pending]) .spinner {display:none}
+    #inspectLoading:is([data-phase=invalid],[data-phase=retry]) {border-color:#dea5539c}
+    #previewCard :is(#previewFavBtn,#previewCardBtn):disabled {opacity:.54}
+    #previewTitle {overflow-wrap:anywhere}
+    .preview-thumb-wrap.mm-unavailable {
+      background:radial-gradient(ellipse at 16% 5%,#2ebaa647,transparent 78%),linear-gradient(135deg,#204057,#36305b);
+      color:#c9f9ee;
+    }
+    .preview-thumb-wrap.mm-unavailable img {display:none}
+    .preview-thumb-wrap.mm-unavailable::before {
+      content:""; width:29%; aspect-ratio:1;
+      background:currentColor; clip-path:polygon(17% 4%,95% 50%,17% 96%);
+      opacity:.8
+    }
+    @media(max-width:375px){
+      #previewThumbWrap {width:64px;height:55px}
+      #previewCard .preview-head {padding:10px;gap:9px}
+    }
+    #clipDurationNote {font-size:12px;line-height:1.8;color:var(--text-2);margin-bottom:8px}
+    #clipStartRange,#clipEndRange {touch-action:pan-y}
+    @media(max-width:420px){
+      #mainApp #pasteUrlBtn {min-width:94px;padding:6px 7px;font-size:12px}
+      #mainApp #clearUrlBtn {width:32px}
+      .clip-preset-row {flex-wrap:wrap}
+    }
+    @media(prefers-reduced-motion:reduce){#mainApp #pasteUrlBtn[data-phase=pending]::before{animation:none}}
   </style>
 </head>
 <body>
@@ -4144,7 +4192,7 @@
         <span class="input-icon">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
         </span>
-        <input id="urlInput" aria-label="ဗီဒီယို သို့မဟုတ် သီချင်းလင့်ခ်" class="text-input" type="text" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="လင့်ခ်ထည့်ပါ" enterkeyhint="go" />
+        <input id="urlInput" aria-describedby="inspectMessage" aria-label="ဗီဒီယို သို့မဟုတ် သီချင်းလင့်ခ်" class="text-input" type="text" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="လင့်ခ်ထည့်ပါ" enterkeyhint="go" />
         <button id="clearUrlBtn" aria-label="လင့်ခ်ဖျက်မယ်" class="icon-btn hidden" type="button" title="Clear">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
@@ -4261,9 +4309,9 @@
         </div>
       </div>
 
-      <div id="inspectLoading" class="subtle-card hidden" style="display:flex;align-items:center;gap:10px;">
+      <div id="inspectLoading" role="status" aria-live="polite" class="subtle-card hidden" style="display:flex;align-items:center;gap:10px;">
         <span class="spinner"></span>
-        <span style="color:var(--text-2);font-size:13px;">Link အချက်အလက် စစ်ဆေးနေပါတယ်...</span>
+        <span id="inspectMessage"></span>
       </div>
 
       <div id="previewCard" class="preview-card hidden">
@@ -4340,6 +4388,7 @@
           </div>
 
           <div id="fmt-clip" class="clip-panel hidden">
+            <div id="clipDurationNote" class="hidden" role="status"></div>
             <div class="clip-time-badges">
               <span class="clip-badge">Start <span id="clipStartLabel">00:00</span></span>
               <span class="clip-badge len" id="clipLenLabel">30s</span>
@@ -5400,6 +5449,8 @@
         webHandle: "",
         cloudHydrating: false,
         cloudSaveTimer: null,
+        vaultPending: isWebMode,
+        deferredSave: false,
         cloudLastSavedAt: 0,
         webOwnerAuthed: false,
         webPinConfigured: false,
@@ -5428,11 +5479,11 @@
         toastTimer = setTimeout(() => el.classList.remove("show"), 2700);
       }
 
-      function applyWebTheme(mode) {
+      function applyWebTheme(mode, userChange=false) {
         const isLight = mode === "light";
         document.documentElement.classList.toggle("light", isLight);
         try { localStorage.setItem("mmvs_theme", isLight ? "light" : "dark"); } catch (_) {}
-        if (isWebMode && !state.cloudHydrating) scheduleCloudBackup();
+        if (userChange && isWebMode && !state.cloudHydrating) scheduleCloudBackup();
         const ic = $("webThemeIcon");
         if (ic) {
           ic.innerHTML = isLight
@@ -5525,10 +5576,11 @@
       }
 
       async function api(path, body = {}, signal) {
-        if (!signal && ["/api/search","/api/inspect","/api/me"].includes(path)) {
+        if (!signal) {
           const ctrl=new AbortController();
           const timer=setTimeout(()=>ctrl.abort(),path==="/api/search"?45000:20000);
           try { return await api(path,body,ctrl.signal); }
+          catch (_) {return {ok:false,error:"ချိတ်ဆက်မရပါ။ အင်တာနက်စစ်ပြီး ထပ်စမ်းပါ။"};}
           finally { clearTimeout(timer); }
         }
         const res = await fetch(path, {
@@ -5547,7 +5599,7 @@
           data = { ok: false, error: "Server response error" };
         }
         if (!data || typeof data!=="object") data={ok:false,error:"Server response error"};
-        if (!res.ok) data.httpStatus=res.status;
+        if (!res.ok) {data.ok=false;data.httpStatus=res.status;}
         if (data && data.code === "NOT_SUBSCRIBED") {
           state.channelUrl = data.channel_url || state.channelUrl;
           showSubGate();
@@ -5557,7 +5609,10 @@
 
       async function fetchJsonWithTimeout(url, opts = {}, ms = 4000) {
         const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), ms);
+        const cancel=()=>ctrl.abort();
+        if (opts.signal?.aborted) return null;
+        opts.signal?.addEventListener("abort",cancel,{once:true});
+        const t = setTimeout(cancel, ms);
         try {
           const r = await fetch(url, { ...opts, signal: ctrl.signal });
           if (!r.ok) return null;
@@ -5566,6 +5621,7 @@
           return null;
         } finally {
           clearTimeout(t);
+          opts.signal?.removeEventListener("abort",cancel);
         }
       }
 
@@ -5878,7 +5934,7 @@
         let readyFired = false;
 
         const applyResume = () => {
-          if (seekApplied || !resumeAtSec || resumeAtSec <= 1) return;
+          if (seekApplied || !resumeAtSec || resumeAtSec <= 0) return;
           if (Number.isFinite(mediaEl.duration) && resumeAtSec < mediaEl.duration - 1) {
             try {
               mediaEl.currentTime = resumeAtSec;
@@ -5906,6 +5962,7 @@
         mediaEl.addEventListener("loadedmetadata", () => {
           if (state.streamReqSeq !== reqId) return;
           if (Number.isFinite(mediaEl.duration) && mediaEl.duration > 0) {
+            measureClip(mediaEl.duration);
             range.max = mediaEl.duration;
             durEl.textContent = fmtSec(mediaEl.duration);
           }
@@ -6003,6 +6060,7 @@
           if (state.streamReqSeq !== reqId) return false;
 
           if (data && data.ok && data.stream_url) {
+            if (data.duration) measureClip(Number(data.duration));
             if (data.title && (!item.title || item.title === item.url)) {
               item.title = data.title;
               $("miniPlayerTitle").textContent = data.title;
@@ -6133,6 +6191,7 @@
               } catch (_) {}
               const d = Number(ev.target.getDuration && ev.target.getDuration()) || 0;
               if (d > 0) {
+                measureClip(d);
                 range.max = d;
                 durEl.textContent = fmtSec(d);
               }
@@ -6150,9 +6209,7 @@
                       durEl.textContent = fmtSec(du);
                     }
                     range.value = ct;
-                    if (state.currentMedia && state.streamItem && playKey(state.streamItem) === $("urlInput").value.trim() && du > state.clipDur) {
-                      syncClipTrimmerToMedia(du);
-                    }
+                    measureClip(du);
                   }
                   if (state.clipPreviewEnd > 0 && ct >= state.clipPreviewEnd) {
                     state.clipPreviewEnd = 0;
@@ -6455,8 +6512,9 @@
         return hit;
       }
 
-      async function playTrackPreview(item, btnEl, preferredMode, resumeAtSec, manual=false) {
+      async function playTrackPreview(item, btnEl, preferredMode, resumeAtSec, manual=false, clipUntil=0) {
         if (!item) return;
+        state.clipPreviewEnd=clipUntil;
         const mode = preferredMode === "video" ? "video" : "audio";
         let ytId = extractYoutubeId(item.url || "");
         let hasHttpUrl = /^https?:\/\/\S+/i.test(item.url || "");
@@ -6503,6 +6561,7 @@
 
         haptic("light");
         if (closeSourcePicker) closeSourcePicker();
+        if (state.streamItem && playKey(state.streamItem)!==trackKey && $("lyricsSheet").classList.contains("open")) closeLyricsSheet();
         const reqId = ++state.streamReqSeq;
         destroyCurrentMediaElement();
 
@@ -6635,16 +6694,19 @@
       }
 
       function detectPlatform(url) {
-        const u = String(url || "").toLowerCase();
-        if (/youtu\.be|youtube\.com/.test(u)) return { name: "YOUTUBE", isYoutube: true };
-        if (/tiktok\.com/.test(u)) return { name: "TIKTOK", isYoutube: false };
-        if (/spotify\.com/.test(u)) return { name: "SPOTIFY", isYoutube: false };
-        if (/instagram\.com|instagr\.am/.test(u)) return { name: "INSTAGRAM", isYoutube: false };
-        if (/facebook\.com|fb\.watch|fb\.com/.test(u)) return { name: "FACEBOOK", isYoutube: false };
-        if (/twitter\.com|x\.com/.test(u)) return { name: "X / TWITTER", isYoutube: false };
-        if (/pinterest\.|pin\.it/.test(u)) return { name: "PINTEREST", isYoutube: false };
-        if (/soundcloud\.com/.test(u)) return { name: "SOUNDCLOUD", isYoutube: false };
-        return { name: "MEDIA", isYoutube: false };
+        let host="";
+        try { host=new URL(url).hostname.toLowerCase(); } catch (_) {}
+        const services=[
+          ["YOUTUBE","youtube.com","youtu.be","youtube-nocookie.com"],["TIKTOK","tiktok.com"],
+          ["SPOTIFY","spotify.com","spotify.link"],["APPLE MUSIC","music.apple.com","itunes.apple.com"],
+          ["INSTAGRAM","instagram.com","instagr.am"],["FACEBOOK","facebook.com","fb.watch","fb.com"],
+          ["X / TWITTER","twitter.com","x.com"],["PINTEREST","pinterest.com","pin.it"],
+          ["SOUNDCLOUD","soundcloud.com"],["VIMEO","vimeo.com"]
+        ];
+        for (const [name,...domains] of services) {
+          if (domains.some(domain=>host===domain || host.endsWith("."+domain))) return {name,isYoutube:name==="YOUTUBE"};
+        }
+        return {name:"MEDIA",isYoutube:false};
       }
 
       function extractYoutubeId(url) {
@@ -6721,6 +6783,7 @@
         openBtn.href = "https://t.me/" + state.botUsername;
         openBtn.style.opacity = "0.65";
         openBtn.style.pointerEvents = "none";
+        openBtn.removeAttribute("href");openBtn.setAttribute("aria-disabled","true");
         $("webTgOpenBtnText").textContent = "ချိတ်ဆက်နေပါတယ်...";
         $("webTgStatusText").innerHTML = '<span class="spinner" style="width:12px;height:12px;vertical-align:-2px;margin-right:6px;"></span>Telegram Bot တိုက်ရိုက်ချိတ်ဆက် Link ပြင်ဆင်နေပါတယ်...';
         $("webTgSheet").classList.add("open");
@@ -6745,6 +6808,7 @@
         if (seq !== _handoffSeq) return;
         openBtn.style.opacity = "1";
         openBtn.style.pointerEvents = "auto";
+        openBtn.removeAttribute("aria-disabled");
 
         if (res && res.ok && res.deep_link) {
           openBtn.href = res.deep_link;
@@ -6759,16 +6823,14 @@
         $("webTgOpenBtnText").textContent = "Telegram Bot ဖွင့်မယ်";
         $("webTgStatusText").textContent = "Server ချိတ်ဆက်မှု နှေးနေလို့ Link Copy ယူပြီး Bot ထဲ ပို့ပေးပါ။";
         $("webTgPayloadText").textContent = state.handoffPayload;
-        const copied = await copyTextSafe(state.handoffPayload);
-        $("webTgCopyStatus").textContent = copied
-          ? "✓ Link ကို Auto-Copy ယူပြီးပါပြီ"
-          : "အောက်က Copy ခလုတ်နှိပ်ပြီး Bot ထဲ Paste ချပေးပါ";
-        $("webTgCopyStatus").style.color = copied ? "var(--ok)" : "var(--text-2)";
+        $("webTgCopyStatus").textContent="အောက်က Copy ခလုတ်နှိပ်ပြီး Bot ထဲ Paste ချပေးပါ";
+        $("webTgCopyStatus").style.color="var(--text-2)";
         $("webTgFallbackWrap").classList.remove("hidden");
         $("webTgCopyBtn").classList.remove("hidden");
       }
 
       function closeWebTgSheet() {
+        _handoffSeq++;
         $("webTgSheet").classList.remove("open");
       }
 
@@ -6912,154 +6974,234 @@
       window.addEventListener("online",resumeStatus);
 
       // ---- Tab 1: Save (URL Inspector & Downloader) ----
-      let inspectDebounce = null;
-      let linkVersion=0, linkPending="", listVersion=0, searchVersion=0, searchPending="";
-      function resetLink() {
-        linkVersion++;
-        listVersion++;
-        linkPending="";
-        clearTimeout(inspectDebounce);
-        state.currentMedia=null;
-        ["previewCard","inspectLoading","playlistDetectBar","playlistPickerCard","playlistLoading"].forEach(id=>$(id).classList.add("hidden"));
+      // A URL has one active inspection. Paste, keyboard, automatic lookups and
+      // the check button join the same job. Only its owner may update the UI.
+      let inspectDebounce, linkVersion=0, listVersion=0, searchVersion=0, searchPending="";
+      let inspection=null, playlistJob=null, clipboardVersion=0;
+      const previewCache=new Map();
+      function cachePreview(url, data) {
+        if (previewCache.size>=24) previewCache.delete(previewCache.keys().next().value);
+        previewCache.set(url,{data:{...data},expires:Date.now()+300000});
       }
-      $("urlInput").addEventListener("keydown",(e)=>{
-        if (e.key==="Enter" && !e.isComposing) {
-          e.preventDefault();
-          if ($("urlInput").value.trim()) $("pasteUrlBtn").click();
-        }
-      });
-
+      function mediaUrl(raw) {
+        const value=String(raw || "").trim();
+        const match=value.match(/https?:\/\/[^\s<>"'‘’“”‌​]+/i);
+        let link=match ? match[0] : value;
+        if (!match && /^(?:(?:www|m|music|vm|vt|open|mobile|web)\.)?(?:youtube\.com|youtu\.be|tiktok\.com|facebook\.com|fb\.watch|spotify\.com|instagram\.com|x\.com|twitter\.com|pinterest\.com|pin\.it|soundcloud\.com|music\.apple\.com)\//i.test(link)) link="https://"+link;
+        link=link.replace(/[၊။，。！？…]+$/g,"");
+        if (match && match.index>0) link=link.replace(/[.,;!]+$/,"");
+        if (link.endsWith(")") && !link.includes("(")) link=link.slice(0,-1);
+        if (!/^https?:\/\/\S+$/i.test(link) || link.length>1500) return "";
+        try {
+          const u=new URL(link);
+          if (!u.hostname.includes(".") || u.username || u.password || u.pathname==="/" && !u.search) return "";
+          if ((/^(?:(?:www|music|m)\.)?youtube\.com$/i.test(u.hostname) && /^\/(?:watch|embed|live|shorts)(?:\/|$)/i.test(u.pathname) ||
+              /^(www\.)?youtu\.be$/i.test(u.hostname)) && !extractYoutubeId(link)) return "";
+          if (isPureYoutubePlaylistUrl(link) && !extractYoutubeListId(link)) return "";
+          return link;
+        } catch (_) {return "";}
+      }
+      function showCheckState(phase, message="") {
+        const btn=$("pasteUrlBtn"), field=$("urlInput");
+        const pending=phase==="pending", status=$("inspectLoading");
+        btn.dataset.phase=phase;
+        btn.setAttribute("aria-busy",String(pending));
+        const labels={pending:"စစ်နေတယ်",done:"စစ်ပြီးပါပြီ",retry:"ထပ်စစ်မယ်"};
+        btn.textContent=field.value.trim() ? (labels[phase] || "စစ်မယ်") : "Paste";
+        field.setAttribute("aria-invalid",String(phase==="invalid"));
+        status.classList.toggle("hidden",!message);
+        status.dataset.phase=phase;
+        $("inspectMessage").textContent=message;
+      }
+      function resetLink() {
+        linkVersion++; listVersion++; clipboardVersion++;
+        clearTimeout(inspectDebounce);
+        if (inspection) inspection.controller.abort();
+        if (playlistJob) playlistJob.controller.abort();
+        inspection=playlistJob=null;
+        state.currentMedia=null;
+        state.playlistData=null; state.playlistSelected.clear();
+        ["previewCard","playlistDetectBar","playlistPickerCard","playlistLoading"].forEach(id=>$(id).classList.add("hidden"));
+        showCheckState("idle");
+      }
       function updateUrlButtons() {
         resetLink();
-        const val = $("urlInput").value.trim();
-        $("clearUrlBtn").classList.toggle("hidden", !val);
-        $("pasteUrlBtn").textContent = val ? "စစ်မယ်" : "Paste";
-        if (!val) {
-          state.currentMedia = null;
-          $("previewCard").classList.add("hidden");
-          $("inspectLoading").classList.add("hidden");
-          $("playlistDetectBar").classList.add("hidden");
-          $("playlistPickerCard").classList.add("hidden");
-          $("playlistLoading").classList.add("hidden");
-        }
+        $("clearUrlBtn").classList.toggle("hidden",!$("urlInput").value.trim());
       }
+      $("urlInput").addEventListener("keydown",ev=>{
+        if (ev.key!=="Enter" || ev.isComposing) return;
+        ev.preventDefault();
+        if ($("urlInput").value.trim()) inspectUrl($("urlInput").value,true);
+      });
 
-      function renderMediaPreview(data, fallbackUrl) {
-        state.currentMedia = data;
-        $("previewPlatform").textContent = data.platform || "MEDIA";
-        $("previewTitle").textContent = data.title || fallbackUrl;
-        $("previewAuthor").textContent = data.author || (data.duration ? data.duration : "Ready to download in Telegram");
-        $("ytSummaryBtn").classList.toggle("hidden", !data.is_youtube);
-        $("previewFavBtn").classList.remove("active-heart");
-
-        const wrap = $("previewThumbWrap");
-        if (data.thumb) {
-          wrap.innerHTML =
-            `<img src="${escHtml(data.thumb)}" alt="" loading="lazy" />` +
-            (data.duration ? `<span class="dur-badge">${escHtml(data.duration)}</span>` : "");
+      function renderMediaPreview(data,url,initial=false) {
+        const previous=state.currentMedia;
+        const same=previous && previous.url===url;
+        const current={...data,url};
+        if (same && previous.measuredSec) current.measuredSec=previous.measuredSec;
+        state.currentMedia=current;
+        $("previewPlatform").textContent=current.platform || "MEDIA";
+        $("previewTitle").textContent=(current.title && current.title!==url) ? current.title :
+          (extractYoutubeId(url) || new URL(url).hostname);
+        $("previewAuthor").textContent=current.author || current.duration || (initial ? "အချက်အလက် ရယူနေပါတယ်…" : "လင့်ခ်ထည့်ထားပြီးပါပြီ");
+        $("ytSummaryBtn").classList.toggle("hidden",!current.is_youtube);
+        if (!same) $("previewFavBtn").classList.toggle("active-heart",isWebMode && readWebFavs().some(x=>x && x.url===url));
+        $("previewFavBtn").disabled=initial;
+        $("previewCardBtn").disabled=initial;
+        const wrap=$("previewThumbWrap");
+        if (current.thumb) {
+          if (wrap.querySelector("img")?.getAttribute("src")!==current.thumb || wrap.classList.contains("mm-unavailable") && !initial) {
+            wrap.classList.remove("mm-unavailable");
+            const img=document.createElement("img");
+            img.alt="";
+            img.onerror=()=>{if (img.parentNode===wrap) wrap.classList.add("mm-unavailable");};
+            img.src=current.thumb;
+            wrap.replaceChildren(img);
+          }
+          wrap.querySelector(".dur-badge")?.remove();
+          if (current.duration) {
+            const badge=document.createElement("span");
+            badge.className="dur-badge";badge.textContent=current.duration;wrap.appendChild(badge);
+          }
         } else {
-          wrap.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="5 3 19 12 5 21 5 3"/></svg>`;
+          wrap.classList.remove("mm-unavailable");
+          wrap.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
         }
         $("previewCard").classList.remove("hidden");
-        const durSec = parseDurationToSec(data.duration_sec || data.duration || 0);
-        syncClipTrimmerToMedia(durSec || 180);
-        pushRecentLink({
-          url: fallbackUrl,
-          title: data.title || fallbackUrl,
-          platform: data.platform || "MEDIA",
-        });
-        if (window.__lgSyncSegs) requestAnimationFrame(() => window.__lgSyncSegs(true));
-      }
-
-      async function inspectUrlWeb(url) {
-        // 1) Try optional VPS public inspect endpoint if enabled
-        const pub = await fetchJsonWithTimeout(
-          "/api/public/inspect",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ url }),
-          },
-          8000
-        );
-        if (pub && pub.ok) return pub;
-
-        // 2) Client-side platform detection + public oEmbed preview (YouTube, TikTok, Spotify, SoundCloud, Vimeo)
-        const plat = detectPlatform(url);
-        const ytId = plat.isYoutube ? extractYoutubeId(url) : "";
-        const result = {
-          ok: true,
-          platform: plat.name,
-          is_youtube: plat.isYoutube,
-          title: url,
-          author: `${plat.name} · Telegram 2GB Ready`,
-          thumb: ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : "",
-          duration: "",
-        };
-
-        const oembed = await fetchJsonWithTimeout(
-          "https://noembed.com/embed?url=" + encodeURIComponent(url),
-          {},
-          3800
-        );
-        if (oembed && !oembed.error) {
-          if (oembed.title) result.title = oembed.title;
-          if (oembed.author_name) result.author = oembed.author_name;
-          if (oembed.thumbnail_url && !result.thumb) result.thumb = oembed.thumbnail_url;
+        const seconds=current.measuredSec || trackSeconds(current);
+        if (!same || seconds) syncClipTrimmerToMedia(seconds,!!same);
+        if (state.streamItem && playKey(state.streamItem)===url && !initial) {
+          const playing=state.streamItem;
+          if (!playing.title || playing.title===url || playing.title===previous?.title) {
+            playing.title=current.title || url; playing.channel=current.author || ""; playing.thumb=current.thumb || playing.thumb;
+            $("miniPlayerTitle").textContent=playing.title;
+            updateMediaSession(playing);
+          }
         }
-        return result;
+        if (window.__lgSyncSegs) requestAnimationFrame(()=>window.__lgSyncSegs(true));
       }
 
-      async function inspectUrl(rawUrl) {
-        const text=(rawUrl || "").trim();
-        if (!text || linkPending===text) return;
+      function showPreviewNow() {
+        const target=[$("previewCard"),$("playlistPickerCard"),$("playlistLoading"),$("inspectLoading")].find(el=>!el.classList.contains("hidden"));
+        if (!target) return;
+        if (target.getBoundingClientRect().top>window.innerHeight*.64) target.scrollIntoView({block:"nearest"});
+        if (!mmMotion.reduce && target.animate) target.animate([{outline:"2px solid var(--accent)"},{outline:"2px solid transparent"}],{duration:500});
+      }
+
+      async function inspectUrl(rawUrl,manual=false) {
         clearTimeout(inspectDebounce);
-        const version=++linkVersion;
-        linkPending=text;
+        const field=$("urlInput"), url=mediaUrl(rawUrl);
+        if (!url) {
+          if (manual) {
+            resetLink();
+            showCheckState("invalid","လင့်ခ်အပြည့်အစုံ ထည့်ပါ။ ဥပမာ https://youtu.be/…");
+            field.focus();
+          }
+          return;
+        }
+        if (field.value!==url) {field.value=url; updateUrlButtons();}
+        if (manual) field.blur();
+        if (inspection?.url===url) {
+          if (manual) {
+            showPreviewNow();
+            if (inspection.waiting) $("inspectMessage").textContent="စစ်နေဆဲပါ။ နောက်တစ်ခါ နှိပ်စရာမလိုပါ။";
+          }
+          return inspection.promise;
+        }
+        if (state.currentMedia?.url===url && $("pasteUrlBtn").dataset.phase==="done") {
+          if (manual) showPreviewNow();
+          return;
+        }
+        if (state.playlistData && isPureYoutubePlaylistUrl(url) && !$("playlistPickerCard").classList.contains("hidden")) {
+          showPreviewNow();return;
+        }
+        const job={url,version:++linkVersion,controller:new AbortController(),waiting:true};
+        if (inspection) inspection.controller.abort();
+        inspection=job;
+        const current=()=>inspection===job && job.version===linkVersion && field.value.trim()===url;
+        showCheckState("pending");
+        const playlist=extractYoutubeListId(url);
+        if (playlist && isPureYoutubePlaylistUrl(url)) {
+          job.promise=loadYoutubePlaylist(url);
+          try {
+            await job.promise;
+            if (current()) showCheckState(state.playlistData ? "done" : "retry",state.playlistData ? "" : "Playlist ကို မဖတ်နိုင်သေးပါ။ လင့်ခ်စစ်ပြီး ထပ်စမ်းပါ။");
+          } finally {if(inspection===job) inspection=null;}
+          return;
+        }
+        if (playlist) $("playlistDetectBar").classList.remove("hidden");
+        const cached=previewCache.get(url);
+        if (cached && cached.expires>Date.now() && isWebMode) {
+          renderMediaPreview(cached.data,url);
+          showCheckState("done"); inspection=null;
+          if (manual) showPreviewNow();
+          return;
+        }
+        const plat=detectPlatform(url), id=extractYoutubeId(url);
+        const base={url,title:url,author:"",platform:plat.name,is_youtube:!!id,
+          thumb:id ? "https://i.ytimg.com/vi/"+id+"/hqdefault.jpg" : "", duration:""};
+        // A direct link is usable without a title. Never report the server as
+        // successful until it has actually answered. Telegram still checks access.
+        if (isWebMode && plat.name!=="MEDIA") renderMediaPreview(base,url,true);
+        showCheckState("pending","လင့်ခ်ရပါပြီ။ အချက်အလက် စစ်နေပါတယ်…");
+        const slow=setTimeout(()=>{
+          if (current() && job.waiting) $("inspectMessage").textContent="လိုင်းနှေးနေပါတယ်။ အဖြေရတာနဲ့ ဒီမှာပြပါမယ်။";
+        },1500);
+        const signal=job.controller.signal;
+        const timeout=setTimeout(()=>job.controller.abort(),isWebMode?9500:12000);
+        let resolved=false, primaryDone=false;
+        const display = info => {
+          if (!current()) return;
+          const data={...base,...info,url,thumb:info.thumb||base.thumb,author:info.author||info.channel||"",title:info.title||url};
+          renderMediaPreview(data,url);
+          if (!resolved) pushRecentLink({url,title:data.title,platform:data.platform});
+          resolved=true;
+          job.waiting=false;
+          showCheckState("done");
+          if (isWebMode) cachePreview(url,data);
+        };
+        const primary=async()=>{
+          try {
+            const data=await api(isWebMode?"/api/public/inspect":"/api/inspect",{url},signal);
+            if (!current()) return;
+            if (data?.ok && !data.httpStatus && (data.title || data.duration || data.thumb)) {
+              const other=extractYoutubeId(data.url || "");
+              if (id && other && other!==id) return;
+              primaryDone=true;
+              display(data);
+            } else if ((data?.error && !data.httpStatus) || data?.httpStatus===429 || !isWebMode) {
+              job.reason=data?.error;
+            }
+          } catch (_) {}
+        };
+        // For public YouTube URLs use the canonical video ID only. A fast
+        // title can arrive while the VPS continues to obtain the duration.
+        const extra = async()=>{
+          if (!isWebMode || (!id && !["SPOTIFY","SOUNDCLOUD","TIKTOK","VIMEO"].includes(plat.name))) return;
+          await new Promise(r=>setTimeout(r,id ? 220 : 420));
+          if (primaryDone || !current() || signal.aborted) return;
+          try {
+            const clean=new URL(url);
+            clean.search="";clean.hash="";
+            const provider=id ? "https://www.youtube.com/oembed?format=json&url="+encodeURIComponent(ytWatch(id))
+              : "https://noembed.com/embed?url="+encodeURIComponent(clean.href);
+            const r=await fetch(provider,{signal,credentials:"omit",referrerPolicy:"no-referrer"});
+            const info=r.ok ? await r.json() : null;
+            if (info?.title && !info.error && !primaryDone && current() && !signal.aborted) {
+              display({title:info.title,author:info.author_name||"",thumb:base.thumb || info.thumbnail_url || ""});
+            }
+          } catch (_) {}
+        };
+        job.promise=Promise.allSettled([primary(),extra()]);
         try {
-          await inspectCurrent(text,version);
-        } catch (_) {
-          if (version===linkVersion) showToast("လင့်ခ်စစ်မရသေးပါ။ ပြန်စမ်းပေးပါ။");
+          await job.promise;
+          if (!current() || resolved) return;
+          if (isWebMode && plat.name!=="MEDIA") renderMediaPreview(base,url);
+          showCheckState("retry",job.reason || (navigator.onLine===false ? "အင်တာနက် ပြန်ချိတ်ပြီး ထပ်စစ်ပါ။" :
+            "အချက်အလက် မရသေးပါ။ လင့်ခ်နဲ့ အင်တာနက်ကို စစ်ပြီး ထပ်စမ်းပါ။"));
         } finally {
-          if (version===linkVersion) {
-            linkPending="";
-            $("inspectLoading").classList.add("hidden");
-          }
-        }
-      }
-
-      async function inspectCurrent(rawUrl,version) {
-        const url = (rawUrl || "").trim();
-        if (!/^https?:\/\/\S+/i.test(url)) return;
-        const listId = extractYoutubeListId(url);
-        const isPurePlaylist = isPureYoutubePlaylistUrl(url);
-        $("playlistDetectBar").classList.add("hidden");
-
-        if (isPurePlaylist && listId) {
-          $("previewCard").classList.add("hidden");
-          $("inspectLoading").classList.add("hidden");
-          await loadYoutubePlaylist(url);
-          return;
-        }
-
-        $("playlistPickerCard").classList.add("hidden");
-        $("previewCard").classList.add("hidden");
-        $("inspectLoading").classList.remove("hidden");
-
-        const data = isWebMode ? await inspectUrlWeb(url) : await api("/api/inspect", { url });
-        if (version!==linkVersion || $("urlInput").value.trim()!==url) return;
-        $("inspectLoading").classList.add("hidden");
-        if (!data || !data.ok) {
-          if (listId) {
-            await loadYoutubePlaylist(url);
-            return;
-          }
-          showToast((data && data.error) || "Link စစ်မရပါ");
-          return;
-        }
-        renderMediaPreview(data, url);
-        if (listId) {
-          $("playlistDetectBar").classList.remove("hidden");
+          clearTimeout(timeout); clearTimeout(slow);
+          if (inspection===job) inspection=null;
         }
       }
 
@@ -7196,6 +7338,9 @@
         searchVersion++;
         searchPending="";
         $("searchLoading").classList.add("hidden");
+        $("searchHintBanner").classList.add("hidden");
+        $("searchEmpty").classList.add("hidden");
+        $("searchResults").replaceChildren();
       }
       async function runSearch() {
         const q=$("searchInput").value.trim();
@@ -7852,8 +7997,10 @@
       }
 
       function writeWebFavs(arr) {
-        try { localStorage.setItem(WEB_FAVS_KEY, JSON.stringify(arr.slice(0, 100))); } catch (_) {}
+        try { localStorage.setItem(WEB_FAVS_KEY, JSON.stringify(arr.slice(0, 100))); }
+        catch (_) {showToast("Browser ထဲ သိမ်းမရပါ။ Storage နေရာလွတ် စစ်ပေးပါ။");return false;}
         if (isWebMode && !state.cloudHydrating) scheduleCloudBackup();
+        return true;
       }
 
       function getActiveFolderItems() {
@@ -7864,7 +8011,9 @@
         return f && Array.isArray(f.items) ? f.items : [];
       }
 
+      let favoriteVersion=0;
       async function loadFavorites() {
+        const version=++favoriteVersion;
         $("favEmpty").classList.add("hidden");
         loadFoldersFromStorage();
         if (isWebMode) {
@@ -7873,9 +8022,11 @@
         } else {
           $("favLoading").classList.remove("hidden");
           const data = await api("/api/favorites/list", {});
+          if (version!==favoriteVersion) return;
           $("favLoading").classList.add("hidden");
+          if (!data?.ok) showToast(data?.error || "Library ဖတ်မရပါ။ Refresh နှိပ်ပါ။");
           if (data && data.ok) {
-            state.favorites = data.items || [];
+            state.favorites = Array.isArray(data.items) ? data.items.filter(Boolean) : [];
             $("statFavorites").textContent = state.favorites.length;
           }
         }
@@ -7978,7 +8129,7 @@
             }
             if (isWebMode) {
               const next = readWebFavs().filter((x) => x.id !== it.id);
-              writeWebFavs(next);
+              if (!writeWebFavs(next)) return;
               showToast("Playlist ထဲမှ ဖျက်လိုက်ပါပြီ");
               loadFavorites();
             } else {
@@ -8015,12 +8166,12 @@
               previewUrl: meta.previewUrl || "",
               isItunes: !!meta.isItunes,
             });
-            writeWebFavs(favs);
+            if (!writeWebFavs(favs)) return false;
           } else if (meta.previewUrl && !existing.previewUrl) {
             existing.previewUrl = meta.previewUrl;
             existing.isItunes = !!meta.isItunes;
             if (meta.channel && !existing.channel) existing.channel = meta.channel;
-            writeWebFavs(favs);
+            if (!writeWebFavs(favs)) return false;
           }
           const exists = !!existing;
           $("statFavorites").textContent = favs.length;
@@ -8046,7 +8197,7 @@
 
       $("webThemeBtn").addEventListener("click", () => {
         const isLight = document.documentElement.classList.contains("light");
-        applyWebTheme(isLight ? "dark" : "light");
+        applyWebTheme(isLight ? "dark" : "light",true);
       });
 
       $("webBannerCloseBtn").addEventListener("click", () => {
@@ -8267,102 +8418,57 @@
         showToast(ok ? "Copy ယူပြီးပါပြီ — Telegram Bot Chat ထဲ Paste ချပေးပါ" : "Copy မအောင်မြင်ပါ");
       });
 
-      $("urlInput").addEventListener("input", () => {
+      const linkField=$("urlInput");
+      linkField.addEventListener("input", () => {
         updateUrlButtons();
-        clearTimeout(inspectDebounce);
-        const val = $("urlInput").value.trim();
-        if (/^https?:\/\/\S+/i.test(val)) {
-          inspectDebounce = setTimeout(() => inspectUrl(val), 400);
-        }
+        const raw=linkField.value.trim();
+        if (mediaUrl(raw)) inspectDebounce=setTimeout(()=>inspectUrl(raw),350);
       });
-
-      $("urlInput").addEventListener("paste", (ev) => {
-        const pasted = (ev.clipboardData || window.clipboardData)?.getData("text") || "";
-        const m = pasted.trim().match(/https?:\/\/[^\s<>'"]+/i);
-        if (m) {
-          ev.preventDefault();
-          $("urlInput").value = m[0];
-          updateUrlButtons();
-          clearTimeout(inspectDebounce);
-          inspectUrl(m[0]);
-        }
+      linkField.addEventListener("paste",ev=>{
+        const raw=ev.clipboardData?.getData("text") || "";
+        const url=mediaUrl(raw);
+        if (!url) return;
+        ev.preventDefault();
+        if (linkField.value!==url) {linkField.value=url;updateUrlButtons();}
+        inspectUrl(url,true);
       });
-
-      $("clearUrlBtn").addEventListener("click", () => {
-        $("urlInput").value = "";
-        updateUrlButtons();
-        $("urlInput").focus();
+      $("clearUrlBtn").addEventListener("click",()=>{
+        linkField.value="";updateUrlButtons();linkField.focus();
       });
-
-      $("pasteUrlBtn").addEventListener("click", async () => {
+      $("pasteUrlBtn").addEventListener("click",async()=>{
         haptic("light");
-        const existingVal = $("urlInput").value.trim();
-        if (existingVal) {
-          const mExist = existingVal.match(/https?:\/\/[^\s<>'"]+/i);
-          if (mExist) {
-            $("urlInput").value = mExist[0];
-            inspectUrl(mExist[0]);
-          } else {
-            showToast("Link ပုံစံ မမှန်ပါ — https:// ပါတဲ့ Link ထည့်ပေးပါ");
-          }
-          return;
-        }
-        const applyText = (txt) => {
-          const clean = String(txt || "").trim();
-          const m = clean.match(/https?:\/\/[^\s<>'"]+/i);
-          const picked = m ? m[0] : clean;
-          if (!picked) {
-            showToast("Clipboard ထဲမှာ Link မရှိပါ");
-            return false;
-          }
-          $("urlInput").value = picked;
-          updateUrlButtons();
-          if (/^https?:\/\/\S+/i.test(picked)) {
-            inspectUrl(picked);
-          } else {
-            showToast("Link ပုံစံ မမှန်ပါ — URL အပြည့်အစုံ Copy ယူပေးပါ");
-          }
+        if (linkField.value.trim()) {inspectUrl(linkField.value,true);return;}
+        const request=++clipboardVersion;
+        const valid=()=>request===clipboardVersion && !linkField.value.trim();
+        const apply=txt=>{
+          if (!valid()) return true;
+          if (!txt || !txt.trim()) return false;
+          linkField.value=mediaUrl(txt) || txt.trim();
+          updateUrlButtons();inspectUrl(linkField.value,true);
           return true;
         };
-
-        if (navigator.clipboard && typeof navigator.clipboard.readText === "function") {
+        const manual=()=>{
+          if (!valid()) return;
+          linkField.focus();
+          showCheckState("idle","စာရိုက်ကွက်ထဲမှာ ဖိထားပြီး Paste နှိပ်ပါ။ ကွန်ပျူတာမှာ Ctrl + V နှိပ်ပါ။");
+        };
+        try {
+          if (navigator.clipboard?.readText && apply(await navigator.clipboard.readText())) return;
+        } catch (_) {}
+        if (!valid()) return;
+        if (tg?.readTextFromClipboard) {
+          let settled=false;
+          const timer=setTimeout(()=>{ settled=true; manual(); },1000);
           try {
-            const clipTxt = await navigator.clipboard.readText();
-            if (clipTxt && clipTxt.trim()) {
-              applyText(clipTxt);
-              return;
-            }
-          } catch (_) {}
-        }
-
-        if (tg && typeof tg.readTextFromClipboard === "function") {
-          let settled = false;
-          const timer = setTimeout(() => {
-            if (settled) return;
-            settled = true;
-            $("urlInput").focus();
-            showToast("Input ထဲ Ctrl+V (သို့) ဖိနှိပ်ပြီး Paste ချပေးပါ");
-          }, 650);
-          try {
-            tg.readTextFromClipboard((txt) => {
+            tg.readTextFromClipboard(txt=>{
               if (settled) return;
-              settled = true;
-              clearTimeout(timer);
-              if (txt && txt.trim()) {
-                applyText(txt);
-              } else {
-                $("urlInput").focus();
-                showToast("Input ထဲ Ctrl+V (သို့) ဖိနှိပ်ပြီး Paste ချပေးပါ");
-              }
+              settled=true; clearTimeout(timer);
+              if (!apply(txt)) manual();
             });
             return;
-          } catch (_) {
-            clearTimeout(timer);
-          }
+          } catch (_) {clearTimeout(timer);}
         }
-
-        $("urlInput").focus();
-        showToast("Input ထဲ Ctrl+V (သို့) ဖိနှိပ်ပြီး Paste ချပေးပါ");
+        manual();
       });
 
       document.querySelectorAll("#formatSeg .seg-item").forEach((b) => {
@@ -8398,7 +8504,7 @@
           {channel:state.currentMedia?.author || "", duration:state.currentMedia?.duration || "",
             sourceKind:extractYoutubeId(url) ? "direct" : ""}
         );
-        if (ok) $("previewFavBtn").classList.add("active-heart");
+        if (ok && $("urlInput").value.trim()===url) $("previewFavBtn").classList.add("active-heart");
       });
 
       document.querySelectorAll("#searchModeSeg .seg-item").forEach((b) => {
@@ -8486,7 +8592,7 @@
 
         if (isWebMode) {
           showToast("PNG Lyric Card ဖန်တီးနေပါတယ်...");
-          const ok = await downloadLyricCardPng(title, artist, lyrics);
+          const ok = await downloadLyricCardPng(title, artist, lyrics).catch(()=>false);
           btn.disabled = false;
           showToast(ok ? "Lyric Card PNG ကို ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ" : "PNG ထုတ်မရပါ");
           return;
@@ -8552,7 +8658,10 @@
           mountCustomLogoIfAvailable(true);
           showMainApp();
           loadFavorites();
-          initWebVaultAndAnalytics();
+          state.vaultReady=initWebVaultAndAnalytics().catch(()=>updateCloudCardUi()).finally(()=>{
+            state.vaultPending=false;
+            if (state.deferredSave) {state.deferredSave=false;scheduleCloudBackup();}
+          });
           checkWebOwnerSession();
 
           try {
@@ -8561,7 +8670,7 @@
               state.botUsername = h.bot;
               const botUrl = "https://t.me/" + h.bot;
               $("webTgTopBtn").href = botUrl;
-              $("webTgOpenBtn").href = botUrl;
+              if (!$("webTgSheet").classList.contains("open")) $("webTgOpenBtn").href = botUrl;
               $("openTgLink").href = botUrl;
               $("inviteCardTitle").textContent = `Telegram Bot (@${h.bot})`;
             }
@@ -9097,11 +9206,31 @@
       }
 
       // ---- 3B. Visual Clip Trimmer (Ringtone / Short Clip) ----
-      function syncClipTrimmerToMedia(totalSec) {
-        const dur = Math.max(10, Math.min(36000, Math.round(Number(totalSec) || 180)));
-        state.clipDur = dur;
-        state.clipStart = 0;
-        state.clipEnd = Math.min(dur, 30);
+      function measureClip(seconds) {
+        if (!state.currentMedia || !state.streamItem || playKey(state.streamItem)!==state.currentMedia.url ||
+            !Number.isFinite(seconds) || seconds<=0) return;
+        const n=Math.max(1,Math.round(seconds));
+        if (n===state.currentMedia.measuredSec) return;
+        state.currentMedia.measuredSec=n;
+        state.currentMedia.duration=fmtSec(n);
+        syncClipTrimmerToMedia(n,true);
+      }
+      function syncClipTrimmerToMedia(totalSec, preserve=false) {
+        const known=Number.isFinite(totalSec) && totalSec>0;
+        const dur=Math.max(1,Math.min(36000,Math.round(known ? totalSec : 180)));
+        state.clipDur=dur;
+        state.clipKnown=known;
+        const note=$("clipDurationNote"), full=document.querySelector('[data-clip-len="full"]');
+        note.classList.toggle("hidden",known);
+        note.textContent=known ? "" : "ကြာချိန် မသိရသေးပါ။ Audio Stream ကို ဖွင့်ပြီးမှ Full ရွေးနိုင်ပါတယ်။";
+        full.disabled=!known;
+        if (!preserve) {
+          document.querySelectorAll("[data-clip-len]").forEach(b=>b.classList.toggle("active",b.dataset.clipLen==="30"));
+          state.clipStart=0; state.clipEnd=Math.min(dur,30);
+        } else {
+          state.clipStart=Math.min(state.clipStart,dur-1);
+          state.clipEnd=full.classList.contains("active")?dur:Math.min(state.clipEnd,dur);
+        }
         const sR = $("clipStartRange");
         const eR = $("clipEndRange");
         if (sR && eR) {
@@ -9116,7 +9245,7 @@
       }
 
       function updateClipVisual() {
-        const dur = Math.max(10, state.clipDur || 180);
+        const dur = Math.max(1, state.clipDur || 180);
         const start = Math.max(0, Math.min(dur - 1, Math.round(state.clipStart)));
         const end = Math.max(start + 1, Math.min(dur, Math.round(state.clipEnd)));
         state.clipStart = start;
@@ -9212,29 +9341,38 @@
       // ---- 3C. YouTube Playlist Batch Picker ----
       function extractYoutubeListId(url) {
         const s = String(url || "");
-        if (!/youtu\.be|youtube\.com/i.test(s)) return "";
+        if (!detectPlatform(s).isYoutube) return "";
         const m = s.match(/[?&]list=([A-Za-z0-9_-]{8,})/i);
         return m ? m[1] : "";
       }
 
       function isPureYoutubePlaylistUrl(url) {
-        return /youtube\.com\/playlist\b/i.test(String(url || ""));
+        try {return detectPlatform(url).isYoutube && new URL(url).pathname.replace(/\/+$/, "")==="/playlist";} catch (_) {return false;}
       }
 
       async function loadYoutubePlaylist(url) {
+        if (playlistJob?.url===url) return playlistJob.promise;
+        if (playlistJob) playlistJob.controller.abort();
+        const job={url,controller:new AbortController()};
+        playlistJob=job;
+        job.promise=readPlaylist(url,job.controller.signal);
+        try {return await job.promise;}
+        finally {if (playlistJob===job) playlistJob=null;}
+      }
+      async function readPlaylist(url,signal) {
         const current=++listVersion;
         $("playlistPickerCard").classList.add("hidden");
         $("playlistLoading").classList.remove("hidden");
         const data = await fetchJsonWithTimeout(
           "/api/public/playlist",
           {
-            method: "POST",
+            signal,method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ url }),
           },
           15000
         );
-        if (current!==listVersion) return;
+        if (current!==listVersion || signal.aborted || $("urlInput").value.trim()!==url) return;
         $("playlistLoading").classList.add("hidden");
         if (!data || !data.ok || !Array.isArray(data.items) || !data.items.length) {
           showToast((data && data.error) || "Playlist ဖတ်မရပါ — Public Playlist ဖြစ်ကြောင်း စစ်ပါ");
@@ -9377,7 +9515,7 @@
             { id: "fld_chill", name: "Chill", items: [] },
             { id: "fld_sad", name: "Sad", items: [] },
           ];
-          saveFoldersToStorage();
+          try {localStorage.setItem(FOLDERS_KEY, JSON.stringify(state.folders));} catch (_) {}
           return;
         }
         try {
@@ -9546,7 +9684,7 @@
                   favs.unshift(n);
                 }
               });
-              writeWebFavs(favs);
+              if (!writeWebFavs(favs)) return false;
             }
             showToast(added > 0 ? `「${f.name}」 ထဲ ${added} ပုဒ် ထည့်ပြီးပါပြီ` : `「${f.name}」 ထဲမှာ ရှိပြီးသားပါ`);
             renderFolderPickerList();
@@ -9730,6 +9868,7 @@
               v = Math.max(0, state.clipEnd - 1);
               sR.value = v;
             }
+            document.querySelectorAll("[data-clip-len]").forEach(b=>b.classList.remove("active"));
             state.clipStart = v;
             updateClipVisual();
           });
@@ -9739,6 +9878,7 @@
               v = Math.min(state.clipDur, state.clipStart + 1);
               eR.value = v;
             }
+            document.querySelectorAll("[data-clip-len]").forEach(b=>b.classList.remove("active"));
             state.clipEnd = v;
             updateClipVisual();
           });
@@ -9752,7 +9892,7 @@
             const val = btn.dataset.clipLen;
             if (val === "full") {
               state.clipStart = 0;
-              state.clipEnd = Math.min(state.clipDur, 180);
+              state.clipEnd = state.clipDur;
             } else {
               const sec = Number(val) || 30;
               state.clipEnd = Math.min(state.clipDur, state.clipStart + sec);
@@ -9770,12 +9910,11 @@
           const url = $("urlInput").value.trim();
           if (!url) return;
           const m = state.currentMedia || {};
-          state.clipPreviewEnd = state.clipEnd;
           playTrackPreview(
             { url, title: m.title || url, channel: m.author || m.platform || "", thumb: m.thumb || "" },
             null,
             "audio",
-            state.clipStart
+            state.clipStart, false, state.clipEnd
           );
           showToast(`Clip Preview: ${fmtSec(state.clipStart)} – ${fmtSec(state.clipEnd)}`);
         });
@@ -9788,6 +9927,7 @@
           if (url) loadYoutubePlaylist(url);
         });
         $("plCloseBtn").addEventListener("click", () => {
+          if (isPureYoutubePlaylistUrl($("urlInput").value)) showCheckState("idle");
           $("playlistPickerCard").classList.add("hidden");
         });
         $("plSelectAllBtn").addEventListener("click", () => {
@@ -9823,6 +9963,7 @@
             return;
           }
           if (isWebMode) {
+            if (picked.length>20) {showToast("တစ်ကြိမ်မှာ အများဆုံး ၂၀ ပုဒ် ရွေးပေးပါ။");return;}
             const linksText = picked.map((x) => x.url).join("\n");
             openWebTgSheet({
               url: picked[0].url || "",
@@ -10799,7 +10940,9 @@
         document.documentElement.style.setProperty("--lyrics-top-gap", `${gap}px`);
       }
 
+      let lyricVersion=0, studioVersion=0;
       function closeLyricsSheet() {
+        lyricVersion++;
         stopLyricsSyncPoll();
         if ($("lyricsSheet")) $("lyricsSheet").classList.remove("open");
         document.body.classList.remove("lyrics-open");
@@ -10817,7 +10960,9 @@
         $("lrcLoading").classList.remove("hidden");
         state.lrcLines = [];
         state.lrcPlain = "";
-        const data = await fetchSyncedLyrics(title, artist, durSec);
+        const ticket=++lyricVersion;
+        const data = await fetchSyncedLyrics(title, artist, durSec).catch(()=>null);
+        if (ticket!==lyricVersion) return;
         $("lrcLoading").classList.add("hidden");
         if (data && data.ok) {
           if (data.syncedLyrics) {
@@ -10868,10 +11013,9 @@
         $("cardTitle").value = cleaned.title || "";
         $("cardArtist").value = cleaned.artist || "";
 
-        if (track.thumb) {
-          state.cardCoverUrl = track.thumb;
-          state.cardCoverOn = true;
-        }
+        const ticket=++studioVersion;
+        state.cardCoverUrl=track.thumb || "";
+        state.cardCoverOn=!!track.thumb;
 
         const hasExplicit = typeof explicitLyrics === "string" && explicitLyrics.trim().length > 0;
         if (hasExplicit) {
@@ -10888,6 +11032,7 @@
         if (!hasExplicit && cleaned.title) {
           showToast("Studio ထဲ ထည့်ပြီးပါပြီ — စာသား ရှာပေးနေပါတယ်...");
           const lr = await fetchSyncedLyrics(cleaned.title, cleaned.artist, parseDurationToSec(track.duration || 0));
+          if (ticket!==studioVersion || $("cardTitle").value!==cleaned.title || $("cardArtist").value!==(cleaned.artist || "")) return;
           if (lr && lr.ok && !$("cardLyrics").value.trim()) {
             const text = lr.plainLyrics || parseLrcText(lr.syncedLyrics || "").map((x) => x.text).join("\n");
             if (text) {
@@ -11214,7 +11359,7 @@
         if (tok) headers["X-Owner-Session"] = tok;
         try {
           const res = await fetch(path, {
-            method: "POST",
+            signal:AbortSignal.timeout?.(14000),method: "POST",
             credentials: "include",
             headers,
             body: JSON.stringify(body),
@@ -11876,6 +12021,7 @@
 
       function scheduleCloudBackup() {
         if (!isWebMode || state.cloudHydrating) return;
+        if (state.vaultPending) {state.deferredSave=true;return;}
         const snap = readLocalVaultSnapshot();
         persistLocalMirrorLayers(snap);
         clearTimeout(state.cloudSaveTimer);
@@ -11969,6 +12115,7 @@
         const idbScore = countMeaningfulVaultData(idbSnap && idbSnap.data);
         const cacheScore = countMeaningfulVaultData(cacheSnap && cacheSnap.data);
 
+        const startupChanges=readLocalVaultSnapshot().data;
         if (localScore === 0) {
           // Browser localStorage was cleared -> Auto-Restore from best surviving layer!
           let bestData = null;
@@ -11984,10 +12131,33 @@
             sourceLabel = "Vault Backup";
           }
           if (bestData) {
+            // A fresh visit can already have a link or favorite by the time the backup is ready.
+            if (countMeaningfulVaultData(startupChanges)) {
+              const merge=(fresh,saved,key,limit)=>{
+                const seen=new Set();
+                return [...(fresh||[]),...(saved||[])].filter(x=>{
+                  if (!x) return false;
+                  const k=key(x);if(seen.has(k)) return false;seen.add(k);return true;
+                }).slice(0,limit);
+              };
+              const byUrl=t=>t.url || t.webPayload || t.id;
+              const folders=(bestData.folders || []).map(f=>({...f}));
+              for (const f of startupChanges.folders || []) {
+                if (!f.items?.length && ["fld_chill","fld_sad"].includes(f.id)) continue;
+                const saved=folders.find(old=>old.id===f.id);
+                if (saved) saved.items=merge(f.items,saved.items,byUrl,120);
+                else folders.push(f);
+              }
+              bestData={...bestData,folders,
+                favorites:merge(startupChanges.favorites,bestData.favorites,byUrl,100),
+                recent_links:merge(startupChanges.recent_links,bestData.recent_links,byUrl,8),
+                recent_searches:merge(startupChanges.recent_searches,bestData.recent_searches,x=>JSON.stringify([x.query||x.q,x.mode]),10)};
+            }
+            if (startupChanges.theme!==localSnap.data.theme) bestData={...bestData,theme:startupChanges.theme};
             applyVaultDataLocally(bestData, finalPid, finalHandle);
             const restoredSnap = readLocalVaultSnapshot();
             persistLocalMirrorLayers(restoredSnap);
-            if (cloudScore === 0) saveVaultToCloudNow(true);
+            if (cloudRes?.ok && cloudScore===0) state.deferredSave=true;
             showToast(`${sourceLabel} မှ သိမ်းထားသမျှ ပြန်တင်ပြီးပါပြီ`);
           } else {
             updateCloudCardUi();
@@ -11995,8 +12165,8 @@
         } else {
           // Local storage has data — keep mirrors & cloud synced so future clears never lose anything
           persistLocalMirrorLayers(readLocalVaultSnapshot());
-          if (cloudScore === 0) {
-            saveVaultToCloudNow(true);
+          if (cloudRes?.ok && cloudScore===0) {
+            state.deferredSave=true;
           } else {
             updateCloudCardUi();
           }
@@ -12043,7 +12213,7 @@
           const snap = readLocalVaultSnapshot();
           try {
             const resp = await fetch("/api/public/profile/account", {
-              method: "POST",
+              signal:AbortSignal.timeout?.(15000),method: "POST",
               credentials: "include",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
@@ -12078,7 +12248,16 @@
 
         $("cloudBackupNowBtn").addEventListener("click", async () => {
           haptic("light");
-          await saveVaultToCloudNow(false);
+          const btn=$("cloudBackupNowBtn");
+          btn.disabled=true;
+          try {
+            if (state.vaultPending) {
+              showToast("Cloud မှ အရင်သိမ်းထားတာတွေ ပြန်ယူနေပါတယ်…");
+              await state.vaultReady;
+            }
+            clearTimeout(state.cloudSaveTimer);
+            await saveVaultToCloudNow(false);
+          } finally {btn.disabled=false;}
         });
 
         $("cloudRestoreNowBtn").addEventListener("click", async () => {
@@ -12317,7 +12496,7 @@
             const headers = { "Content-Type": "application/json" };
             if (!isWebMode && initData) headers["X-Telegram-Init-Data"] = initData;
             const resp = await fetch("/api/public/feedback", {
-              method: "POST",
+              signal:AbortSignal.timeout?.(15000),method: "POST",
               credentials: "include",
               headers,
               body: JSON.stringify(body),
