@@ -3897,6 +3897,49 @@
       .mm-current {width:177%;left:-35%;height:92%;opacity:.27}
       html.light .mm-current {opacity:.21}
     }
+    #favList .source-edit {
+      display:flex;align-items:center;gap:5px;margin-top:2px;padding:2px 0;
+      color:var(--accent);background:transparent;border:none;font:inherit;font-size:12px;
+      cursor:pointer;line-height:1.65;min-height:25px;white-space:nowrap
+    }
+    .source-edit svg {width:14px;height:14px}
+    #sourceDialog {
+      margin:auto;color:var(--text);padding:19px;max-width:min(510px,calc(100vw - 20px));
+      max-height:88vh;max-height:88dvh;overscroll-behavior:contain;overflow-wrap:anywhere;
+      background:var(--glass-sheet);box-shadow:var(--glass-rim),0 22px 70px #05092166
+    }
+    #sourceDialog::backdrop {background:#040918ac}
+    #sourceDialog .src-heading {min-width:0;flex:1;padding-right:10px}
+    #sourceDialog .src-eyebrow {color:var(--accent);font-size:12px;line-height:1.9;font-weight:650}
+    #sourceTrack {font-size:18px;line-height:1.45;font-weight:700}
+    #sourceHint,#sourceStatus {font-size:12.5px;color:var(--text-2);line-height:1.85;margin:10px 0}
+    #sourceForm {display:flex;align-items:stretch;gap:8px;margin-top:14px}
+    #sourceQuery {min-width:0;flex:1;user-select:text;-webkit-user-select:text;font-size:14px}
+    #sourceFind {flex:none;padding:7px 15px;min-height:43px;border-radius:14px}
+    #sourceResults {display:grid;gap:7px;max-height:34vh;overflow:auto;overscroll-behavior:contain;padding:3px}
+    #sourceResults:empty {display:none}
+    .src-choice {
+      display:flex;align-items:center;gap:8px;padding:11px 10px;background:var(--glass-bg-soft);
+      border:1px solid var(--border);border-radius:15px;min-width:0
+    }
+    .src-choice:has(input:checked) {border-color:var(--accent);background:var(--water-drop-fill)}
+    .src-choice label {display:flex;align-items:center;gap:10px;min-width:0;flex:1;cursor:pointer}
+    .src-choice input {width:17px;height:17px;accent-color:var(--accent);flex:none;appearance:auto;-webkit-appearance:radio;cursor:pointer}
+    .src-choice label span {min-width:0}
+    .src-choice b,.src-choice small {display:block;line-height:1.5;font-size:13px;overflow-wrap:anywhere}
+    .src-choice small {font-size:12px;color:var(--text-2);margin-top:3px;font-variant-numeric:tabular-nums}
+    .src-choice a {display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:12px;color:var(--accent);border:1px solid var(--border)}
+    #sourceConfirm {margin-top:14px;min-height:46px}
+    #sourceConfirm:disabled {opacity:.55;cursor:default}
+    @media(max-width:420px) {
+      #sourceDialog {padding:15px 13px;border-radius:20px}
+      #favList .track-item {flex-wrap:wrap;gap:6px 8px}
+      #favList .track-info {min-width:92px}
+      #favList .track-actions {margin-left:auto}
+      #favList .track-thumb {width:44px}
+      #favList .source-edit {min-height:28px}
+      #sourceQuery {font-size:16px}
+    }
   </style>
 </head>
 <body>
@@ -4700,6 +4743,27 @@
       </button>
     </div>
   </nav>
+
+  <!-- Choose a full track without changing unrelated Library entries. -->
+  <dialog id="sourceDialog" class="sheet" aria-labelledby="sourceHeading" aria-describedby="sourceHint">
+    <div class="row-between">
+      <div class="src-heading">
+        <div class="src-eyebrow" id="sourceHeading">သီချင်းလင့်ခ် ရွေးမယ်</div>
+        <div id="sourceTrack"></div>
+      </div>
+      <button id="sourceClose" class="icon-btn" type="button" aria-label="ပိတ်မယ်" autofocus>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M6 18L18 6"/></svg>
+      </button>
+    </div>
+    <div id="sourceHint">အဆိုတော်နဲ့ သီချင်းအရှည်ကို စစ်ပြီး ရွေးပါ။ YouTube လင့်ခ် အတိအကျလည်း ထည့်နိုင်ပါတယ်။</div>
+    <form id="sourceForm">
+      <input class="field-input" id="sourceQuery" autocomplete="off" maxlength="1500" aria-label="သီချင်းအမည် သို့မဟုတ် YouTube လင့်ခ်" placeholder="သီချင်းအမည် / YouTube လင့်ခ်" />
+      <button class="chip-btn" type="submit" id="sourceFind">ရှာမယ်</button>
+    </form>
+    <div id="sourceStatus" role="status" aria-live="polite"></div>
+    <div id="sourceResults" role="group" aria-label="YouTube"></div>
+    <button id="sourceConfirm" type="button" class="full-btn" disabled>ရွေးထားတာ ဖွင့်မယ်</button>
+  </dialog>
 
   <!-- Track Action Bottom Sheet -->
   <div id="trackSheet" class="sheet-backdrop">
@@ -5737,6 +5801,7 @@
       }
 
       function stopPreviewAudio() {
+        if (closeSourcePicker) closeSourcePicker();
         state.streamReqSeq += 1;
         destroyCurrentMediaElement();
         if (state.playingBtnEl) {
@@ -5771,7 +5836,7 @@
         const aBtn = $("previewStreamAudioBtn");
         const vBtn = $("previewStreamVideoBtn");
         if (!aBtn || !vBtn) return;
-        const isCurSave = !!item && $("urlInput").value.trim() === (item.url || "");
+        const isCurSave = !!item && $("urlInput").value.trim() === playKey(item);
         aBtn.classList.toggle("active-stream", isCurSave && mode === "audio");
         vBtn.classList.toggle("active-stream", isCurSave && mode === "video");
       }
@@ -6058,7 +6123,7 @@
           },
           events: {
             onReady: (ev) => {
-              if (state.streamReqSeq !== reqId) return;
+              if (fallbackTriggered || state.streamReqSeq !== reqId) return;
               readyFired = true;
               clearStreamWatchdog();
               applyYtVisualMode(state.streamMode);
@@ -6085,7 +6150,7 @@
                       durEl.textContent = fmtSec(du);
                     }
                     range.value = ct;
-                    if (state.currentMedia && state.streamItem && state.streamItem.url === $("urlInput").value.trim() && du > state.clipDur) {
+                    if (state.currentMedia && state.streamItem && playKey(state.streamItem) === $("urlInput").value.trim() && du > state.clipDur) {
                       syncClipTrimmerToMedia(du);
                     }
                   }
@@ -6098,7 +6163,7 @@
               }, 400);
             },
             onStateChange: (ev) => {
-              if (state.streamReqSeq !== reqId) return;
+              if (fallbackTriggered || state.streamReqSeq !== reqId) return;
               const YTS = window.YT && window.YT.PlayerState;
               if (!YTS) return;
               if (ev.data === YTS.PLAYING) {
@@ -6134,117 +6199,270 @@
         return /^https?:\/\/(?:open\.|play\.)?spotify\.com\//i.test(String(url || ""));
       }
 
-      function backfillWebFavYoutube(item, hit) {
-        if (!item || !hit || !hit.url) return;
-        const matchTrack = (x) =>
-          x && (
-            (item.id && x.id === item.id) ||
-            (item.url && x.url === item.url) ||
-            (item.title && x.title === item.title)
-          );
-        try {
-          if (isWebMode) {
-            const favs = readWebFavs();
-            let changed = false;
-            for (let i = 0; i < favs.length; i++) {
-              if (matchTrack(favs[i])) {
-                favs[i].url = hit.url;
-                favs[i].webPayload = hit.url;
-                favs[i].isItunes = false;
-                delete favs[i].previewUrl;
-                if (hit.duration) favs[i].duration = hit.duration;
-                if (hit.thumb && !favs[i].thumb) favs[i].thumb = hit.thumb;
-                changed = true;
-              }
-            }
-            if (changed) writeWebFavs(favs);
+      // Resolve catalog tracks for this session only. Never write a guess to storage.
+      const sessionSources = new Map();
+      const sourceKey = t => JSON.stringify([t.id, t.url, t.webPayload, t.title, t.channel || t.author, t.duration]);
+      const playKey = t => t._playKey || t.url || t.previewUrl || t.webPayload || (t.title ? sourceKey(t) : "");
+      const ytWatch = id => "https://www.youtube.com/watch?v=" + id;
+      const textKey = v => String(v || "").normalize("NFC").toLowerCase()
+        .replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+      const artistKey = v => textKey(String(v || "").replace(/\s*(?:-\s*Topic|\bOfficial(?: Artist Channel)?|VEVO)\s*$/i, ""));
+      const titleKey = v => textKey(String(v || "")
+        .replace(/(?:\s*[-|•:[(【]?\s*\bofficial\s+(?:music\s+video|video|audio|mv|visualizer)\b\s*[\])】]?\s*)$/i, "")
+        .replace(/\s*[(\[]\s*(?:audio|official|official lyric video)\s*[\])]\s*$/i,""));
+      const trackSeconds = t => parseDurationToSec(t.duration_sec || t.duration || 0);
+
+      function catalogMeta(t) {
+        let title = String(t.title || "").trim();
+        let artist = String(t.channel || t.author || "").trim();
+        if (/^(?:saved .+|media|music|youtube|spotify|itunes|apple music|unknown(?: artist)?)$/i.test(artist) ||
+            /Telegram 2GB Ready/i.test(artist)) artist = "";
+        if ((!title || /^https?:\/\//i.test(title)) && t.webPayload && !/^https?:\/\//i.test(t.webPayload)) {
+          title = String(t.webPayload).trim();
+        }
+        if (!t.isItunes) {
+          const parts = title.split(/\s+[-–—]\s+/);
+          if (parts.length === 2 && (!artist || artistKey(parts[0]) === artistKey(artist))) {
+            artist = artist || parts[0];
+            title = parts[1];
           }
-          // Also upgrade any saved track inside Custom Folders
-          loadFoldersFromStorage();
-          let fldChanged = false;
-          state.folders.forEach((f) => {
-            (f.items || []).forEach((t) => {
-              if (matchTrack(t)) {
-                t.url = hit.url;
-                t.webPayload = hit.url;
-                t.isItunes = false;
-                delete t.previewUrl;
-                if (hit.duration) t.duration = hit.duration;
-                if (hit.thumb && !t.thumb) t.thumb = hit.thumb;
-                fldChanged = true;
-              }
-            });
-          });
-          if (fldChanged) saveFoldersToStorage();
-        } catch (_) {}
+        }
+        if (/^https?:\/\//i.test(title)) title = "";
+        return { title, artist, query: [artist,title].filter(Boolean).join(" - ") };
       }
 
-      async function resolveFullYoutubeTrack(item) {
-        if (!item) return null;
-        if (item._resolvedYtHit && extractYoutubeId(item._resolvedYtHit.url || "")) {
-          return item._resolvedYtHit;
-        }
+      function sameRecording(meta, seconds, hit) {
+        const title = textKey(meta.title), artist = artistKey(meta.artist);
+        const length = trackSeconds(hit);
+        if (!title || !artist || !seconds || !length || Math.abs(length-seconds)>4) return false;
+        if (artistKey(hit.channel || hit.author) !== artist) return false;
+        const name = titleKey(hit.title);
+        return name === title || name === artist + " " + title || name === title + " " + artist;
+      }
 
-        // Build the cleanest search query from track metadata
-        const cleaned = cleanTrackMeta(item.title || "", item.channel || item.author || "");
-        let q = [cleaned.artist, cleaned.title].filter(Boolean).join(" - ").trim();
-        if ((!q || /^https?:\/\//i.test(q)) && item.webPayload && !/^https?:\/\//i.test(item.webPayload)) {
-          q = String(item.webPayload).trim();
+      function youtubeHits(items) {
+        const ids = new Set(), results = [];
+        for (const raw of Array.isArray(items) ? items : []) {
+          const id = extractYoutubeId(raw && raw.url);
+          if (!id || ids.has(id) || !raw.title) continue;
+          ids.add(id);
+          const duration = trackSeconds(raw);
+          results.push({url:ytWatch(id), title:String(raw.title), channel:String(raw.channel || raw.author || ""),
+            duration:duration ? fmtSec(duration) : "", thumb:"https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"});
+          if (results.length === 12) break;
         }
-        if ((!q || /^https?:\/\//i.test(q)) && item.url && /^https?:\/\//i.test(item.url)) {
-          const oe = await fetchJsonWithTimeout(
-            "https://noembed.com/embed?url=" + encodeURIComponent(item.url),
-            {},
-            3800
-          );
-          if (oe && !oe.error && oe.title) {
-            const c2 = cleanTrackMeta(oe.title, oe.author_name || "");
-            q = [c2.artist, c2.title].filter(Boolean).join(" - ").trim();
-          }
-        }
-        if (!q || q.length < 2) return null;
+        return results;
+      }
 
-        // 1) Fast VPS Official-First YouTube resolver (with 1 retry on transient error)
-        for (let attempt = 0; attempt < 2; attempt++) {
-          const pub = await fetchJsonWithTimeout(
-            "/api/public/search",
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ query: q, type: "youtube", resolve: true }),
-            },
-            attempt === 0 ? 10500 : 12000
-          );
-          if (pub && pub.ok && Array.isArray(pub.items) && pub.items.length) {
-            const hit = pub.items.find((x) => x && extractYoutubeId(x.url || ""));
-            if (hit) {
-              item._resolvedYtHit = hit;
-              return hit;
-            }
-          }
-        }
+      async function lookupTracks(query, quick) {
+        if (!query || query.length < 2 || /^https?:\/\//i.test(query)) return [];
+        const payload = {query:query.slice(0,160), type:"youtube", resolve:!!quick};
+        const pub = await fetchJsonWithTimeout("/api/public/search", {
+          method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)
+        }, 14500);
+        const hits = youtubeHits(pub && pub.ok && pub.items);
+        if (hits.length || isWebMode) return hits;
+        try {
+          const alt = await api("/api/search", {query:payload.query, type:"youtube"});
+          return youtubeHits(alt && alt.ok && alt.items);
+        } catch (_) { return []; }
+      }
 
-        // 2) Telegram Mini App /api/search fallback
-        if (!isWebMode) {
-          const tgRes = await api("/api/search", { query: q, type: "youtube" });
-          if (tgRes && tgRes.ok && Array.isArray(tgRes.items) && tgRes.items.length) {
-            const ranked = rankOfficialSearchItems(tgRes.items, q, "youtube");
-            const hit = ranked.find((x) => x && extractYoutubeId(x.url || ""));
-            if (hit) {
-              item._resolvedYtHit = hit;
-              return hit;
-            }
+      // Early releases replaced the URL and duration but left the catalog artwork.
+      function suspectSavedSource(t) {
+        const id = extractYoutubeId(t.url);
+        if (!id || t.sourceKind === "confirmed" || t.sourceKind === "direct") return false;
+        if (t.isItunes || t.previewUrl || isSpotifyUrl(t.webPayload) || isAppleMusicUrl(t.webPayload)) return true;
+        let art;
+        try { art = new URL(t.thumb); } catch (_) {}
+        if (art && /(^|\.)(mzstatic\.com|scdn\.co|spotifycdn\.com|apple\.com)$/i.test(art.hostname)) return true;
+        const thumbId = art && /(?:^|\.)ytimg\.com$/i.test(art.hostname) && art.pathname.match(/^\/vi(?:_webp)?\/([\w-]{11})\//);
+        if (thumbId && thumbId[1] !== id) return true;
+        return !!(t.id && !t.channel && !t.author && t.duration && !thumbId);
+      }
+      function needsSource(t) {
+        if (extractYoutubeId(t.url)) return suspectSavedSource(t);
+        return !!(isAppleMusicUrl(t.url) || isSpotifyUrl(t.url) || t.isItunes ||
+          t.previewUrl || !/^https?:\/\/\S+$/i.test(t.url || ""));
+      }
+
+      // Only the exact Library row explicitly selected by the listener may be repaired.
+      function sourceLocation(t) {
+        if (isWebMode && state.favorites.includes(t)) return {key:WEB_FAVS_KEY, index:state.favorites.indexOf(t)};
+        for (const folder of state.folders) {
+          if (Array.isArray(folder.items) && folder.items.includes(t)) {
+            return {key:FOLDERS_KEY, folderId:folder.id, index:folder.items.indexOf(t)};
           }
         }
         return null;
       }
+      function saveSourceChoice(t, loc, hit) {
+        const originalKey = sourceKey(t);
+        try {
+          const data = JSON.parse(localStorage.getItem(loc.key));
+          const rows = loc.key === WEB_FAVS_KEY ? data : data.find(f=>f.id===loc.folderId).items;
+          const row = rows[loc.index];
+          if (!row || sourceKey(row) !== originalKey) return false;
+          const patch = {
+            originalUrl:row.originalUrl || row.url || "", sourceKind:"confirmed",
+            url:hit.url, webPayload:hit.url, isItunes:false, previewUrl:"",
+            thumb:hit.thumb, duration:hit.duration || "", duration_sec:trackSeconds(hit),
+            channel:hit.channel || row.channel || "", title:hit.title || row.title || hit.url
+          };
+          Object.assign(row,patch);
+          delete row._resolvedYtHit;
+          localStorage.setItem(loc.key,JSON.stringify(data));
+          sessionSources.delete(originalKey);
+          Object.assign(t,patch);
+          delete t._resolvedYtHit;
+          if (isWebMode) scheduleCloudBackup();
+          return true;
+        } catch (_) { return false; }
+      }
 
-      async function playTrackPreview(item, btnEl, preferredMode, resumeAtSec) {
+      let closeSourcePicker = null;
+      function chooseSource(t, meta, initialHits, autoSearch=false, forDownload=false) {
+        if (closeSourcePicker) closeSourcePicker();
+        const dialog=$("sourceDialog"), input=$("sourceQuery"), form=$("sourceForm");
+        const status=$("sourceStatus"), list=$("sourceResults"), confirm=$("sourceConfirm");
+        const loc=sourceLocation(t);
+        return new Promise(resolve=>{
+          let version=0, selected=null, done=false;
+          const finish = hit => {
+            if (done) return;
+            done=true;
+            version++;
+            closeSourcePicker=null;
+            form.onsubmit=input.oninput=confirm.onclick=dialog.oncancel=dialog.onclick=$("sourceClose").onclick=null;
+            dialog.close();
+            list.replaceChildren();
+            resolve(hit || null);
+          };
+          closeSourcePicker=()=>finish(null);
+          $("sourceTrack").textContent = [meta.title || t.title || "Track",meta.artist].filter(Boolean).join(" · ");
+          input.value=meta.query;
+          confirm.textContent=forDownload
+            ? (loc ? "ပြင်သိမ်းပြီး ဒေါင်းမယ်" : "ရွေးထားတာ ဒေါင်းမယ်")
+            : (loc ? "ဒီတစ်ပုဒ်ကို ပြင်သိမ်းပြီး ဖွင့်မယ်" : "ရွေးထားတာ ဖွင့်မယ်");
+          const reset = () => {
+            version++; selected=null; confirm.disabled=true; list.replaceChildren();
+            $("sourceFind").textContent=extractYoutubeId(input.value.trim()) ? "စစ်မယ်" : "ရှာမယ်";
+            status.textContent="";
+          };
+          const render = (hits, direct=false) => {
+            list.replaceChildren();
+            const title = textKey(meta.title);
+            // On the first lookup, omit unrelated titles even if search ranked them first.
+            const candidates = !direct && title && textKey(input.value)===textKey(meta.query)
+              ? hits.filter(h=>(" "+titleKey(h.title)+" ").includes(" "+title+" ")) : hits;
+            const ordered = candidates.slice().sort((a,b) => {
+              const score=h=> (title && titleKey(h.title).includes(title) ? 4 : 0) +
+                 (meta.artist && artistKey(meta.artist)===artistKey(h.channel) ? 2 : 0) +
+                 (trackSeconds(t) && Math.abs(trackSeconds(h)-trackSeconds(t))<=4 ? 1 : 0);
+              return score(b)-score(a);
+            });
+            status.textContent = !ordered.length ? "သီချင်းအတိအကျ မတွေ့သေးပါ။ အဆိုတော်နာမည်ပါ ထည့်ရှာပါ။" :
+              direct ? "လင့်ခ်ကို စစ်ပြီး အတည်ပြုပါ။" : "မသေချာရင် ↗ ကိုနှိပ်ပြီး YouTube မှာ အရင်နားထောင်ပါ။";
+            for (const h of ordered) {
+              const row=document.createElement("div");
+              row.className="src-choice";
+              row.innerHTML='<label><input type="radio" name="mmvsSource"><span><b></b><small></small></span></label>' +
+                '<a target="_blank" rel="noopener noreferrer" aria-label="YouTube မှာ စမ်းနားထောင်မယ်">' +
+                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 18 6M7 6h11v11"/></svg></a>';
+              row.querySelector("b").textContent=h.title || "YouTube";
+              row.querySelector("small").textContent=[h.channel,h.duration,extractYoutubeId(h.url)].filter(Boolean).join(" · ");
+              row.querySelector("a").href=h.url;
+              const radio=row.querySelector("input");
+              radio.onchange=()=>{selected=h; confirm.disabled=false;};
+              if (direct) {radio.checked=true; radio.onchange();}
+              list.appendChild(row);
+            }
+            list.scrollTop=0;
+          };
+          async function find() {
+            reset();
+            const v=version, q=input.value.trim(), id=extractYoutubeId(q);
+            if (id) {
+              const url=ytWatch(id);
+              const hit={url,title:"",channel:"",duration:"",thumb:"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg"};
+              render([hit],true);
+              const info=await fetchJsonWithTimeout("/api/public/inspect", {
+                method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url})
+              },8500);
+              if (v!==version || !info || !info.ok || !info.title || info.title===url) return;
+              render([{...hit,title:info.title,channel:info.author || info.channel || "",duration:info.duration || ""}],true);
+              return;
+            }
+            if (q.length<2 || /^(?:https?:|www\.)/i.test(q)) {
+              status.textContent="YouTube ဗီဒီယိုလင့်ခ် ဒါမှမဟုတ် သီချင်းအမည် ထည့်ပါ။";
+              return;
+            }
+            status.textContent="YouTube မှာ ရှာနေပါတယ်…";
+            const hits=await lookupTracks(q,false);
+            if (version===v) render(hits);
+          }
+          form.onsubmit=ev=>{ev.preventDefault();find();};
+          input.oninput=reset;
+          $("sourceClose").onclick=closeSourcePicker;
+          dialog.oncancel=ev=>{ev.preventDefault();finish(null);};
+          dialog.onclick=ev=>{
+            if (ev.target!==dialog) return;
+            const r=dialog.getBoundingClientRect();
+            if (ev.clientX<r.left || ev.clientX>r.right || ev.clientY<r.top || ev.clientY>r.bottom) finish(null);
+          };
+          confirm.onclick=()=>{
+            if (!selected || done) return;
+            if (loc && !saveSourceChoice(t,loc,selected)) {
+              version++;
+              status.textContent="သိမ်းလို့မရသေးပါ။ Library ကို Refresh လုပ်ပြီး ထပ်စမ်းပါ။";
+              return;
+            }
+            if (loc) showToast("သီချင်းလင့်ခ်ကို သိမ်းပြီးပါပြီ");
+            finish(selected);
+          };
+          reset();
+          dialog.showModal();
+          dialog.scrollTop=0;
+          if (autoSearch && meta.query) find();
+          else render(initialHits);
+        });
+      }
+
+      async function resolveFullYoutubeTrack(t, seq, manual=false, forDownload=false) {
+        const key=sourceKey(t);
+        if (!manual && sessionSources.has(key)) return sessionSources.get(key);
+        const legacy = suspectSavedSource(t);
+        const meta=catalogMeta(t);
+        if (!meta.title && !manual && (isSpotifyUrl(t.url) || isAppleMusicUrl(t.url))) {
+          const oe=await fetchJsonWithTimeout("https://noembed.com/embed?url="+encodeURIComponent(t.url),{},3800);
+          if (seq!==state.streamReqSeq) return null;
+          if (oe && !oe.error && oe.title) Object.assign(meta,catalogMeta({title:oe.title,channel:oe.author_name}));
+        }
+        let hit;
+        if (manual || legacy) {
+          hit=await chooseSource(t,meta,[],true,forDownload);
+        } else {
+          const hits=await lookupTracks(meta.query,true);
+          if (seq!==state.streamReqSeq) return null;
+          const matches=hits.filter(h=>sameRecording(meta,trackSeconds(t),h));
+          hit=matches.length===1 ? matches[0] : await chooseSource(t,meta,hits,false,forDownload);
+        }
+        if (!hit || seq!==state.streamReqSeq) return null;
+        if (sourceKey(t)===key) {
+          if (sessionSources.size>=100) sessionSources.delete(sessionSources.keys().next().value);
+          sessionSources.set(key,hit);
+        }
+        return hit;
+      }
+
+      async function playTrackPreview(item, btnEl, preferredMode, resumeAtSec, manual=false) {
         if (!item) return;
         const mode = preferredMode === "video" ? "video" : "audio";
         let ytId = extractYoutubeId(item.url || "");
         let hasHttpUrl = /^https?:\/\/\S+/i.test(item.url || "");
-        const trackKey = item.url || item.previewUrl || item.title || "";
+        const trackKey = playKey(item);
+        const resolving = manual || needsSource(item);
+        if (resolving) ytId = manual ? "" : extractYoutubeId(sessionSources.get(sourceKey(item))?.url);
         if (!trackKey) return;
 
         // Instant 0ms Audio <-> Video switch on active YouTube player (ZERO reload!)
@@ -6269,7 +6487,7 @@
 
         // Toggle play/pause if tapping exact same HTML5 audio/video stream in same mode
         if (
-          resumeAtSec === undefined &&
+          !manual && resumeAtSec === undefined &&
           state.playingPreviewUrl === trackKey &&
           state.streamMode === mode &&
           state.previewMediaEl
@@ -6284,6 +6502,7 @@
         }
 
         haptic("light");
+        if (closeSourcePicker) closeSourcePicker();
         const reqId = ++state.streamReqSeq;
         destroyCurrentMediaElement();
 
@@ -6293,7 +6512,7 @@
         }
 
         state.playingPreviewUrl = trackKey;
-        state.playingBtnEl = btnEl || state.playingBtnEl;
+        state.playingBtnEl = btnEl || null;
         state.streamItem = item;
         state.streamMode = mode;
 
@@ -6315,41 +6534,34 @@
         requestAnimationFrame(clampMiniPlayerPos);
         syncSaveStreamButtons(item, mode);
 
-        // 1) Resolve Apple Music / iTunes / Spotify / non-URL saved tracks into FULL YouTube tracks (never 30s!)
-        const needsFullResolve = !ytId && (
-          isAppleMusicUrl(item.url || "") ||
-          isSpotifyUrl(item.url || "") ||
-          !!item.isItunes ||
-          !!item.previewUrl ||
-          !hasHttpUrl
-        );
-
-        if (needsFullResolve) {
-          updateStreamModeButtons(mode, true);
-          $("miniPlayerSub").textContent = "သီချင်းအပြည့် ရှာဖွေနေပါတယ်...";
-          const hit = await resolveFullYoutubeTrack(item);
+        if (resolving) {
+          state.streamItem = null; // No FX or mode switch may use a disputed URL.
+          updateStreamModeButtons(mode, false);
+          $("miniPlayerSub").textContent = "သီချင်းအပြည့် ရှာနေပါတယ်…";
+          const original = item;
+          const hit = await resolveFullYoutubeTrack(original, reqId, manual);
           if (state.streamReqSeq !== reqId) return;
-          if (hit && extractYoutubeId(hit.url || "")) {
-            backfillWebFavYoutube(item, hit);
-            item.url = hit.url;
-            item.webPayload = hit.url;
-            item.isItunes = false;
-            delete item.previewUrl;
-            if (hit.duration) item.duration = hit.duration;
-            if (hit.thumb && !item.thumb) {
-              item.thumb = hit.thumb;
-              $("miniPlayerThumb").innerHTML = `<img src="${escHtml(hit.thumb)}" alt="" />`;
-            }
-            ytId = extractYoutubeId(hit.url);
-            hasHttpUrl = true;
-            state.playingPreviewUrl = hit.url;
-            updateFxAvailabilityUi();
-          } else {
+          if (!hit || !(ytId = extractYoutubeId(hit.url))) {
             stopPreviewAudio();
-            showToast("သီချင်းအပြည့် ရှာမရသေးပါ — Server ချိတ်ဆက်မှုစစ်ပြီး ပြန်နှိပ်စမ်းပါ");
             return;
           }
+          // The player and VPS share a single canonical video ID. The catalog row stays intact.
+          item = {...original, url:ytWatch(ytId), webPayload:ytWatch(ytId), isItunes:false, previewUrl:"",
+            _playKey:playKey(original), sourceKind:"confirmed", duration:hit.duration || original.duration,
+            title:hit.title || original.title, channel:hit.channel || original.channel || "", thumb:hit.thumb || original.thumb};
+          hasHttpUrl=true;
+          state.streamItem=item;
+          state.playingPreviewUrl=item._playKey;
+          $("miniPlayerTitle").textContent=item.title || "YouTube";
+          if (item.thumb) $("miniPlayerThumb").innerHTML='<img src="'+escHtml(item.thumb)+'" alt="">';
+          if (original.sourceKind==="confirmed" && sourceLocation(original)) loadFavorites();
+          updateFxAvailabilityUi();
         }
+        if (ytId && item.url !== ytWatch(ytId)) {
+          item = {...item, url:ytWatch(ytId), webPayload:ytWatch(ytId), _playKey:playKey(item)};
+          state.streamItem=item;
+        }
+        updateMediaSession(item);
 
         updateStreamModeButtons(mode, !!(ytId || hasHttpUrl));
 
@@ -6436,8 +6648,18 @@
       }
 
       function extractYoutubeId(url) {
-        const m = String(url || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/i);
-        return m ? m[1] : "";
+        try {
+          const u = new URL(String(url || "").trim());
+          if (!/^https?:$/.test(u.protocol) || u.username || u.password || u.port) return "";
+          const host=u.hostname.toLowerCase(), path=u.pathname.replace(/\/+$/, "");
+          let id="";
+          if (/^(?:www\.)?youtu\.be$/.test(host)) id=path.slice(1);
+          else if (/^(?:(?:www|m|music)\.)?youtube(?:-nocookie)?\.com$/.test(host)) {
+            if (path==="/watch" && u.searchParams.getAll("v").length===1) id=u.searchParams.get("v");
+            else id=(path.match(/^\/(?:shorts|live|embed|v)\/([^/]+)$/) || [])[1];
+          }
+          return /^[A-Za-z0-9_-]{11}$/.test(id || "") ? id : "";
+        } catch (_) { return ""; }
       }
 
       // ---- Web Mode Telegram Handoff Sheet ----
@@ -6908,6 +7130,15 @@
         }
       }
 
+      async function downloadTrack(t,mode,quality) {
+        if (!needsSource(t)) return triggerDownload(t.url,mode,quality,t.title,t.webPayload || t.url);
+        const seq=state.streamReqSeq;
+        const hit=await resolveFullYoutubeTrack(t,seq,false,true);
+        if (!hit || state.streamReqSeq!==seq) return;
+        if (t.sourceKind==="confirmed" && sourceLocation(t)) loadFavorites();
+        return triggerDownload(hit.url,mode,quality,hit.title || t.title,hit.url);
+      }
+
       // ---- Tab 2: Search ----
       function updateSearchButtons() {
         const val = $("searchInput").value.trim();
@@ -6933,7 +7164,7 @@
           return { ok: true, items: [], lyrics_handoff: q };
         }
 
-        // 3) Metadata-only fallback via iTunes Search (Play auto-resolves FULL YouTube song — never 30s!)
+        // Metadata only. Full playback needs a matching recording or an explicit choice.
         const base = "https://itunes.apple.com/search?media=music&entity=song&limit=15&term=" + encodeURIComponent(q);
         const primaryUrl = state.searchMode === "artist" ? base + "&attribute=artistTerm" : base;
         let res = await fetchJsonWithTimeout(primaryUrl, {}, 5500);
@@ -7078,7 +7309,7 @@
           const ytId = extractYoutubeId(it.url || "");
           const hasHttp = /^https?:\/\/\S+/i.test(it.url || "");
           const hasPreview = !!(it.title || it.url || ytId || hasHttp);
-          const trackKey = it.url || it.previewUrl || it.title || "";
+          const trackKey = playKey(it);
           const isThisTrack = !!(trackKey && state.playingPreviewUrl === trackKey);
           const isPlayingThis = isThisTrack && isTrackActuallyPlaying();
           el.innerHTML = `
@@ -7104,7 +7335,7 @@
           }
           el.querySelector(".quick-dl").addEventListener("click", (ev) => {
             ev.stopPropagation();
-            triggerDownload(it.url, "mp3", "m4a", it.title, it.webPayload || it.url);
+            downloadTrack(it, "mp3", "m4a");
           });
           el.addEventListener("click", () => openTrackSheet(it));
           frag.appendChild(el);
@@ -7681,7 +7912,7 @@
           const ytId = extractYoutubeId(it.url || "");
           const hasHttp = /^https?:\/\/\S+/i.test(it.url || "");
           const hasPreview = !!(it.title || it.url || ytId || hasHttp);
-          const trackKey = it.url || it.previewUrl || it.title || "";
+          const trackKey = playKey(it);
           const isThisTrack = !!(trackKey && state.playingPreviewUrl === trackKey);
           const isPlayingThis = isThisTrack && isTrackActuallyPlaying();
           el.innerHTML = `
@@ -7690,7 +7921,7 @@
             </div>
             <div class="track-info">
               <div class="track-title">${escHtml(it.title)}</div>
-              <div class="track-meta">${escHtml(it.channel ? (it.channel + (it.duration ? " · " + it.duration : "")) : (isWebMode ? "Saved in Browser" : "Saved Track"))}</div>
+              <div class="track-meta">${escHtml(it.channel ? (it.channel + (it.duration ? " · " + it.duration : "")) : (it.duration || (isWebMode ? "Saved in Browser" : "Saved Track")))}</div>
             </div>
             <div class="track-actions">
               ${hasPreview ? `<button class="preview-play-btn fav-play${isPlayingThis ? " playing" : ""}" type="button" title="Play">${isPlayingThis ? PAUSE_ICON_SVG : PLAY_ICON_SVG}</button>` : ""}
@@ -7711,13 +7942,28 @@
               startQueuePlayback(items, idx, pBtn);
             });
           }
+          if (hasPreview && (isWebMode || curFolder)) {
+            const edit=document.createElement("button");
+            edit.className="source-edit";
+            edit.type="button";
+            edit.setAttribute("aria-label","လင့်ခ်ပြင်မယ် · "+it.title);
+            edit.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>လင့်ခ်ပြင်မယ်';
+            edit.addEventListener("click",ev=>{
+              ev.stopPropagation();
+              state.playQueue=items.slice();
+              state.queueIndex=idx;
+              updateQueueNavButtons();
+              playTrackPreview(it, el.querySelector(".fav-play"), "audio", 0, true);
+            });
+            el.querySelector(".track-info").appendChild(edit);
+          }
           el.querySelector(".fav-folder").addEventListener("click", (ev) => {
             ev.stopPropagation();
             openFolderPicker([it]);
           });
           el.querySelector(".fav-dl").addEventListener("click", (ev) => {
             ev.stopPropagation();
-            triggerDownload(it.url, "mp3", "m4a", it.title, it.webPayload || it.url);
+            downloadTrack(it, "mp3", "m4a");
           });
           el.querySelector(".fav-rm").addEventListener("click", async (ev) => {
             ev.stopPropagation();
@@ -7743,18 +7989,7 @@
               }
             }
           });
-          el.addEventListener("click", () =>
-            openTrackSheet({
-              url: it.url,
-              webPayload: it.webPayload || it.url,
-              title: it.title,
-              channel: it.channel || (isWebMode ? "Saved in Browser" : "Saved Playlist"),
-              duration: it.duration || "",
-              thumb: it.thumb || "",
-              previewUrl: it.previewUrl || "",
-              isItunes: !!it.isItunes,
-            })
-          );
+          el.addEventListener("click", () => openTrackSheet(it));
           frag.appendChild(el);
         });
         list.appendChild(frag);
@@ -7766,10 +8001,11 @@
           const meta = extraMeta || {};
           const favs = readWebFavs();
           const key = webPayload || url || title;
-          const existing = favs.find((x) => (x.webPayload || x.url) === key);
+          const existing = favs.find(x=>url ? x.url===url : x.webPayload===key && x.channel===(meta.channel || ""));
           if (!existing) {
             favs.unshift({
-              id: "wf_" + Date.now(),
+              id: "wf_" + Date.now() + "_" + Math.random().toString(36).slice(2,8),
+              sourceKind:meta.sourceKind || (extractYoutubeId(url) ? "direct" : ""),
               url: url || key,
               webPayload: key,
               title: title || url || "Saved Item",
@@ -8006,14 +8242,16 @@
         const url = $("urlInput").value.trim();
         if (!url) return;
         const m = state.currentMedia || {};
-        playTrackPreview({ url, title: m.title || url, channel: m.author || m.platform || "", thumb: m.thumb || "" }, null, "audio");
+        playTrackPreview({ url, title: m.title || url, channel: m.author || "", thumb: m.thumb || "",
+          duration:m.duration || m.duration_sec || "", sourceKind:extractYoutubeId(url) ? "direct" : "" }, null, "audio");
       });
 
       $("previewStreamVideoBtn").addEventListener("click", () => {
         const url = $("urlInput").value.trim();
         if (!url) return;
         const m = state.currentMedia || {};
-        playTrackPreview({ url, title: m.title || url, channel: m.author || m.platform || "", thumb: m.thumb || "" }, null, "video");
+        playTrackPreview({ url, title: m.title || url, channel: m.author || "", thumb: m.thumb || "",
+          duration:m.duration || m.duration_sec || "", sourceKind:extractYoutubeId(url) ? "direct" : "" }, null, "video");
       });
 
       $("dlBannerCloseBtn").addEventListener("click", () => {
@@ -8156,7 +8394,9 @@
           url,
           state.currentMedia ? state.currentMedia.title : "",
           state.currentMedia ? state.currentMedia.thumb : "",
-          url
+          url,
+          {channel:state.currentMedia?.author || "", duration:state.currentMedia?.duration || "",
+            sourceKind:extractYoutubeId(url) ? "direct" : ""}
         );
         if (ok) $("previewFavBtn").classList.add("active-heart");
       });
@@ -8209,7 +8449,7 @@
           }
           const t = state.sheetTrack;
           closeTrackSheet();
-          triggerDownload(t.url, btn.dataset.sheetMode, btn.dataset.sheetQuality, t.title, t.webPayload || t.url);
+          downloadTrack(t,btn.dataset.sheetMode,btn.dataset.sheetQuality);
         });
       });
 
@@ -8217,7 +8457,7 @@
         if (!state.sheetTrack) return;
         const t = state.sheetTrack;
         closeTrackSheet();
-        await saveFavorite(t.url, t.title, t.thumb || "", t.webPayload || t.url, { previewUrl: t.previewUrl || "", isItunes: !!t.isItunes, channel: t.channel || "", duration: t.duration || "" });
+        await saveFavorite(t.url, t.title, t.thumb || "", t.webPayload || t.url, { previewUrl: t.previewUrl || "", isItunes: !!t.isItunes, channel: t.channel || "", duration: t.duration || "", sourceKind:t.sourceKind || "" });
         openFolderPicker([t]);
       });
 
@@ -9157,6 +9397,7 @@
         return {
           id: t.id || ("tr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
           url: t.url || t.webPayload || "",
+          sourceKind:t.sourceKind || "",
           webPayload: t.webPayload || t.url || t.title || "",
           title: t.title || t.url || "Untitled",
           channel: t.channel || t.author || "",
@@ -9781,7 +10022,7 @@
       }
 
       function _normCmp(s) {
-        return String(s || "").toLowerCase().replace(/[\s_\W]+/g, "");
+        return textKey(s).replace(/\s/g,"");
       }
 
       function cleanTrackMeta(rawTitle, rawArtist) {
