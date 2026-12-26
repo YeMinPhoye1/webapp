@@ -185,6 +185,14 @@ textarea{resize:vertical;line-height:2;min-height:84px}
 #dialogBody #fastRow small{display:block;color:var(--muted);font-size:12px;line-height:1.7}
 #dialogBody #fastMP4{margin:0;flex:none}
 #dialogBody #lighter{align-self:flex-start;margin-top:-8px}
+#dialogBody #pickAudio{align-items:center;justify-content:flex-start;gap:12px;padding:9px 12px;text-align:left;background:#b8a0ff0e;border:1px dashed #a991e7;border-radius:10px;color:var(--accent2)}
+#dialogBody #pickAudio.loaded{color:var(--teal);border:1px solid #70dfcc50;background:#70dfcc0a}
+#dialogBody #pickAudio:hover{border-color:currentColor}
+#pickAudio span{flex:1;min-width:0}
+#pickAudio b,#dialogBody #pickAudio small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dialogBody #pickAudio small{font-size:12px;color:var(--muted);line-height:1.6;font-weight:400}
+#pickAudio em{font-size:12px;font-style:normal}
+#pickAudio>svg{width:21px;height:21px}
 @media(max-width:440px){
  #dialogBody .line>label:has(#res){flex:1.38}
  #dialogBody #res,#dialogBody #fps{padding-inline:8px 22px;background-position:right 5px center;font-size:13px}
@@ -1146,7 +1154,7 @@ async function addFile(key,file){
  const data=await readMedia(key,file);
  if(locked){if(data.url)URL.revokeObjectURL(data.url);return}
  install(key,data);
- if(key==='audio'){stopTap();pos=0;list()}
+ if(key==='audio'){stopTap();pos=modal.open&&$('pickAudio')?Math.min(pos,dur()):0;list()}
  if(key==='image'){Object.assign(project.style,{background:4,scale:100,panX:50,panY:50});gallery()}
  if(key==='font')project.style.font='Custom';
  styleUI();remember();stash();toast('ထည့်ပြီးပါပြီ · '+file.name)
@@ -1332,7 +1340,9 @@ function exportDialog(){
  if(pref.len!==d){pref.from=0;pref.to=d;pref.len=d;pref.mode='full'}
  const qopts=Object.entries(QUALITY_MAP).map(([k,v])=>'<option value="'+k+'">'+v.label+'</option>').join('');
  const issues=cueWarnings();
+ const audioName=media.audio?.file.name||'အသံဖိုင်';
  show('ဖိုင်ထုတ်မယ်',
+ '<button type="button" id="pickAudio" class="'+(track?'loaded':'')+'"><i data-icon="'+(track?'music':'upload')+'"></i><span><b>'+(track?esc(audioName):'သီချင်းဖိုင် ရွေးမယ်')+'</b><small>'+(track?time(d)+' · ဗီဒီယိုမှာ အသံပါမယ်':'MP3 · WAV · M4A · OGG')+'</small></span><em>'+(track?'ပြောင်းမယ်':'ထည့်မယ်')+'</em></button>'+
  '<div class="line"><label>အရည်အသွေး<select id="res">'+qopts+'</select></label><label>တစ်စက္ကန့် ပုံရေ<select id="fps"><option value="24">24 FPS</option><option value="30">30 FPS</option><option value="60">60 FPS</option></select></label></div>'+
  '<button class="link" id="lighter">ပိုမြန်ဖို့ 720p · 24 FPS သုံးမယ်</button>'+
  '<label>ဗီဒီယိုအပိုင်း<select id="range"><option value="full">အပြည့် · '+time(d)+'</option><option value="chorus" '+(d<=74?'disabled':'')+'>Chorus · 01:14 – 01:48</option><option value="custom">စိတ်ကြိုက် ဖြတ်မယ်</option></select></label>'+
@@ -1341,7 +1351,7 @@ function exportDialog(){
  '<label class="check" id="fastRow"><span><b>MP4 အမြန်ထုတ်မယ်</b><small id="fastHint"></small></span><input type="checkbox" id="fastMP4" aria-label="MP4 အမြန်ထုတ်မယ်" aria-describedby="fastHint"></label>'+
  '<small id="summary"></small>'+
  (issues.problems.size?'<small style="color:#ffbf87">စာပိုဒ် '+issues.problems.size+' ပိုဒ် အချိန်ထပ်နေတယ်၊ ဒါမှမဟုတ် သီချင်းအရှည်ထက် ကျော်နေတယ်။</small>':'')+
- '<button class="primary" id="render"><i data-icon="export"></i>'+(track?'အသံနဲ့ ဗီဒီယိုထုတ်မယ်':'အသံမပါဘဲ ဗီဒီယိုထုတ်မယ်')+'</button>'+
+ '<button class="primary" id="render"><i data-icon="export"></i>အသံနဲ့ ဗီဒီယိုထုတ်မယ်</button>'+
  '<div class="line"><button class="soft" id="srt">စာသား .SRT</button><button class="soft" id="ass">စာသား .ASS</button></div>'+
  '<small>စာတန်းဖိုင်တွေမှာ အချိန်ရွှေ့ထားတဲ့ စာသားအားလုံး ပါမယ်။</small>'+
  '<details><summary>FFmpeg နဲ့ MP4 ပြောင်းနည်း</summary><p>အသံဖိုင်ကို song.mp3 လို့ အမည်ပြောင်းပြီး background.png၊ lyrics.ass နဲ့ သုံးထားတဲ့ဖောင့်ကို အတူထားပါ။ အငြိမ်နောက်ခံနဲ့ စာတန်းပုံစံ အနည်းငယ်ကွာနိုင်ပါတယ်။</p><button id="saveImage" class="soft">နောက်ခံပုံ သိမ်းရန်</button><code id="direct">ffmpeg -loop 1 -i background.png -i song.mp3 -vf "ass=lyrics.ass:fontsdir=." -c:v libx264 -crf 16 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -shortest -movflags +faststart lyric_story.mp4</code><button class="link" id="copyDirect">ကူးမယ်</button><p>ဗီဒီယိုဖိုင်ကို input.mp4 သို့မဟုတ် input.webm လို့ အမည်ပြောင်းပြီး အောက်က command မှာ ဖိုင်အမျိုးအစားကို ပြင်ပါ။</p><code id="fix">ffmpeg -i input.mp4 -c:v libx264 -crf 16 -pix_fmt yuv420p -fps_mode cfr -r 30 -c:a aac -b:a 192k -movflags +faststart lyric_story_fixed.mp4</code><button class="link" id="copyFix">ကူးမယ်</button></details>');
@@ -1360,10 +1370,29 @@ function exportDialog(){
   from=mode==='custom'?pref.from:mode==='full'?0:74;
   to=mode==='custom'?Math.min(d,pref.to):mode==='full'?d:Math.min(108,d);
   const invalid=from<0||from>=to||Math.round((to-from)*48000)<960||mode==='custom'&&(!$('from').value||!$('to').value||pref.to>d+.001);
-  $('render').disabled=invalid;
-  $('summary').textContent=invalid?'အချိန်ကို 0 နဲ့ '+round(d)+' စက္ကန့်အတွင်း သတ်မှတ်ပါ။':q.w+' × '+q.h+'  ·  '+time(to-from)+'  ·  '+(track?'အသံပါမယ်':'အသံမပါပါ')+(pref.format==='auto'?'  ·  MP4 မရရင် WebM ထုတ်ပေးမယ်။':'');
+  $('render').disabled=invalid||!track;
+  $('summary').textContent=!track?'ဗီဒီယိုထုတ်ဖို့ သီချင်းဖိုင် အရင်ရွေးပေးပါ။':invalid?'အချိန်ကို 0 နဲ့ '+round(d)+' စက္ကန့်အတွင်း သတ်မှတ်ပါ။':q.w+' × '+q.h+'  ·  '+time(to-from)+(pref.format==='auto'?'  ·  MP4 မရရင် WebM ထုတ်ပေးမယ်။':'');
   $('fix').textContent=$('fix').textContent.replace(/input\.(mp4|webm)/,'input.'+(pref.format==='webm'?'webm':'mp4'))
  }
+ // Reuse the editor's decoder and draft storage, without leaving export settings.
+ const picker=$('audioInput').cloneNode();
+ picker.id='exportAudio';body.append(picker);
+ const pick=$('pickAudio');
+ pick.title=track?audioName:'သီချင်းဖိုင် ထည့်မယ်';
+ pick.onclick=()=>picker.click();
+ picker.onchange=async()=>{
+  const file=picker.files[0];picker.value='';
+  if(!file||working||locked)return;
+  const previous=track;
+  pick.disabled=$('render').disabled=true;
+  await addAudio(file);
+  if(!modal.open||!picker.isConnected)return;
+  if(track===previous){pick.disabled=false;options();return}
+  // Keep the selected clip if it still fits the new song.
+  const length=dur();
+  if(pref.mode==='custom'&&pref.from>=0&&pref.from<pref.to&&pref.to<=length)pref.len=length;
+  exportDialog()
+ };
  on('lighter',()=>{$('res').value='720p_fast';$('fps').value='24';options()});
  for(const k of ['res','fps','range','from','to','format','fastMP4'])$(k).oninput=options;options();
  on('render',()=>startExport(from,to));on('srt',()=>saveSub('srt'));on('ass',()=>saveSub('ass'));
@@ -1388,6 +1417,7 @@ async function realtime(task,forceWebm){
   if(track){
    await ctx.resume();dest=ctx.createMediaStreamDestination();src=ctx.createBufferSource();src.buffer=track;src.connect(dest);stream.addTrack(dest.stream.getAudioTracks()[0])
   }
+  if(!stream.getAudioTracks().some(a=>a.readyState==='live'))throw Error('audio unavailable');
   rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:q.bps,audioBitsPerSecond:192000});
   const chunks=[];const stopped=new Promise((resolve,reject)=>{
    rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=resolve;rec.onerror=()=>reject(Error('recorder'))
@@ -1417,6 +1447,7 @@ async function realtime(task,forceWebm){
 }
 async function startExport(from,to){
  if(locked||working)return;
+ if(!track){exportDialog();$('pickAudio').focus();return}
  locked=true;
  const task=job={from,to,q:QUALITY_MAP[project.quality],fps:project.fps,fast:pref.fast!==false,abort:false,partial:false};
  show('ဗီဒီယိုထုတ်နေပါတယ်','<div class="line"><b id="percent" class="fixed">0%</b><span class="grow"></span><small id="elapsed"></small></div><progress id="done" max="1" value="0"></progress><p id="engine">ဗီဒီယို ပြင်ဆင်နေပါတယ်…</p><div class="line"><button id="cancelExport" class="soft">ပယ်ဖျက်မယ်</button><button id="partial" class="soft" disabled>ဒီအထိ သိမ်းမယ်</button></div>');
@@ -1428,8 +1459,8 @@ async function startExport(from,to){
   try{wake=await navigator.wakeLock?.request('screen')}catch{}
   if(pref.format!=='webm'){
    try{
-    const cfg=await configs(task.q,task.fps,!!track);
-    if(cfg&&!task.abort){statusText('MP4 · H.264'+(cfg.audio?cfg.audio.codec==='opus'?' + Opus':' + AAC':'')+' · '+task.q.label);result=await offlineMP4(task,cfg)}
+    const cfg=await configs(task.q,task.fps,true);
+    if(cfg?.audio&&!task.abort){statusText('MP4 · H.264'+(cfg.audio?cfg.audio.codec==='opus'?' + Opus':' + AAC':'')+' · '+task.q.label);result=await offlineMP4(task,cfg)}
    }catch(e){if(!task.abort)console.warn('MP4',e.message);if(task.partial)throw e}
   }
   if(!result&&!task.abort)result=await realtime(task,pref.format==='webm');
@@ -1515,6 +1546,7 @@ async function configs(q,fps,sound){
  return {video,audio}
 }
 async function offlineMP4(task,config){
+ if(!track||!config.audio)throw Error('audio unavailable');
  const {q,fps,from,to}=task;
  const target=document.createElement('canvas');target.width=q.w;target.height=q.h;
  const c=target.getContext('2d',{alpha:false});
