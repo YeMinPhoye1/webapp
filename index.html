@@ -12,7 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&display=swap" />
-  <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22%2338bdf8%22/%3E%3Cstop%20offset=%2252%25%22%20stop-color=%22%236366f1%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22%23c084fc%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22bg%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22%230b1730%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22%23171236%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x=%222%22%20y=%222%22%20width=%2260%22%20height=%2260%22%20rx=%2216%22%20fill=%22url%28%23bg%29%22%20stroke=%22url%28%23g%29%22%20stroke-width=%223.5%22/%3E%3Cpath%20d=%22M32%2016v22m0%200-10-10m10%2010%2010-10%22%20fill=%22none%22%20stroke=%22%23ffffff%22%20stroke-width=%225%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M18%2047h28%22%20fill=%22none%22%20stroke=%22url%28%23g%29%22%20stroke-width=%225%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E" />
+  <link id="appFavicon" rel="icon" type="image/svg+xml" data-logo="saver" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%236aefda%22%2F%3E%3Cpath%20d%3D%22M16%206v13m-6-6%206%206%206-6M8%2025h16%22%20fill%3D%22none%22%20stroke%3D%22%23092c3c%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+  <script defer src="/mmvs-favicon.js"></script>
   <script>
     // Start the SDK in parallel. A slow telegram.org must not stop parsing the page.
     const mmLaunch=(()=>{
@@ -288,36 +289,42 @@
     }
 
     .brand-mark.has-video { background: transparent; }
+    .brand-mark.has-video #brandLogoSvg, .brand-mark:not(.has-video) video { display:none }
+    #brandLogoSvg { width:24px;height:24px;overflow:visible }
+    #brandMark:not(.has-video)::after {
+      content:"";position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(110deg,transparent 30%,#ffffff88,transparent 70%);
+      transform:translateX(-135%);animation:logoGlint 3.6s ease-in-out infinite;
+    }
+    @keyframes logoGlint { 0%,54% {transform:translateX(-135%)} 84%,100% {transform:translateX(135%)} }
 
     .brand-mark.downloading {
       box-shadow: 0 0 0 2px var(--accent), 0 0 16px rgba(56, 189, 248, 0.5);
     }
 
     .logo-arrow {
-      animation: arrowDrop 1.7s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      animation: arrowDrop 1.8s ease-in-out infinite;
       transform-origin: center;
     }
 
     .brand-mark.downloading .logo-arrow { animation-duration: 0.95s; }
 
     .logo-tray {
-      animation: trayPulse 1.7s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      animation: trayPulse 1.8s ease-in-out infinite;
       transform-origin: center bottom;
     }
 
     .brand-mark.downloading .logo-tray { animation-duration: 0.95s; }
 
     @keyframes arrowDrop {
-      0%, 15% { transform: translateY(-2.4px); opacity: 0.85; }
-      48% { transform: translateY(2.2px); opacity: 1; }
-      68% { transform: translateY(-0.5px); opacity: 1; }
-      100% { transform: translateY(-2.4px); opacity: 0.85; }
+      0%,100% {transform:translateY(-2px)}
+      44% {transform:translateY(2.4px)}
+      66% {transform:translateY(-.6px)}
+      80% {transform:translateY(.2px)}
     }
-
     @keyframes trayPulse {
-      0%, 40% { transform: scaleX(1); opacity: 0.8; }
-      52% { transform: scaleX(1.09); opacity: 1; }
-      72%, 100% { transform: scaleX(1); opacity: 0.8; }
+      0%,30%,78%,100% {transform:scaleX(.91)}
+      48% {transform:scaleX(1.19)}
     }
 
     .brand-title {
@@ -4055,7 +4062,6 @@
     .mm-launch-actions {display:flex;flex-wrap:wrap;gap:8px}
     #mmLaunchPanel .chip-btn {display:flex;align-items:center;justify-content:center;flex:1 1 120px;margin-top:12px;min-height:43px;text-decoration:none;font-size:12px}
     #mmLaunchPanel .hidden {display:none!important}
-    #mmVersion {font-size:11px;letter-spacing:.2px;color:var(--text-3);margin-top:7px}
 </style>
 </head>
 <body>
@@ -4588,10 +4594,10 @@
     <section id="view-studio" class="view">
       <div class="studio-heading">
         <h2 class="mm-heading">စာသားပုံ ဖန်တီးမယ်</h2>
-        <a class="chip-btn primary studio-video" href="/lyrics-studio" target="_blank" rel="noopener noreferrer" aria-label="9:16 Video Studio ကို တဘ်အသစ်မှာ ဖွင့်မယ်">
+        <a class="chip-btn primary studio-video" href="/lyrics-studio">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path fill="currentColor" stroke="none" d="M10 8v8l6-4z"/></svg>
           9:16 Video Studio
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
         </a>
       </div>
       <div class="row-between">
@@ -4759,7 +4765,6 @@
       <div class="credit-sig" data-text="Ye Min Phoye">Ye Min Phoye</div>
       <div class="credit-meta">© 2026 MM Video Saver · All Rights Reserved</div>
       <div>
-        <div id="mmVersion">Web R7.1 · VPS …</div>
         <button id="footerFeedbackBtn" class="fb-footer-btn" type="button">💬 Feedback / Bug Report</button>
       </div>
     </footer>
@@ -5456,11 +5461,6 @@
         });
       }
       const canRetryRead=status=>!status||[408,500,502,503,504].includes(status);
-      function reportBuild(build){
-        const tag=$("mmVersion");
-        if(tag)tag.textContent="Web R7.1 · VPS "+(build==="R7"?"R7":"အဟောင်း");
-      }
-
       const CARD_THEMES = {
         slate: {
           bg1: "#111827",
@@ -5647,65 +5647,39 @@
         } catch (_) {}
       }
 
-      function setFaviconFromVideo(vid) {
-        try {
-          if (!vid || !vid.videoWidth || !vid.videoHeight) return false;
-          const sz = 64;
-          const c = document.createElement("canvas");
-          c.width = sz;
-          c.height = sz;
-          const ctx = c.getContext("2d");
-          ctx.beginPath();
-          ctx.moveTo(14, 0);
-          ctx.arcTo(sz, 0, sz, sz, 14);
-          ctx.arcTo(sz, sz, 0, sz, 14);
-          ctx.arcTo(0, sz, 0, 0, 14);
-          ctx.arcTo(0, 0, sz, 0, 14);
-          ctx.closePath();
-          ctx.clip();
-          ctx.drawImage(vid, 0, 0, sz, sz);
-          // Verify frame is not blank/transparent before updating tab icon
-          const px = ctx.getImageData(16, 16, 32, 32).data;
-          let visibleSum = 0;
-          for (let i = 0; i < px.length; i += 16) {
-            visibleSum += px[i] + px[i + 1] + px[i + 2];
-          }
-          if (visibleSum < 400) return false;
-          const pngUrl = c.toDataURL("image/png");
-          const link = $("appFavicon");
-          if (link && pngUrl.startsWith("data:image/png")) {
-            link.type = "image/png";
-            link.href = pngUrl;
-            return true;
-          }
-        } catch (_) {}
-        return false;
-      }
-
       function mountCustomLogoIfAvailable(hasCustom) {
         if (!hasCustom) return;
         const mark = $("brandMark");
         if (!mark || mark.dataset.videoMounted === "1") return;
         const vid = document.createElement("video");
-        vid.src = "/logo.webm";
+        const quiet = matchMedia("(prefers-reduced-motion: reduce)");
         vid.crossOrigin = "anonymous";
-        vid.autoplay = true;
-        vid.loop = true;
-        vid.muted = true;
-        vid.playsInline = true;
-        vid.setAttribute("playsinline", "");
-        vid.addEventListener("loadeddata", () => {
-          mark.dataset.videoMounted = "1";
-          mark.classList.add("has-video");
-          mark.innerHTML = "";
-          mark.appendChild(vid);
-          vid.play().catch(() => {});
-          if (!setFaviconFromVideo(vid)) {
-            setTimeout(() => setFaviconFromVideo(vid), 350);
+        vid.loop = vid.muted = vid.playsInline = true;
+        vid.setAttribute("aria-hidden","true");
+        const syncLogo = () => {
+          if (quiet.matches || document.hidden) {
+            vid.pause();
+            mark.classList.remove("has-video");
           } else {
-            setTimeout(() => setFaviconFromVideo(vid), 500);
+            vid.play().catch(() => mark.classList.remove("has-video"));
           }
+        };
+        vid.addEventListener("playing", () => {
+          if (quiet.matches || document.hidden) return syncLogo();
+          if (!vid.isConnected) mark.appendChild(vid);
+          mark.classList.add("has-video");
         });
+        vid.addEventListener("error", () => {
+          mark.classList.remove("has-video");
+          vid.remove();
+          document.removeEventListener("visibilitychange",syncLogo);
+          quiet.removeEventListener?.("change",syncLogo);
+        }, {once:true});
+        mark.dataset.videoMounted = "1";
+        document.addEventListener("visibilitychange",syncLogo);
+        quiet.addEventListener?.("change",syncLogo);
+        vid.src = "/logo.webm";
+        syncLogo();
       }
 
       async function api(path, body = {}, signal) {
@@ -12553,7 +12527,6 @@
       }
       function installPeer(res,verifiedLink=null) {
         if (!res?.ok||!res.linked||!res.account||!Array.isArray(res.data?.favorites)||!Array.isArray(res.data?.folders)) return false;
-        reportBuild(res.build);
         const first=verifiedLink&&verifiedLink===pendingLink?verifiedLink:null;
         if(isWebMode&&!peer.account){peer.epoch++;forgetLink();}
         if(peer.account!==res.account) state.activeFolderId="all";
@@ -12587,8 +12560,6 @@
           r=await peerCall("read");
           if(epoch!==peer.epoch||tick!==peer.tick)return;
         }
-        if(r.ok)reportBuild(r.build);
-        else if(!r.status||r.status>=500)$("mmVersion").textContent="Web R7.1 · VPS မချိတ်နိုင်သေးပါ";
         if(r.linked===false||(r.status===403||r.status===401)){
           if(peer.account) {clearPeer();showToast("Telegram ချိတ်ဆက်မှု ပြတ်သွားပါတယ်။");}
           return;
