@@ -15,6 +15,14 @@
     {
       "source": "/app",
       "destination": "/index.html"
+    },
+    {
+      "source": "/lyrics-studio",
+      "destination": "/lyrics-studio.html"
+    },
+    {
+      "source": "/lyrics-studio/",
+      "destination": "/lyrics-studio.html"
     }
   ],
   "headers": [

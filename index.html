@@ -3616,6 +3616,11 @@
     .mm-tip summary {cursor:pointer;padding:9px 1px}
     .mm-tip p {margin:0 4px 10px}
     .mm-heading {font-size:22px;font-weight:700;margin:22px 0 13px;line-height:1.8}
+    .studio-heading {display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:18px 0 14px}
+    .studio-heading .mm-heading {margin:0}
+    .studio-video {text-decoration:none;min-height:42px;gap:8px;padding:8px 15px;font-size:13px;line-height:1.6}
+    .studio-video:hover,.studio-video:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+    @media(max-width:400px){.studio-video {padding:8px 11px;gap:5px;font-size:12px}.studio-heading .mm-heading {font-size:17px}}
     #mainApp .app-credit-footer {margin-top:22px;padding-top:16px}
     .credit-sig {font-size:24px}
     .seg-item {min-height:38px}
@@ -4533,7 +4538,7 @@
         </button>
         <button type="button" data-jump="studio">
           <span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 8h10m-5 0v9m-2 0h4"/></svg></span>
-          <b>စာသားပုံလုပ်</b><small>Lyric Studio</small>
+          <b>ပုံနဲ့ ဗီဒီယို</b><small>Lyric Studio</small>
         </button>
         <button type="button" data-jump="library">
           <span><svg viewBox="0 0 24 24"><path d="M12 20S2 14 2 8c0-5 7-7 10-2 3-5 10-3 10 2 0 6-10 12-10 12Z"/></svg></span>
@@ -4581,7 +4586,14 @@
 
     <!-- TAB 3: LYRIC CARD STUDIO -->
     <section id="view-studio" class="view">
-      <h2 class="mm-heading">စာသားပုံ ဖန်တီးမယ်</h2>
+      <div class="studio-heading">
+        <h2 class="mm-heading">စာသားပုံ ဖန်တီးမယ်</h2>
+        <a class="chip-btn primary studio-video" href="/lyrics-studio" target="_blank" rel="noopener noreferrer" aria-label="9:16 Video Studio ကို တဘ်အသစ်မှာ ဖွင့်မယ်">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path fill="currentColor" stroke="none" d="M10 8v8l6-4z"/></svg>
+          9:16 Video Studio
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+        </a>
+      </div>
       <div class="row-between">
         <div>
           <div style="font-size:15px;font-weight:650;letter-spacing:-0.01em;">Lyric Card Studio</div>
