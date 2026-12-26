@@ -1880,6 +1880,13 @@
       cursor: pointer;
     }
 
+    .history-toggle {
+      display:inline-flex;align-items:center;gap:5px;min-height:29px;cursor:pointer;
+      border-radius:16px;border:1px solid var(--border-strong);background:var(--glass-bg-soft);
+      color:var(--accent);font-size:12px;font-weight:650;padding:4px 10px;
+    }
+    .history-toggle:hover,.history-toggle:focus-visible {border-color:var(--accent)}
+    .history-toggle[aria-expanded=true] svg {transform:rotate(180deg)}
     .history-clear:hover {
       color: var(--danger);
     }
@@ -4063,6 +4070,28 @@
     #mmLaunchPanel .chip-btn {display:flex;align-items:center;justify-content:center;flex:1 1 120px;margin-top:12px;min-height:43px;text-decoration:none;font-size:12px}
     #mmLaunchPanel .hidden {display:none!important}
 </style>
+<style>
+.mm-language{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;border:1px solid var(--border,#393943);height:34px;padding:0 10px;border-radius:18px;cursor:pointer;color:var(--text,#e2def1);background:var(--glass-bg-soft,#25252e);font-size:12px;font-weight:600;white-space:nowrap}
+.mm-language:after{content:"မြန်မာ"}
+html[lang=en] .mm-language:after{content:"EN"}
+.mm-language:focus-within,.mm-language:hover{border-color:var(--accent,#b8a0ff);box-shadow:0 0 0 2px #b69cfa20}
+.mm-language #mmLanguage{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;font-size:16px}
+.mm-language option{background:var(--bg,#171820);color:var(--text,#f7f7ff)}
+
+.nav-btn span{white-space:nowrap}
+html[lang=my] .nav-btn span{line-height:1.65}
+html[lang=my] .history-toggle{line-height:1.6}
+@media(max-width:375px){html[lang=my] .bottom-nav-inner .nav-btn{font-size:10px;padding-inline:2px}}
+@media(min-width:960px){.top-nav{flex-basis:464px}.top-nav-inner .nav-btn{font-size:12px;padding-inline:4px}}
+@media(max-width:1060px) and (min-width:960px){#webTgTopBtn span{display:none}#webTgTopBtn{padding:0;width:38px;justify-content:center}}
+@media(max-width:460px){#webTgTopBtn span{display:none}#webTgTopBtn{padding:0;width:38px;justify-content:center}.topbar-right{gap:5px}}
+@media(max-width:365px){.topbar .brand-sub{font-size:9.5px}.topbar .brand-title{font-size:13px}.topbar .brand{gap:6px}.topbar{gap:4px}}
+@media(max-width:410px){.topbar .mm-language{width:33px;padding:0}.topbar .mm-language:after{display:none}}
+html[lang=en] .mm-titles h1{line-height:1.25;margin-bottom:10px}
+html[lang=en] .mm-titles h1 em{font-weight:760}
+html[lang=en] .mm-jump b{line-height:1.5}
+@media(max-width:400px){html[lang=en] .mm-titles p{max-width:63%;font-size:12px}}
+</style>
 </head>
 <body>
   <div id="liquidBg" class="liquid-bg" aria-hidden="true">
@@ -4186,6 +4215,10 @@
         </div>
       </nav>
       <div class="topbar-right">
+        <label class="mm-language" translate="no">
+ <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4.5" ry="9.4"/><path d="M3 9h18M3 15h18"/></svg>
+ <select id="mmLanguage" aria-label="ဘာသာစကား"><option lang="my" value="my">မြန်မာ</option><option lang="en" value="en">English</option></select>
+</label>
         <button id="webThemeBtn" aria-label="အရောင်ပြောင်းမယ်" class="icon-btn hidden" type="button" title="Switch Theme" style="width:32px;height:32px;">
           <svg id="webThemeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
         </button>
@@ -4231,7 +4264,7 @@
       <div class="mm-home">
         <div class="mm-lead">
           <div class="mm-titles">
-            <h1>ဗီဒီယိုနဲ့ သီချင်း<br><em>သိမ်းမယ်</em></h1>
+            <h1 translate="no"><span id="mmHeadline">ဗီဒီယိုနဲ့ သီချင်း</span><br><em id="mmHeadlineEnd">သိမ်းမယ်</em></h1>
             <p>လင့်ခ်ထည့်ပြီး ဖိုင်အမျိုးအစား ရွေးပါ။</p>
           </div>
           <svg viewBox="0 0 330 202" class="mm-art" aria-hidden="true">
@@ -5352,6 +5385,674 @@
   </div>
 
   <script>
+window.addEventListener('mm-language',e=>{
+ const en=e.detail==='en';
+ document.getElementById('mmHeadline').textContent=en?'Save videos':'ဗီဒီယိုနဲ့ သီချင်း';
+ document.getElementById('mmHeadlineEnd').textContent=en?'& music':'သိမ်းမယ်';
+});
+// Only interface strings are translated. Inputs, lyrics and media are never sent anywhere.
+const mmLocale=(()=>{
+ const key='mmvs_language_v1';
+ const selector=document.getElementById('mmLanguage');
+ const phrases=[
+  ["သီချင်းစာသား","Lyrics"],
+  ["သိမ်းမယ်","Save"],
+  ["ချိတ်ဆက်နေပါတယ်…","Connecting…"],
+  ["Telegram အကောင့်ကို စစ်နေပါတယ်။","Checking your Telegram account."],
+  ["ပြန်ချိတ်မယ်","Reconnect"],
+  ["Website ဖွင့်မယ်","Open website"],
+  ["TikTok, YouTube, Spotify, Instagram, Facebook & X ဗီဒီယိုနဲ့ သီချင်းများကို 2GB အထိ အမြန်ဒေါင်းလုဒ်လုပ်နိုင်တဲ့ Telegram Mini App ဖြစ်ပါတယ်။","Save videos and music up to 2 GB from TikTok, YouTube, Spotify, Instagram, Facebook and X with the Telegram Mini App."],
+  ["Open in Telegram","Telegram မှာ ဖွင့်မယ်"],
+  ["Copyright","မူပိုင်ခွင့်"],
+  ["Channel Join ရန် လိုအပ်ပါသည်","Join our channel to continue"],
+  ["MM Video Saver App ကို အသုံးပြုရန် ကျွန်တော်တို့ရဲ့ Channel ကို အရင် Join ထားပေးပါ။ Join ပြီးပါက အောက်ကခလုတ်ကို ပြန်နှိပ်ပါ။","Join the channel to use MM Video Saver. Then check your membership below."],
+  ["Join Channel","ချန်နယ်ဝင်မယ်"],
+  ["Join ပြီးပါပြီ — ပြန်စစ်မယ်","I joined · Check again"],
+  ["Main Navigation","အဓိကမီနူး"],
+  ["Save","သိမ်းမယ်"],
+  ["Search","ရှာမယ်"],
+  ["Studio","စတူဒီယို"],
+  ["Lyric Card","စာသားပုံ"],
+  ["Lyric Card · PNG","စာသားပုံ · PNG"],
+  ["Card","စာသားပုံ"],
+  ["Library","စာရင်း"],
+  ["အရောင်ပြောင်းမယ်","Change theme"],
+  ["Switch Theme","အရောင်ပြောင်းမယ်"],
+  ["Telegram ဖွင့်မယ်","Open Telegram"],
+  ["Ready","အသင့်"],
+  ["Telegram ချိတ်မယ်","Connect Telegram"],
+  ["မချိတ်တော့ဘူး","Cancel connection"],
+  ["Downloading...","ဒေါင်းနေပါတယ်…"],
+  ["Server နှင့် ချိတ်ဆက်နေပါတယ်...","Connecting to the server…"],
+  ["Dismiss","ပိတ်မယ်"],
+  ["ဗီဒီယိုနဲ့ သီချင်း","Videos & music"],
+  ["လင့်ခ်ထည့်ပြီး ဖိုင်အမျိုးအစား ရွေးပါ။","Paste a link and choose a format."],
+  ["ဗီဒီယို သို့မဟုတ် သီချင်းလင့်ခ်","Video or song link"],
+  ["လင့်ခ်ထည့်ပါ","Paste a link"],
+  ["လင့်ခ်ဖျက်မယ်","Clear link"],
+  ["Clear","ရှင်းမယ်"],
+  ["Paste","ကူးထည့်"],
+  ["အသုံးပြုနိုင်သော ဝန်ဆောင်မှုများ","Supported platforms"],
+  ["ဖိုင်အပြည့်ကို","Get full files in"],
+  ["မှာ လက်ခံပါ။","chats."],
+  ["ပိတ်မယ်","Close"],
+  ["📋 YouTube Playlist ပါဝင်နေပါတယ်","📋 YouTube playlist detected"],
+  ["Playlist ရွေးမယ်","Choose tracks"],
+  ["YouTube Playlist စာရင်း ဆွဲယူနေပါတယ်...","Loading YouTube playlist…"],
+  ["YOUTUBE PLAYLIST","YOUTUBE သီချင်းစာရင်း"],
+  ["Playlist","သီချင်းစာရင်း"],
+  ["0 tracks","၀ ပုဒ်"],
+  ["အကုန်ရွေး","Select all"],
+  ["Close","ပိတ်မယ်"],
+  ["0 ပုဒ် ရွေးထားသည်","0 selected"],
+  ["တစ်ခါတည်း သိမ်း / ဖွင့် / ဒေါင်း","Save, play or download together"],
+  ["📁 Folder သိမ်း","📁 Save to folder"],
+  ["▶ တန်းစီဖွင့်","▶ Play queue"],
+  ["⬇ တန်းစီဒေါင်း","⬇ Download queue"],
+  ["MEDIA","မီဒီယာ"],
+  ["Untitled Media","အမည်မရှိ"],
+  ["Make Lyric Card","စာသားပုံလုပ်မယ်"],
+  ["Save to Library","စာရင်းထဲ သိမ်းမယ်"],
+  ["Audio Stream","အသံဖွင့်မယ်"],
+  ["Video Stream","ဗီဒီယိုဖွင့်မယ်"],
+  ["Video","ဗီဒီယို"],
+  ["Audio","အသံ"],
+  ["Clip","ဖြတ်မယ်"],
+  ["More","အခြား"],
+  ["HD · Balanced","HD · မျှတ"],
+  ["Standard","ပုံမှန်"],
+  ["Data Saver","ဒေတာချွေတာ"],
+  ["M4A Original","မူရင်း M4A"],
+  ["အမြန်ဆုံး · မူရင်းအသံ","Fastest · Original audio"],
+  ["High Quality","အရည်အသွေးမြင့်"],
+  ["Start","စချိန်"],
+  ["End","ဆုံးချိန်"],
+  ["Full","အပြည့်"],
+  ["▶ ဒီအပိုင်းစမ်းဖွင့်","▶ Preview clip"],
+  ["MP3 Clip","MP3 အပိုင်းတို"],
+  ["Ringtone · 192k","ဖုန်းမြည်သံ · 192k"],
+  ["Video Clip","ဗီဒီယိုအပိုင်းတို"],
+  ["Short MP4","MP4 အတို"],
+  ["Clip ဖြတ်နေပါတယ်...","Trimming clip…"],
+  ["Photo / Thumbnail","ပုံ / မျက်နှာဖုံး"],
+  ["မူရင်းပုံ သို့မဟုတ် Cover ပုံထုတ်မယ်","Save the original image or cover"],
+  ["သီချင်းစာသား (Full Lyrics)","Full lyrics"],
+  ["စာသားအပြည့်အစုံ Chat ထဲပို့ပေးမယ်","Send full lyrics to chat"],
+  ["မြန်မာလို အနှစ်ချုပ်","Summary in Burmese"],
+  ["YouTube ဗီဒီယို အနှစ်ချုပ်ဖတ်မယ်","Read a summary of the YouTube video"],
+  ["သီချင်းရှာ","Find music"],
+  ["စာသားဗီဒီယို","Lyric videos"],
+  ["သိမ်းထားတာ","Saved tracks"],
+  ["Telegram မှာ ဖိုင်ပြင်ချင်ရင်","Edit files in Telegram"],
+  ["Bot ရဲ့ Chat ထဲကို ဗီဒီယို ဒါမှမဟုတ် အသံဖိုင် ပို့ပါ။ အပိုင်းဖြတ်တာ၊ MP3 ပြောင်းတာ၊ Karaoke နဲ့ အသံပြင်တာတွေ ရွေးနိုင်ပါတယ်။","Send the bot a video or audio file to trim it, convert it to MP3, make karaoke tracks or adjust the audio."],
+  ["သီချင်းရှာမယ်","Search music"],
+  ["သီချင်းနာမည်၊ အဆိုတော် သို့ စာသားရိုက်ပါ...","Enter a song, artist or lyrics…"],
+  ["ရှာထားတာ ဖျက်မယ်","Clear search"],
+  ["ရှာမယ်","Search"],
+  ["Tracks","သီချင်း"],
+  ["Artist","အဆိုတော်"],
+  ["By Lyrics","စာသားနဲ့ရှာ"],
+  ["ရှာဖွေနေပါတယ်...","Searching…"],
+  ["သီချင်းနာမည်၊ အဆိုတော် သို့မဟုတ် သီချင်းစာသား တစ်ကြောင်းရိုက်ပြီး ရှာဖွေနိုင်ပါတယ်။","Search by song title, artist or a line of lyrics."],
+  ["စာသားပုံ ဖန်တီးမယ်","Create a lyric card"],
+  ["9:16 Video Studio","9:16 ဗီဒီယိုလုပ်မယ်"],
+  ["Lyric Card Studio","စာသားပုံ စတူဒီယို"],
+  ["2-Column PNG Lyric Card ဖန်တီးပြီး Chat ထဲပို့မယ်","Create a two-column PNG and send it to chat."],
+  ["သီချင်းနာမည် (ဥပမာ — Daisy)","Song title (e.g. Daisy)"],
+  ["အဆိုတော်နာမည် (Optional)","Artist (optional)"],
+  ["သီချင်းစာသား ထည့်ပါ (အပိုဒ်ခွဲချင်ရင် Enter ၂ ချက်ခေါက်ပါ)...","Enter lyrics. Press Enter twice to separate verses."],
+  ["Card Size","ပုံအရွယ်"],
+  ["Auto","အလိုအလျောက်"],
+  ["9:16 Story","9:16 စတိုရီ"],
+  ["Cover Blur BG: Off","နောက်ခံဝါးခြင်း ပိတ်ထားသည်"],
+  ["+ Cover ပုံရွေး","+ Choose cover"],
+  ["ဖယ်မယ်","Remove"],
+  ["BG Dim","နောက်ခံအမှောင်"],
+  ["အောက်ခြေ Watermark စာသား (ဥပမာ — t.me/MelodyScript)","Footer watermark (e.g. t.me/MelodyScript)"],
+  ["Lyric Card ထုတ်ပြီး Chat ထဲပို့မယ်","Create and send to chat"],
+  ["Live Preview","အကြိုမြင်ကွင်း"],
+  ["Song Title","သီချင်းနာမည်"],
+  ["Artist Name","အဆိုတော်အမည်"],
+  ["သီချင်းစာသား ရိုက်ထည့်လိုက်ရင် ဒီနေရာမှာ 2-Column ပုံစံ တိုက်ရိုက်မြင်ရပါမယ်။","Your lyrics will appear here in two columns."],
+  ["သိမ်းထားတာတွေ","Your library"],
+  ["Downloads","ဒေါင်းထားတာ"],
+  ["Saved Tracks","သိမ်းထားတဲ့သီချင်း"],
+  ["Owner Dashboard","ပိုင်ရှင်စာမျက်နှာ"],
+  ["Telegram Users & Website Visitor Stats","Telegram သုံးသူနဲ့ ဝဘ်ဆိုက်ဝင်ကြည့်သူ စာရင်း"],
+  ["ဖွင့်မယ်","Open"],
+  ["ဒီစက်ရဲ့ Library","On this device"],
+  ["Storage ပျက်သွားလည်း အလိုအလျောက် ပြန်တင်ပေးမယ်","Automatically restore if local storage is cleared."],
+  ["ချိတ်မယ်","Connect"],
+  ["Saved Playlist","သိမ်းထားတဲ့စာရင်း"],
+  ["🔗 Share / Sync","🔗 မျှဝေ / ချိတ်ဆက်"],
+  ["Refresh","အသစ်ယူ"],
+  ["▶ တန်းစီဖွင့်မယ်","▶ Play all"],
+  ["🔀 Shuffle","🔀 ကျပန်းဖွင့်"],
+  ["🗑 ဖျက်မယ်","🗑 Delete"],
+  ["သိမ်းထားတဲ့ သီချင်း မရှိသေးပါဘူး။ Search သို့မဟုတ် Save ထဲကနေ Heart ခလုတ်နှိပ်ပြီး သိမ်းထားနိုင်ပါတယ်။","No saved tracks yet. Add songs from Search or Save."],
+  ["Invite Friends","သူငယ်ချင်းဖိတ်မယ်"],
+  ["ဖိတ်ခေါ်ပြီး 0 ဦး","0 invited"],
+  ["Copy Link","လင့်ခ်ကူးမယ်"],
+  ["Feedback & Bug Report","အကြံပြုရန် / အမှားတင်ပြရန်"],
+  ["Error တွေ့တာ (သို့) အကြံပြုချင်တာ ပေးပို့ရန်","Report a problem or send a suggestion."],
+  ["💬 ပို့မယ်","💬 Send"],
+  ["💬 Feedback / Bug Report","💬 အကြံပြုရန် / အမှားတင်ပြရန်"],
+  ["ဆွဲရွှေ့ရန် (Double-click: နေရာပြန်ချ)","Drag to move. Double-click to reset."],
+  ["Playing...","ဖွင့်နေပါတယ်…"],
+  ["Previous Track","အရင်တစ်ပုဒ်"],
+  ["Play / Pause","ဖွင့် / ရပ်"],
+  ["Next Track","နောက်တစ်ပုဒ်"],
+  ["သေးထား / ချဲ့ထား","Minimize or expand"],
+  ["Close Player","ပိတ်မယ်"],
+  ["Repeat","ထပ်ဖွင့်"],
+  ["Loop","အထပ်ထပ်"],
+  ["Live Synced Lyrics","သီချင်းနဲ့အတူ စာသားပြမယ်"],
+  ["Lyrics","စာသား"],
+  ["Speed & Audio FX","အမြန်နှုန်းနဲ့ အသံပြင်ဆင်မှု"],
+  ["Sleep Timer","အလိုအလျောက်ရပ်ချိန်"],
+  ["Timer","အချိန်မှတ်"],
+  ["Speed","အမြန်နှုန်း"],
+  ["Audio FX","အသံပြင်ဆင်မှု"],
+  ["Bass Boost","ဘေ့စ်မြှင့်"],
+  ["Reverb","ပဲ့တင်သံ"],
+  ["Slowed/Nightcore Pitch Shift","အသံအနိမ့်အမြင့်"],
+  ["Pitch","အသံအမြင့်"],
+  ["Bass Gain","ဘေ့စ်အား"],
+  ["တီးလုံးအစစ်လိုက် Live Beat + Bass/Reverb FX ဖွင့်ရန်","Enable live beat and bass or reverb effects"],
+  ["Live Beat / FX","စည်းချက် / အသံ"],
+  ["သီချင်းလင့်ခ် ရွေးမယ်","Choose a track link"],
+  ["အဆိုတော်နဲ့ သီချင်းအရှည်ကို စစ်ပြီး ရွေးပါ။ YouTube လင့်ခ် အတိအကျလည်း ထည့်နိုင်ပါတယ်။","Check the artist and duration, or paste a YouTube link."],
+  ["သီချင်းအမည် သို့မဟုတ် YouTube လင့်ခ်","Song title or YouTube link"],
+  ["သီချင်းအမည် / YouTube လင့်ခ်","Song title / YouTube link"],
+  ["ရွေးထားတာ ဖွင့်မယ်","Play selection"],
+  ["Track","သီချင်း"],
+  ["Audio · M4A","အသံ · M4A"],
+  ["Video 1080p","ဗီဒီယို 1080p"],
+  ["Video 720p","ဗီဒီယို 720p"],
+  ["Full Lyrics","စာသားအပြည့်"],
+  ["Summary","အနှစ်ချုပ်"],
+  ["Save / Folder","သိမ်း / ဖိုင်တွဲ"],
+  ["Playlist Folder ထဲသိမ်း","Save to playlist folder"],
+  ["Studio ထဲ Title, Artist, Cover & Lyrics တန်းဖြည့်မယ်","Fill in title, artist, cover and lyrics in Card."],
+  ["Playlist Folder ရွေးမယ်","Choose playlist folder"],
+  ["သိမ်းထားမယ့် Folder ကို ရွေးပေးပါ","Select a destination folder."],
+  ["Folder အသစ်နာမည် (ဥပမာ — Night Drive)...","New folder name (e.g. Night Drive)…"],
+  ["+ ဖွဲ့မယ်","+ Create"],
+  ["သိမ်းပြီးပါပြီ","Saved"],
+  ["Web ↔ Telegram Smart Sync","ဝဘ် ↔ Telegram ချိတ်ဆက်မှု"],
+  ["Playlist Share & Sync","စာရင်း မျှဝေ / ချိတ်ဆက်"],
+  ["လက်ရှိ Playlist ကို Share Link နဲ့ သူငယ်ချင်းဆီပို့တာ (သို့) တခြား Browser / Telegram Mini App ထဲ Sync Code နဲ့ ပြန်ကူးထည့်နိုင်ပါတယ်။","Send a playlist link to friends or sync it to another device."],
+  ["Share Link","လင့်ခ်မျှဝေ"],
+  ["URL Copy ယူမယ်","Copy URL"],
+  ["Telegram ပို့","Send via Telegram"],
+  ["သူငယ်ချင်းဆီ Share","Share with friends"],
+  ["📋 Sync Code (JSON) Copy ယူမယ်","📋 Copy sync code (JSON)"],
+  ["Import Playlist (Link သို့ Sync Code ထည့်ပါ)","Import playlist using a link or sync code"],
+  ["https://mmvideosaver.online/#pl=... သို့မဟုတ် MMVS1:... / JSON Code ကို Paste ချပါ","Paste a playlist link, MMVS1 code or JSON"],
+  ["📥 Library ထဲ Import ထည့်မယ်","📥 Import into library"],
+  ["စာသားမြန်/နှေး ချိန်ရန်","Adjust lyric timing"],
+  ["စာသား 0.5s နှေးမယ်","Delay lyrics by 0.5s"],
+  ["Reset sync","အချိန်ပြန်ညှိ"],
+  ["Sync 0.0s","အချိန် 0.0s"],
+  ["စာသား 0.5s မြန်မယ်","Advance lyrics by 0.5s"],
+  ["မြန်မာစာပဲ","Burmese only"],
+  ["+ LRC / TXT ဖွင့်မယ်","+ Open LRC / TXT"],
+  ["အဆိုတော် - သီချင်းနာမည်","Artist – Song title"],
+  ["စာသား ရှာဖွေနေပါတယ်...","Finding lyrics…"],
+  ["Studio ထဲ ပို့မယ်","Send to Card"],
+  ["Copy Lyrics","စာသားကူးမယ်"],
+  ["စာသား ကူးယူမယ်","Copy lyrics"],
+  ["သတ်မှတ်ချိန်ပြည့်ရင် သီချင်းအလိုအလျောက် ရပ်ပေးမယ်","Playback stops automatically when the timer ends."],
+  ["၁၅ မိနစ်","15 minutes"],
+  ["၃၀ မိနစ်","30 minutes"],
+  ["၁ နာရီ","1 hour"],
+  ["Turn Off","ပိတ်မယ်"],
+  ["Timer ပိတ်မယ်","Stop timer"],
+  ["Loading...","ဖွင့်နေပါတယ်…"],
+  ["🔑 Web PIN","🔑 ဝဘ် PIN"],
+  ["Logout","အကောင့်ထွက်မယ်"],
+  ["Website Owner Login PIN","ဝဘ်ပိုင်ရှင် PIN"],
+  ["Not Set","မသတ်မှတ်ရသေး"],
+  ["Website မှာ","On the website, tap"],
+  ["စာလုံးကို","in the footer"],
+  ["၅ ချက်ဆက်နှိပ်","five times"],
+  ["(သို့ PC မှာ","(or press"],
+  [") ပြီး ဒီ PIN နဲ့ Owner Dashboard ဖွင့်ကြည့်နိုင်ပါတယ်။ တခြားသူတွေ လုံးဝမမြင်ရပါဘူး။",") and enter this PIN to open the owner dashboard. Keep the PIN private."],
+  ["PIN အသစ်ရိုက်ပါ (အနည်းဆုံး ၄ လုံး)...","New PIN (at least 4 characters)…"],
+  ["Web အားလုံး Logout","Log out all browsers"],
+  ["Web Login ပိတ်မယ်","Disable web login"],
+  ["TG Users","Telegram အသုံးပြုသူ"],
+  ["Verified Users","အတည်ပြုပြီးသူ"],
+  ["Total Downloads","ဒေါင်းလုဒ်စုစုပေါင်း"],
+  ["Total Invites","ဖိတ်ထားသူစုစုပေါင်း"],
+  ["Website Anonymous Stats","ဝဘ်ဆိုက် စာရင်းအင်း"],
+  ["Total Users","အသုံးပြုသူ စုစုပေါင်း"],
+  ["0 visits","၀ ကြိမ်"],
+  ["Today","ယနေ့"],
+  ["Searches","ရှာဖွေမှု"],
+  ["+0 today","ယနေ့ +၀"],
+  ["Plays","ဖွင့်ထားမှု"],
+  ["Invites","ဖိတ်ခေါ်မှု"],
+  ["Rank","အဆင့်"],
+  ["Users","အသုံးပြုသူ"],
+  ["Web","ဝဘ်"],
+  ["Reports","တင်ပြချက်"],
+  ["Shared Playlist","မျှဝေထားတဲ့စာရင်း"],
+  ["Folder သိမ်းမယ်","Save folder"],
+  ["Library ထဲထည့်","Add to library"],
+  ["ချက်ချင်းနားထောင်","Play now"],
+  ["Telegram Library","Telegram မှ သိမ်းထားတာ"],
+  ["သီချင်းစာရင်း ချိတ်မယ်","Connect your library"],
+  ["ချိတ်ပြီးရင် သီချင်းနဲ့ Folder တွေကို ဒီမှာ သုံးနိုင်မယ်။ Download နှိပ်ရင် ကိုယ့် Telegram Chat ထဲကို တိုက်ရိုက်ပို့မယ်။","Access your songs and folders here. Downloads go straight to your Telegram chat."],
+  ["Bot မှာ ဒီပုံနှစ်ခု တူမှ","If both images match in the bot, tap"],
+  ["အတည်ပြုမယ်","Confirm"],
+  ["ကို နှိပ်ပါ။","to continue."],
+  ["Telegram နဲ့ ချိတ်မယ်","Connect Telegram"],
+  ["ပြန်စစ်မယ်","Check again"],
+  ["Web စက်အားလုံး ဖြုတ်မယ်","Disconnect all browsers"],
+  ["ဒီစက်ဖြုတ်မယ်","Disconnect this device"],
+  ["Library ထဲ ပေါင်းမယ်","Merge into library"],
+  ["အရင် Cloud စာရင်း ပြန်ယူရန်","Restore an earlier cloud library"],
+  ["Cloud ID နဲ့ PIN ကို အရင်က သုံးခဲ့ရင် ဒီမှာ ပြန်ထည့်နိုင်ပါတယ်။ Telegram နဲ့ ချိတ်တဲ့အခါ ID နဲ့ PIN ထည့်စရာ မလိုပါ။","Enter your old Cloud ID and PIN here. Connecting through Telegram does not require them."],
+  ["အရင် Cloud ID ကြည့်မယ်","Show previous Cloud ID"],
+  ["Cloud ID (ဥပမာ — yemin01 · ၃–၂၄ လုံး)","Cloud ID (e.g. yemin01, 3–24 characters)"],
+  ["PIN / Password (အနည်းဆုံး ၄ လုံး)","PIN / password (at least 4 characters)"],
+  ["☁️ Cloud ID ချိတ် / Restore ယူမယ်","☁️ Connect or restore Cloud ID"],
+  ["Backup Now","ယခုသိမ်းမယ်"],
+  ["Cloud ထဲ အခုသိမ်း","Back up to cloud"],
+  ["Restore Now","ပြန်ယူမယ်"],
+  ["Cloud မှ ပြန်ဆွဲ","Restore from cloud"],
+  ["ဒီစက်ရဲ့ အရန်စာရင်း","Device backup"],
+  ["Restricted · Owner Only","ပိုင်ရှင်အတွက်သာ"],
+  ["Owner Verification","ပိုင်ရှင် အတည်ပြုရန်"],
+  ["Telegram Mini App Owner Dashboard မှာ သတ်မှတ်ထားတဲ့ Web Owner PIN ကို ရိုက်ထည့်ပါ။","Enter the web PIN you set in the Telegram Mini App owner dashboard."],
+  ["Owner PIN / Password","ပိုင်ရှင် PIN / စကားဝှက်"],
+  ["🔓 Owner Dashboard ဖွင့်မယ်","🔓 Open owner dashboard"],
+  ["Direct to Developer","ဖန်တီးသူထံ တိုက်ရိုက်"],
+  ["🐞 Bug Report","🐞 အမှားတင်ပြရန်"],
+  ["✨ Feature","✨ ထပ်ထည့်ရန်"],
+  ["💬 Feedback","💬 အကြံပြုရန်"],
+  ["ဘယ်နေရာမှာ ဘာ Error တက်နေလဲ (သို့) ဘယ် Link ဒေါင်းမရလဲ အသေးစိတ် ရေးပေးပါ...","Describe the issue or paste the link that failed…"],
+  ["Telegram @username သို့ ဆက်သွယ်ရန် (Optional)","Reply address or Telegram @username (optional)"],
+  ["Auto-info: Ready","စက်အချက်အလက် အသင့်"],
+  ["📩 ပေးပို့မယ်","📩 Send"],
+  ["Telegram နဲ့ မချိတ်နိုင်သေးပါ","Cannot connect to Telegram"],
+  ["ပြန်ချိတ်ကြည့်ပါ။ မရသေးရင် Bot ထဲက Mini App ကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။","Try again or reopen the Mini App from the bot."],
+  ["ချိတ်ဆက်မရပါ။ အင်တာနက်စစ်ပြီး ထပ်စမ်းပါ။","Could not connect. Check your internet connection and try again."],
+  ["Server response error","ဆာဗာတုံ့ပြန်မှု မှားနေပါတယ်"],
+  ["ချဲ့ကြည့်မယ်","Expand"],
+  ["သေးထားမယ်","Minimize"],
+  ["ချိတ်ဆက်မှု နှေးနေပါတယ် — ▶ ပြန်နှိပ်စမ်းပါ","Slow connection. Press ▶ to retry."],
+  ["ရွေးထားတဲ့ Clip အပိုင်း ပြီးပါပြီ","End of the selected clip."],
+  ["Stream ဖွင့်မရပါ — ထပ်စမ်းကြည့်ပါ","Could not play this stream. Try again."],
+  ["Server Video ချိတ်နေပါတယ်...","Connecting to video…"],
+  ["Server Audio ချိတ်နေပါတယ်...","Connecting to audio…"],
+  ["Video စဖွင့်ဖို့ ▶ ခလုတ်ကို နှိပ်ပေးပါ","Press ▶ to start video."],
+  ["Audio စဖွင့်ဖို့ ▶ ခလုတ်ကို နှိပ်ပေးပါ","Press ▶ to start audio."],
+  ["ဒီသီချင်း ဖွင့်မရပါ","This track could not be played."],
+  ["ပြင်သိမ်းပြီး ဒေါင်းမယ်","Update link and download"],
+  ["ရွေးထားတာ ဒေါင်းမယ်","Download selection"],
+  ["ဒီတစ်ပုဒ်ကို ပြင်သိမ်းပြီး ဖွင့်မယ်","Update link and play"],
+  ["စစ်မယ်","Check"],
+  ["သီချင်းအတိအကျ မတွေ့သေးပါ။ အဆိုတော်နာမည်ပါ ထည့်ရှာပါ။","No exact match. Try adding the artist name."],
+  ["လင့်ခ်ကို စစ်ပြီး အတည်ပြုပါ။","Check and confirm the link."],
+  ["မသေချာရင် ↗ ကိုနှိပ်ပြီး YouTube မှာ အရင်နားထောင်ပါ။","Use ↗ to preview on YouTube if unsure."],
+  ["YouTube မှာ စမ်းနားထောင်မယ်","Preview on YouTube"],
+  ["YouTube ဗီဒီယိုလင့်ခ် ဒါမှမဟုတ် သီချင်းအမည် ထည့်ပါ။","Enter a YouTube link or a song title."],
+  ["YouTube မှာ ရှာနေပါတယ်…","Searching YouTube…"],
+  ["သိမ်းလို့မရသေးပါ။ Library ကို Refresh လုပ်ပြီး ထပ်စမ်းပါ။","Unable to save. Refresh your library."],
+  ["သီချင်းလင့်ခ်ကို သိမ်းပြီးပါပြီ","Track link saved."],
+  ["Media Stream","မီဒီယာဖွင့်မယ်"],
+  ["Video ဖွင့်နေပါတယ်...","Starting video…"],
+  ["Audio ဖွင့်နေပါတယ်...","Starting audio…"],
+  ["သီချင်းအပြည့် ရှာနေပါတယ်…","Finding the full track…"],
+  ["Telegram Bot Download","Telegram Bot မှ ဒေါင်းမယ်"],
+  ["Bot Chat","ဘော့ချတ်"],
+  ["ဆီ တိုက်ရိုက်ပို့မယ်","will receive this file directly."],
+  ["တစ်ချက်နှိပ်ပြီး ပို့ဖို့ Telegram ချိတ်မယ် →","Connect Telegram for one-tap delivery."],
+  ["Download","ဒေါင်းမယ်"],
+  ["Media","မီဒီယာ"],
+  ["ဒေါင်းလုဒ်ဆွဲနေပါတယ်...","Downloading…"],
+  ["ပြီးဆုံးပါပြီ","Complete"],
+  ["· နောက်ထပ်","·"],
+  ["ခု တန်းစီထားပါတယ်","more queued"],
+  ["ဒေါင်းလုဒ်ပြီးဆုံး၍ Chat ထဲပို့ပြီးပါပြီ","Downloaded and sent to your chat."],
+  ["Error","အမှား"],
+  ["Telegram ထဲကနေ ပြန်ဖွင့်ပါ။","Open this in Telegram."],
+  ["ချိတ်ဆက်မှု ပြန်စစ်နေပါတယ်။ ဖိုင်ကို ထပ်ပို့စရာ မလိုပါ။","Checking the connection. No need to resend the file."],
+  ["စစ်နေတယ်","Checking"],
+  ["စစ်ပြီးပါပြီ","Checked"],
+  ["ထပ်စစ်မယ်","Retry"],
+  ["အချက်အလက် ရယူနေပါတယ်…","Getting details…"],
+  ["လင့်ခ်ထည့်ထားပြီးပါပြီ","Link added"],
+  ["လင့်ခ်အပြည့်အစုံ ထည့်ပါ။ ဥပမာ https://youtu.be/…","Enter a complete link, e.g. https://youtu.be/…"],
+  ["စစ်နေဆဲပါ။ နောက်တစ်ခါ နှိပ်စရာမလိုပါ။","Still checking. You only need to click once."],
+  ["Playlist ကို မဖတ်နိုင်သေးပါ။ လင့်ခ်စစ်ပြီး ထပ်စမ်းပါ။","Could not read this playlist. Check the link."],
+  ["လင့်ခ်ရပါပြီ။ အချက်အလက် စစ်နေပါတယ်…","Link received. Checking details…"],
+  ["လိုင်းနှေးနေပါတယ်။ အဖြေရတာနဲ့ ဒီမှာပြပါမယ်။","Slow connection. Results will appear here when ready."],
+  ["အင်တာနက် ပြန်ချိတ်ပြီး ထပ်စစ်ပါ။","Reconnect to the internet and try again."],
+  ["အချက်အလက် မရသေးပါ။ လင့်ခ်နဲ့ အင်တာနက်ကို စစ်ပြီး ထပ်စမ်းပါ။","Could not load details. Check the link and your connection."],
+  ["Telegram နဲ့ တစ်ကြိမ် ချိတ်ပါ","Connect Telegram once"],
+  ["ခု ·","files ·"],
+  ["— ချိတ်ပြီးတာနဲ့ ဒေါင်းပေးမယ်။","— Downloads start once connected."],
+  ["ဒီဖိုင် ရွေးထားပြီးပါပြီ။","Already selected."],
+  ["တစ်ကြိမ်မှာ ဖိုင် ၂၀ အထိ ရွေးနိုင်ပါတယ်။","Select up to 20 files at once."],
+  ["ဒီဖိုင်ကို ပို့ဖို့ စစ်နေပါတယ်။","Checking this delivery."],
+  ["Telegram ဆီ ပို့ဖို့ တန်းစီနေပါတယ်…","Queuing for Telegram…"],
+  ["ဒီဖိုင် တန်းစီထားပြီးပါပြီ။","Already queued."],
+  ["ပုဒ် တန်းစီထားပါပြီ။","tracks queued."],
+  ["အလှည့်","Queue position"],
+  ["· အလိုအလျောက် ဆက်လုပ်ပေးမယ်။","· The next file starts automatically."],
+  ["လက်ခံပြီးပါပြီ။ ပြီးရင် Telegram ထဲ ပို့ပေးမယ်။","Accepted. You will receive the file in Telegram when ready."],
+  ["Invalid action","လုပ်ဆောင်ချက် မမှန်ပါ"],
+  ["ဆာဗာမှာ R7 မရောက်သေးပါ။","The server needs the R7 update."],
+  ["Telegram ချိတ်ဆက်မှုကို စစ်ပါ။","Check your Telegram connection."],
+  ["လက်ခံပြီးမပြီး ပြန်စစ်နေပါတယ်။","Checking whether the request was received."],
+  ["လိုင်းပြတ်သွားပါတယ်။ Telegram မှာလည်း စစ်ကြည့်ပါ။","Connection lost. Check Telegram before retrying."],
+  ["အင်တာနက်ချိတ်ဆက်မှု စစ်ဆေးပြီး ပြန်ရှာကြည့်ပါ","Check your internet connection and try again."],
+  ["Unknown Track","အမည်မသိသီချင်း"],
+  ["ရှာမရသေးပါ။ အင်တာနက်လိုင်း စစ်ကြည့်ပါ။","Search failed. Check your internet connection."],
+  ["ရှာချင်တဲ့ နာမည် ရိုက်ပါ","Enter a name to search."],
+  ["ရှာမတွေ့ပါ","No results"],
+  ["AI By-Lyrics ရှာဖွေခြင်း","AI lyric search"],
+  ["သီချင်းစာသားကနေ AI နဲ့ သီချင်းနာမည်ရှာဖို့ Telegram Bot မှာ တိုက်ရိုက်သုံးနိုင်ပါတယ်။","Find a song from its lyrics with AI in the Telegram bot."],
+  ["Telegram Bot မှာ တိုက်ရိုက်ရှာမယ်","Search in Telegram"],
+  ["စာသားနဲ့ ရှာမရသေးပါ။ ခဏနေ ပြန်စမ်းပါ။","Lyric search is unavailable. Try again later."],
+  ["Identified","တွေ့ပြီ"],
+  ["ကိုက်ညီတဲ့ သီချင်း ရှာမတွေ့ပါ။ တခြားစာလုံးနဲ့ ပြန်ရှာကြည့်ပါ။","No matching song. Try a different line."],
+  ["Official","တရားဝင်"],
+  ["Music","တေးဂီတ"],
+  ["Play Full Track","သီချင်းအပြည့် ဖွင့်ရန်"],
+  ["Download in Telegram","Telegram မှာ ဒေါင်းရန်"],
+  ["Download M4A","M4A ဒေါင်းရန်"],
+  ["Telegram Library မှာ သီချင်း ၂၀၀ ပြည့်နေပါတယ်။","Your Telegram library has reached its 200-track limit."],
+  ["Browser ထဲ သိမ်းမရပါ။ Storage နေရာလွတ် စစ်ပေးပါ။","Could not save locally. Check available browser storage."],
+  ["Library ဖတ်မရပါ။ Refresh နှိပ်ပါ။","Could not load the library. Use Refresh."],
+  ["」 Folder ထဲ သီချင်းမရှိသေးပါဘူး — Search သို့မဟုတ် Saved Tracks ကနေ 📁 နှိပ်ပြီး ထည့်နိုင်ပါတယ်။","」 is empty. Add tracks from Search or Save."],
+  ["Saved in Browser","ဒီစက်မှာ သိမ်းပြီး"],
+  ["Saved Track","သိမ်းထားတဲ့သီချင်း"],
+  ["Play","ဖွင့်မယ်"],
+  ["Folder ထဲထည့်မယ်","Add to folder"],
+  ["Remove","ဖယ်မယ်"],
+  ["လင့်ခ်ပြင်မယ် ·","Edit link ·"],
+  ["လင့်ခ်ပြင်မယ်","Edit link"],
+  ["」 ထဲမှ ဖယ်ရှားလိုက်ပါပြီ","」 removed"],
+  ["Playlist ထဲမှ ဖျက်လိုက်ပါပြီ","Removed from playlist"],
+  ["Library မှာ Refresh အရင်နှိပ်ပါ။","Refresh your library first."],
+  ["Saved Item","သိမ်းထားတာ"],
+  ["Library ထဲမှာ ရှိပြီးသားပါ","Already in your library"],
+  ["Telegram Library ထဲ သိမ်းပြီးပါပြီ","Saved to Telegram library"],
+  ["Browser Library ထဲ သိမ်းလိုက်ပါပြီ","Saved to this browser"],
+  ["Library ထဲ သိမ်းလိုက်ပါပြီ","Saved to library"],
+  ["သိမ်းမရပါ","Unable to save"],
+  ["စာရိုက်ကွက်ထဲမှာ ဖိထားပြီး Paste နှိပ်ပါ။ ကွန်ပျူတာမှာ Ctrl + V နှိပ်ပါ။","Press and hold the field and select Paste."],
+  ["အဆိုတော်နာမည် ရိုက်ပါ (ဥပမာ — Bunny Phyoe)...","Artist name (e.g. Bunny Phyoe)…"],
+  ["သီချင်းစာသား ၁–၂ ကြောင်း ရိုက်ပါ...","Enter one or two lines of lyrics…"],
+  ["သီချင်းနာမည် ရိုက်ပါ...","Enter a song title…"],
+  ["သီချင်းစာသား အနည်းဆုံး ၁၅ လုံး ထည့်ပါ","Enter at least 15 characters of lyrics."],
+  ["PNG Lyric Card ဖန်တီးနေပါတယ်...","Creating a PNG lyric card…"],
+  ["Lyric Card PNG ကို ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ","Lyric card downloaded."],
+  ["PNG ထုတ်မရပါ","Could not create the PNG."],
+  ["Lyric Card ဖန်တီးနေပါတယ်...","Creating lyric card…"],
+  ["Lyric Card ကို Bot Chat ထဲ ပို့ပြီးပါပြီ","Lyric card sent to the bot chat."],
+  ["မအောင်မြင်ပါ","Action failed"],
+  ["Telegram Bot Link ကို Copy ယူပြီးပါပြီ","Bot link copied"],
+  ["Invite Link ကို Copy ယူပြီးပါပြီ","Invite link copied"],
+  ["2-Column PNG Lyric Card ဖန်တီးပြီး တိုက်ရိုက်ဒေါင်းမယ်","Create and download a two-column PNG lyric card."],
+  ["Lyric Card PNG ဒေါင်းမယ်","Download PNG lyric card"],
+  ["Telegram Bot Limit","Telegram Bot ကန့်သတ်ချက်"],
+  ["2GB Video, MP3, Karaoke, Bass Boost များသုံးရန်","For 2 GB videos, MP3, karaoke and bass boost"],
+  ["Copy Bot Link","ဘော့လင့်ခ် ကူးမယ်"],
+  ["ပြန်ချိတ်နေပါတယ်…","Reconnecting…"],
+  ["လိုင်းခဏပြတ်သွားလို့ ထပ်စမ်းနေပါတယ်။","Connection interrupted. Trying again."],
+  ["Telegram ကနေ ပြန်ဖွင့်ပါ","Reopen in Telegram"],
+  ["ချိတ်ဆက်မရသေးပါ","Could not connect"],
+  ["Bot ထဲက Mini App ခလုတ်နဲ့ ပြန်ဖွင့်ပေးပါ။","Reopen using the Mini App button in the bot."],
+  ["ဝင်ခွင့်မရှိပါ။","Access denied."],
+  ["အင်တာနက်လိုင်း စစ်ပြီး ပြန်ချိတ်ပါ။","Check your connection and try again."],
+  ["Connected","ချိတ်ပြီး"],
+  ["ဖိတ်ခေါ်ပြီး","Invited"],
+  ["ဦး","people"],
+  ["ကြာချိန် မသိရသေးပါ။ Audio Stream ကို ဖွင့်ပြီးမှ Full ရွေးနိုင်ပါတယ်။","Duration unknown. Start the audio stream before choosing Full."],
+  ["Link ထည့်ပြီးမှ Clip ဖြတ်ပါ","Enter a link before trimming."],
+  ["အနည်းဆုံး ၁ စက္ကန့် ရွေးပေးပါ","Select at least one second."],
+  ["Clip ကို အများဆုံး","Maximum clip length is"],
+  ["စက္ကန့်အထိပဲ ရွေးနိုင်ပါတယ်","seconds."],
+  ["· Clip ဖြတ်နေပါတယ်…","· Trimming clip…"],
+  ["Clip ဝန်ဆောင်မှုကို မတွေ့ပါ။","Clip service not found."],
+  ["ဆာဗာချိတ်ဆက်မှု မအောင်မြင်ပါ။","Unable to reach the server."],
+  ["Clip အခြေအနေ ပြန်စစ်နေပါတယ်…","Checking clip status…"],
+  ["Clip မရသေးပါ။ ခဏနေ ပြန်စမ်းပါ။","Clip unavailable. Try again later."],
+  ["· Clip ပြန်ဒေါင်းမယ်","· Download clip again"],
+  ["Clip ရပါပြီ။ မဒေါင်းရသေးရင် အောက်ကလင့်ခ်ကို နှိပ်ပါ။","Clip ready. If the download did not start, use the link below."],
+  ["လိုင်းပြတ်သွားပါတယ်။ ပြန်စမ်းပေးပါ။","Connection lost. Try again."],
+  ["Playlist ဖတ်မရပါ — Public Playlist ဖြစ်ကြောင်း စစ်ပါ","Unable to load playlist. Make sure it is public."],
+  ["ပုဒ် ရွေးထားသည်","selected"],
+  ["အကုန်ဖြုတ်","Deselect all"],
+  ["Folder တစ်ခုကို ၁၅၀ ပုဒ်အထိ သိမ်းနိုင်ပါတယ်။","Folders can contain up to 150 tracks."],
+  ["All","အားလုံး"],
+  ["Folder အသစ်ဖွဲ့ပြီး သီချင်းတွေ ခွဲသိမ်းနိုင်ပါတယ်","Create folders to organize your tracks."],
+  ["」 ကို ထည့်မယ့် Folder ရွေးပါ","」 · Choose a destination folder."],
+  ["ရွေးထားတဲ့ သီချင်း","Choose a folder for"],
+  ["ပုဒ်ကို ထည့်မယ့် Folder ရွေးပါ","selected tracks"],
+  ["✓ ထည့်ပြီး","✓ Added"],
+  ["+ ထည့်မယ်","+ Add"],
+  ["」 ထဲ","」 ·"],
+  ["ပုဒ် ထည့်ပြီးပါပြီ","tracks added"],
+  ["」 ထဲမှာ ရှိပြီးသားပါ","」 already contains this track."],
+  ["ပုဒ် Import လုပ်ပြီးပါပြီ!","tracks imported!"],
+  ["အနည်းဆုံး ၁ ပုဒ် ရွေးပေးပါ","Select at least one track."],
+  ["ပုဒ် တန်းစီဖွင့်ပေးနေပါပြီ","tracks in the play queue"],
+  ["တစ်ကြိမ်မှာ အများဆုံး ၂၀ ပုဒ် ရွေးပေးပါ။","Select up to 20 tracks at once."],
+  ["ပုဒ် တန်းစီဖွင့်နေပါတယ်","tracks queued for playback"],
+  ["ပုဒ် Shuffle ဖွင့်နေပါတယ်","tracks on shuffle"],
+  ["」 Folder ကို ဖျက်လိုက်ပါပြီ","」 deleted"],
+  ["Folder နာမည် ရိုက်ထည့်ပါ","Enter a folder name."],
+  ["」 Folder ဖွဲ့ပြီး","」 created with"],
+  ["」 Folder ဖွဲ့ပြီးပါပြီ","」 created"],
+  ["Share လုပ်ဖို့ သီချင်းအနည်းဆုံး ၁ ပုဒ် ရှိရပါမယ်","Choose at least one track to share."],
+  ["Playlist Share Link Copy ယူပြီးပါပြီ!","Playlist link copied!"],
+  ["Copy မအောင်မြင်ပါ","Could not copy."],
+  ["Export လုပ်ဖို့ သီချင်းအနည်းဆုံး ၁ ပုဒ် ရှိရပါမယ်","Choose at least one track to export."],
+  ["Sync Code Copy ယူပြီးပါပြီ — တခြား Device မှာ Paste ချ Import လုပ်ပါ","Sync code copied. Paste it on your other device."],
+  ["Share Link သို့မဟုတ် Sync Code Paste ချပေးပါ","Paste a share link or sync code."],
+  ["Link သို့မဟုတ် Sync Code ပုံစံ မမှန်ပါ","Invalid link or sync code."],
+  ["ဖွင့်ဖို့ Server Stream ပြောင်းပေးနေပါတယ်...","is switching to the server stream…"],
+  ["+ Live Beat Sync ဖွင့်ပြီးပါပြီ!","+ Live beat sync enabled!"],
+  ["Server Stream ပြောင်းမရပါ","Unable to switch streams."],
+  ["One","တစ်ပုဒ်"],
+  ["Repeat 1 ပုဒ် ဖွင့်ထားပါပြီ","Repeat one on"],
+  ["Repeat All ဖွင့်ထားပါပြီ","Repeat all on"],
+  ["Repeat ပိတ်လိုက်ပါပြီ","Repeat off"],
+  ["Sleep Timer ပိတ်လိုက်ပါပြီ","Sleep timer off"],
+  ["Sleep Timer ပြည့်လို့ သီချင်းရပ်ပေးလိုက်ပါပြီ","Playback stopped by the sleep timer."],
+  ["ကျန်ရှိချိန် —","Time left ·"],
+  ["မိနစ် သတ်မှတ်ပြီးပါပြီ","minute timer set"],
+  ["ကိုက်ညီတဲ့ စာသား မတွေ့သေးပါ။","No matching lyrics found."],
+  ["Video · မြန်မာ","Video · Burmese"],
+  ["Plain Lyrics","စာသားသက်သက်"],
+  ["ဒီသီချင်းအတွက် မြန်မာစာသား မတွေ့သေးပါ။","No Burmese lyrics found for this track."],
+  ["အဆိုတော်နဲ့ သီချင်းနာမည် ကိုက်ညီတဲ့ စာသား မတွေ့သေးပါ။","No lyrics matching this artist and title."],
+  ["နာမည်ပြင်ရှာပါ သို့မဟုတ် ကိုယ့် LRC / TXT ဖိုင်ကို ဖွင့်ပါ။","Edit your search or open your own LRC or TXT file."],
+  ["Bot Chat မှာ Full Lyrics ရှာမယ်","Find full lyrics in bot chat"],
+  ["သီချင်းတစ်ပုဒ် အရင်ဖွင့်ထားပေးပါ","Play a track first."],
+  ["LRC သို့မဟုတ် TXT ဖိုင် 250 KB အောက် ရွေးပါ။","Choose an LRC or TXT file under 250 KB."],
+  ["ဖိုင်ဖတ်မရပါ။","Could not read this file."],
+  ["UTF-8 စာသားဖိုင် ရွေးပါ။","Choose a UTF-8 text file."],
+  ["ဒီဖိုင်မှာ မြန်မာစာ မတွေ့ပါ။","No Burmese text found in this file."],
+  ["Studio ထဲ ထည့်ပြီးပါပြီ — စာသား ရှာပေးနေပါတယ်...","Added to Card. Finding lyrics…"],
+  ["စာသားမှန် မတွေ့သေးပါ။ ကိုယ်တိုင် ထည့်နိုင်ပါတယ်။","No exact lyrics found. You can add them manually."],
+  ["စာသား အလိုအလျောက် ဖြည့်ပြီးပါပြီ!","Lyrics added!"],
+  ["Lyric Card Studio ထဲ ထည့်ပြီးပါပြီ!","Added to Lyric Card!"],
+  ["Report ကို ဖျက်လိုက်ပါပြီ","Report deleted"],
+  ["Resolved မှတ်ပြီးပါပြီ","Marked as resolved"],
+  ["Open ပြန်ဖွင့်လိုက်ပါပြီ","Reopened"],
+  ["VPS stream_api.py Update လုပ်ပြီးမှ Reports ကြည့်နိုင်ပါမယ်","Update stream_api.py on the VPS to view reports."],
+  ["Feedback / Bug Report မရှိသေးပါဘူး။","No feedback or reports yet."],
+  ["Done","ပြီးပြီ"],
+  ["Open","ဖွင့်"],
+  ["🗑 ဖျက်","🗑 Delete"],
+  ["VPS stream_api.py Update လုပ်ပြီးမှ Website Stats ကြည့်နိုင်ပါမယ်","Update stream_api.py on the VPS to see website stats."],
+  ["Web Cloud Vaults","ဝဘ်အရန်သိမ်းထားမှု"],
+  ["Website လှုပ်ရှားမှု မှတ်တမ်း မရှိသေးပါဘူး။","No website activity yet."],
+  ["Visit","ဝင်ကြည့်"],
+  ["Opened Website","ဝဘ်ဆိုက်ဖွင့်ခဲ့သည်"],
+  ["Telegram Bot Stats မရနိုင်သေးပါ","Telegram bot stats are unavailable."],
+  ["Invite မှတ်တမ်း မရှိသေးပါဘူး။","No invitations yet."],
+  ["User","အသုံးပြုသူ"],
+  ["Joined","ဝင်ပြီး"],
+  ["ကြိမ်","times"],
+  ["User စာရင်း မရှိသေးပါဘူး။","No users yet."],
+  ["Verified","အတည်ပြုပြီး"],
+  ["Pending","စောင့်နေဆဲ"],
+  ["Server error","ဆာဗာအမှား"],
+  ["Network error","ကွန်ရက်အမှား"],
+  ["Owner Dashboard မှ Logout လုပ်ပြီးပါပြီ","Signed out of the owner dashboard."],
+  ["Owner Session သက်တမ်းကုန်သွားပါပြီ — PIN ပြန်ရိုက်ဝင်ပါ","Session expired. Enter the owner PIN again."],
+  ["Web Analytics Connected","ဝဘ်စာရင်းအင်း ချိတ်ပြီး"],
+  ["Unavailable","မရနိုင်သေး"],
+  ["အဆိုတော် - သီချင်းနာမည် ထည့်ပါ။","Enter artist and song title."],
+  ["ဖွင့်ထားတဲ့ အဆိုတော်နဲ့ မတူပါ။","The artist does not match the current track."],
+  ["Copy ယူစရာ စာသား မရှိသေးပါ","No lyrics to copy yet."],
+  ["စာသား Copy ယူပြီးပါပြီ!","Lyrics copied!"],
+  ["Cover ပုံ ထည့်ပြီးပါပြီ","Cover added"],
+  ["Telegram နဲ့ သီချင်းစာရင်း ချိတ်ထားမယ်","Connect your library to Telegram"],
+  ["နောက်ဆုံးသိမ်းချိန်","Last backup"],
+  ["Cloud ထဲ Backup သိမ်းပြီးပါပြီ!","Backed up to the cloud!"],
+  ["Cloud Backup ချိတ်ဆက်မရသေးပါ","Could not connect to cloud backup."],
+  ["မှ သိမ်းထားသမျှ ပြန်တင်ပြီးပါပြီ","restored your saved items."],
+  ["လင့်ခ်မပါတဲ့ သီချင်းကို မူရင်း Library မှာ အရင်ပြင်ပါ။","Check tracks without links in the original library."],
+  ["စာရင်းကြီးလွန်းလို့ မပေါင်းရသေးပါ။ သီချင်း ၂၀၀၊ Folder ၄၀ အထိ သိမ်းနိုင်ပါတယ်။","This library is too large to merge."],
+  ["လိုင်းမကောင်းသေးပါ။ ခဏနေ ပြန်စမ်းပါ။","Connection unstable. Try again later."],
+  ["ပြန်စစ်","Retry"],
+  ["Sync","ချိတ်ဆက်"],
+  ["ချိတ်ပြီး","Connected"],
+  ["Telegram · ချိတ်ပြီး","Telegram · Connected"],
+  ["ဒီမှာ သိမ်းတဲ့ သီချင်းနဲ့ Folder တွေကို Telegram Mini App မှာလည်း တွေ့နိုင်ပြီ။","Your tracks and folders are also available in the Telegram Mini App."],
+  ["Browser မှာလည်း ဒီစာရင်းကို သုံးဖို့ mmvideosaver.online ကိုဖွင့်ပြီး Library ထဲက ချိတ်မယ် ကို နှိပ်ပါ။","To use this library in a browser, open mmvideosaver.online and select Connect in Library."],
+  ["အရင် Web Library က သီချင်း","Your previous web library has"],
+  ["ပုဒ်နဲ့ Folder တွေကို ဒီအကောင့်ထဲ ပေါင်းနိုင်ပါတယ်။ မူရင်း Web စာရင်းကို ဆက်ထားပေးမယ်။","tracks and their folders to merge. The original library will be kept."],
+  ["ဒီစက်ထဲက မူလ Folder တွေကို Telegram Library ထဲ ပေါင်းနိုင်ပါတယ်။","You can merge your local folders into the Telegram library."],
+  ["အကောင့်ပြောင်းထားလို့ ဖိုင်မပို့ပါ။","Account changed. The file was not sent."],
+  ["ချိတ်ဆက်ချိန် ကျော်သွားလို့ ဖိုင်ကို ပြန်ရွေးပါ။","Connection timed out. Select the file again."],
+  ["တခြားစက်က စာရင်း ပြောင်းသွားပါတယ်။ ဒီစက်က မသိမ်းရသေးတဲ့ ပြင်ဆင်ချက်တွေ ပယ်ပြီး ဆာဗာစာရင်း ပြန်ယူမလား။","Your library changed on another device. Discard unsaved changes and load the latest version?"],
+  ["Telegram ချိတ်ဆက်မှု ပြတ်သွားပါတယ်။","Telegram disconnected."],
+  ["ချိတ်ဆက်မရပါ။ ပြန်စစ်ပါ။","Could not connect. Try again."],
+  ["နောက်ဆုံးစာရင်း ရပါပြီ။","Library updated."],
+  ["သိမ်းနေပါတယ်…","Saving…"],
+  ["Telegram ပြန်ချိတ်ပါ။","Reconnect Telegram."],
+  ["မသိမ်းရသေးပါ။ Refresh နှိပ်ပါ။","Changes not saved. Refresh the library."],
+  ["စာရင်း ပြန်စစ်ပါ။","Check your library."],
+  ["Telegram မှာ အတည်ပြုပြီးရင် ဒီစာမျက်နှာကို ပြန်လာပါ။","Return here after confirming in Telegram."],
+  ["Start ပေါ်လာရင် နှိပ်ပါ။ လင့်ခ်သက်တမ်း ၅ မိနစ်ပါ။","Tap Start if prompted. This link expires in 5 minutes."],
+  ["Telegram ပြန်ဖွင့်မယ်","Reopen Telegram"],
+  ["လင့်ခ်သက်တမ်း ကုန်သွားပြီ။ ပြန်ချိတ်ပါ။","Link expired. Reconnect."],
+  ["ချိတ်ပြီးပါပြီ။","Connected."],
+  ["Browser မှာ Cookie ခွင့်ပြုပြီး ပြန်ချိတ်ပါ။","Allow cookies in your browser and reconnect."],
+  ["Telegram မှာ ချိတ်ဆက်မှု ပယ်ဖျက်ထားပါတယ်။","Connection cancelled in Telegram."],
+  ["ချိတ်လို့ မရသေးပါ။ ခဏနေ ပြန်စမ်းပါ။","Unable to connect. Try again later."],
+  ["လိုင်းပြန်ရရင် အလိုအလျောက် ထပ်စစ်မယ်။","Checking will resume when you are online."],
+  ["Telegram မှာ အတည်ပြုဖို့ စောင့်နေပါတယ်။","Waiting for confirmation in Telegram…"],
+  ["Telegram မှာ Start ပေါ်လာရင် နှိပ်ပြီး အတည်ပြုပါ။","Tap Start if prompted in Telegram and confirm."],
+  ["ပြင်ဆင်နေပါတယ်…","Preparing…"],
+  ["Telegram ချိတ်လို့ မရသေးပါ။ ခဏနေ ပြန်စမ်းပါ။","Unable to connect Telegram. Try again later."],
+  ["ဒီအကောင့်နဲ့ ချိတ်ထားတဲ့ Web စက်အားလုံး ဖြုတ်မလား။ သိမ်းထားတဲ့ သီချင်းတွေ မပျက်ပါ။","Disconnect all browsers from this account? Your saved tracks will be kept."],
+  ["Web စက်အားလုံး ဖြုတ်ပြီးပါပြီ။","All browsers disconnected."],
+  ["ဖြုတ်မရသေးပါ။ ပြန်စမ်းပါ။","Unable to disconnect. Try again."],
+  ["မသိမ်းရသေးတဲ့ ပြင်ဆင်ချက်တွေ ပယ်ပြီး ချိတ်ဆက်မှု ဖြုတ်မလား။","Discard unsaved changes and disconnect?"],
+  ["မူလစာရင်းကို","Merge your original library into"],
+  ["ရဲ့ Telegram Library ထဲ ပေါင်းမလား။","’s Telegram library?"],
+  ["မူလစာရင်းနဲ့ ပေါင်းပြီးပါပြီ။","Libraries merged."],
+  ["Cloud ID ကို အင်္ဂလိပ်စာလုံး/ဂဏန်း ၃–၂၄ လုံး ရိုက်ပါ","Enter 3–24 letters or digits for the Cloud ID."],
+  ["PIN / Password အနည်းဆုံး ၄ လုံး ရိုက်ပါ","Enter at least 4 characters for the PIN or password."],
+  ["အရင်စာရင်း ပြန်ယူပြီးပါပြီ။","Previous library restored."],
+  ["Cloud ထဲ သိမ်းပြီးပါပြီ။","Saved to cloud."],
+  ["Cloud ID ချိတ်ဆက်မရပါ","Could not connect Cloud ID."],
+  ["Server ချိတ်ဆက်မရပါ — ခဏနေ ပြန်စမ်းပါ","Unable to connect to the server. Try again later."],
+  ["Cloud မှ အရင်သိမ်းထားတာတွေ ပြန်ယူနေပါတယ်…","Restoring cloud backup…"],
+  ["Cloud မှ ဒေတာအားလုံး ပြန်ဆွဲတင်ပြီးပါပြီ!","Cloud backup restored."],
+  ["Cloud ထဲမှာ သိမ်းထားတဲ့ ဒေတာ မတွေ့သေးပါ — Cloud ID + PIN နဲ့ ဝင်ကြည့်ပါ","No cloud backup found."],
+  ["Web Owner PIN အနည်းဆုံး ၄ လုံး ရိုက်ပါ","Use at least 4 characters for your web PIN."],
+  ["Website Owner PIN သတ်မှတ်ပြီးပါပြီ!","Website owner PIN set!"],
+  ["PIN သိမ်းမရပါ","Could not save PIN."],
+  ["Website Owner Session အားလုံး Logout လုပ်ပြီးပါပြီ","All web owner sessions signed out."],
+  ["Website Owner Login ကို ပိတ်လိုက်ပါပြီ","Web owner login disabled."],
+  ["Owner PIN ရိုက်ထည့်ပါ","Enter owner PIN."],
+  ["Owner Login အောင်မြင်ပါပြီ!","Owner login successful!"],
+  ["Owner PIN မမှန်ပါ","Incorrect owner PIN."],
+  ["ထပ်ထည့်စေချင်တဲ့ Feature အသစ်ကို အကြံပြုရေးပေးပါ...","Suggest a new feature…"],
+  ["MM Video Saver သုံးရတာ အဆင်ပြေ/မပြေ မှတ်ချက်လေး ရေးပေးနိုင်ပါတယ်...","Tell us about your experience with MM Video Saver…"],
+  ["အနည်းဆုံး စာလုံး ၅ လုံး ရေးပေးပါ","Enter at least 5 characters."],
+  ["ပေးပို့နေပါတယ်...","Sending…"],
+  ["Feedback ပေးပို့ပြီးပါပြီ — ကျေးဇူးတင်ပါတယ်!","Feedback sent. Thank you!"],
+  ["ပေးပို့မရပါ — ခဏနေ ပြန်စမ်းပါ","Could not send. Try again later."],
+  ["See more","ထပ်ကြည့်မယ်"],
+  ["See less","ပြန်ချုံ့မယ်"],
+  ["Cover Blur BG: On","နောက်ခံဝါးခြင်း ဖွင့်ထားသည်"],
+  ["+ Folder","+ ဖိုင်တွဲ"],
+  ["Copy","ကူးမယ်"],
+  ["Join","ဝင်မယ်"]
+ ].map(([original,other])=>
+  /[က-႟]/.test(original)?[original,original,other]:[original,other,original]);
+ const bySource=new Map(phrases.map(pair=>[pair[0],pair]));
+ const variants=new Map();
+ for(const row of phrases)for(const v of row)if(!variants.has(v))variants.set(v,row);
+ const saved=()=>{try{return localStorage.getItem(key)==='en'?'en':'my'}catch{return null}};
+ let lang=saved()||'my';
+ const label=s=>bySource.get(s)?.[lang==='en'?2:1]??s;
+ const originals=new WeakMap();
+ const skip='script,style,textarea,svg,code,pre,[translate=no],.cueText,#blocks,#tapText,#customOption,#gallery button:nth-child(5),#dropAudio.loaded,.history-chip-label,.history-chip-tag,.track-title,.track-sub,.track-meta,.pl-item-title,.folder-name,.folder-chip:not(.add-btn) [data-name],.lrc-line,.lrc-plain,#ownerList .owner-row-title,#ownerList .owner-row-sub,#previewAuthor,#lrcTrackTitle,#lrcTrackArtist,#lpCols[data-user-text],#lpTitle,#lpArtist,#lpFoot,#miniPlayerTitle,#sheetTitle,#previewTitle,#plPickerTitle,#dlBannerTitle,#userPillText,#webCloudTitle,#profileHandle,#audioTitle[data-file],#pickAudio.loaded b';
+ // Keep a node's source phrase even when two translations have the same spelling.
+ function translate(node,attr,first){
+  const val=attr?node.getAttribute(attr):node.nodeValue;
+  if(!val)return;
+  const clean=val.trim().replace(/\s+/g,' ');
+  const saved=originals.get(node)?.[attr];
+  const pair=saved?.shown===clean?saved.row:(first?bySource:variants).get(clean);
+  if(!pair)return;
+  const target=pair[lang==='en'?2:1];
+  const record=originals.get(node)||{};
+  record[attr]={shown:target.replace(/\s+/g,' '),row:pair};
+  originals.set(node,record);
+  if(target===clean)return;
+  const result=val.replace(val.trim(),()=>target);
+  if(attr)node.setAttribute(attr,result);else node.nodeValue=result;
+ }
+ function apply(value,first=false){
+  if(!first&&lang===value)return;
+  lang=value;
+  document.documentElement.lang=lang;
+  selector.value=lang;
+  selector.title=lang==='my'?'ဘာသာစကား':'Language';
+  selector.setAttribute('aria-label',selector.title);
+  const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{
+   acceptNode(node){
+    if(node.nodeType===1&&node.matches(skip))return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT
+   }
+  });
+  for(let node=walk.nextNode();node;node=walk.nextNode()){
+   if(node.nodeType===3){
+    if(node.parentElement.matches('.loaded .filecopy, .loaded .filecopy *, .block, .track-item .track-name'))continue;
+    translate(node,'',first)
+   }else for(const attr of ['title','aria-label','placeholder','alt'])if(node.hasAttribute(attr))translate(node,attr,first)
+  }
+  if(!first)requestAnimationFrame(()=>{window.__lgSyncNav?.(true);window.__lgSyncSegs?.(true)});
+  window.dispatchEvent(new CustomEvent('mm-language',{detail:lang}));
+ }
+ selector.onchange=()=>{
+  const next=selector.value==='en'?'en':'my';
+  try{localStorage.setItem(key,next)}catch{}
+  apply(next)
+ };
+ window.addEventListener('storage',e=>{if(e.key===key)apply(e.newValue==='en'?'en':'my')});
+ window.addEventListener('pageshow',e=>{if(e.persisted)apply(saved()||lang)});
+ apply(lang,true);
+ return {label,get language(){return lang}}
+})();
+const mmLabel=mmLocale.label;
+</script>
+<script>
     (async function () {
       // Local rendering policy. No hardware information leaves this page.
       const mmMotion = (() => {
@@ -5457,7 +6158,7 @@
       // Only the backend can verify it. No identity is taken from unsigned fields.
       const initData=tg?.initData||mmLaunch.raw;
       if(mmLaunch.expected&&!initData){
-        launchMessage("Telegram နဲ့ မချိတ်နိုင်သေးပါ","ပြန်ချိတ်ကြည့်ပါ။ မရသေးရင် Bot ထဲက Mini App ကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။",true);
+        launchMessage(mmLabel("Telegram နဲ့ မချိတ်နိုင်သေးပါ"),mmLabel("ပြန်ချိတ်ကြည့်ပါ။ မရသေးရင် Bot ထဲက Mini App ကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။"),true);
         document.getElementById("mmRetry").onclick=()=>location.reload();
         return;
       }
@@ -5695,7 +6396,7 @@
           const ctrl=new AbortController();
           const timer=setTimeout(()=>ctrl.abort(),path==="/api/search"?45000:20000);
           try { return await api(path,body,ctrl.signal); }
-          catch (_) {return {ok:false,error:"ချိတ်ဆက်မရပါ။ အင်တာနက်စစ်ပြီး ထပ်စမ်းပါ။"};}
+          catch (_) {return {ok:false,error:mmLabel("ချိတ်ဆက်မရပါ။ အင်တာနက်စစ်ပြီး ထပ်စမ်းပါ။")};}
           finally { clearTimeout(timer); }
         }
         const res = await fetch(path, {
@@ -5966,7 +6667,7 @@
         if (card) card.classList.toggle("collapsed", state.mpCollapsed);
         if (btn) {
           btn.innerHTML = state.mpCollapsed ? CHEVRON_UP_SVG : CHEVRON_DOWN_SVG;
-          btn.title = state.mpCollapsed ? "ချဲ့ကြည့်မယ်" : "သေးထားမယ်";
+          btn.title = state.mpCollapsed ? mmLabel("ချဲ့ကြည့်မယ်") : mmLabel("သေးထားမယ်");
         }
         requestAnimationFrame(() => {
           clampMiniPlayerPos();
@@ -6032,7 +6733,7 @@
         updateStreamModeButtons(mode, true);
         syncSaveStreamButtons(state.streamItem, mode);
         const ch = state.streamItem && (state.streamItem.channel || state.streamItem.author);
-        const label = mode === "video" ? "Video" : "Audio";
+        const label = mode === "video" ? mmLabel("Video") : mmLabel("Audio");
         $("miniPlayerSub").textContent = (ch ? ch + " · " : "") + label;
       }
 
@@ -6074,7 +6775,7 @@
         state.streamWatchdog = setTimeout(() => {
           if (state.streamReqSeq !== reqId || readyFired) return;
           updatePlayButtonVisual(false);
-          $("miniPlayerSub").textContent = "ချိတ်ဆက်မှု နှေးနေပါတယ် — ▶ ပြန်နှိပ်စမ်းပါ";
+          $("miniPlayerSub").textContent = mmLabel("ချိတ်ဆက်မှု နှေးနေပါတယ် — ▶ ပြန်နှိပ်စမ်းပါ");
         }, 12000);
 
         mediaEl.addEventListener("loadedmetadata", () => {
@@ -6133,7 +6834,7 @@
           if (state.clipPreviewEnd > 0 && ct >= state.clipPreviewEnd) {
             state.clipPreviewEnd = 0;
             try { mediaEl.pause(); } catch (_) {}
-            showToast("ရွေးထားတဲ့ Clip အပိုင်း ပြီးပါပြီ");
+            showToast(mmLabel("ရွေးထားတဲ့ Clip အပိုင်း ပြီးပါပြီ"));
           }
         });
 
@@ -6146,7 +6847,7 @@
         mediaEl.addEventListener("error", () => {
           if (state.streamReqSeq !== reqId) return;
           clearStreamWatchdog();
-          showToast("Stream ဖွင့်မရပါ — ထပ်စမ်းကြည့်ပါ");
+          showToast(mmLabel("Stream ဖွင့်မရပါ — ထပ်စမ်းကြည့်ပါ"));
           updatePlayButtonVisual(false);
         });
       }
@@ -6154,7 +6855,7 @@
       async function startVpsNativeStream(item, mode, reqId, resumeAtSec) {
         if (state.streamReqSeq !== reqId) return false;
         destroyCurrentMediaElement();
-        $("miniPlayerSub").textContent = mode === "video" ? "Server Video ချိတ်နေပါတယ်..." : "Server Audio ချိတ်နေပါတယ်...";
+        $("miniPlayerSub").textContent = mode === "video" ? mmLabel("Server Video ချိတ်နေပါတယ်...") : mmLabel("Server Audio ချိတ်နေပါတယ်...");
         $("mpPlayPauseBtn").classList.remove("hidden");
         $("mpPlayPauseBtn").innerHTML = '<span class="spinner" style="width:13px;height:13px;border-width:2px;border-color:rgba(0,0,0,0.25);border-top-color:currentColor;"></span>';
 
@@ -6213,24 +6914,24 @@
               stage.classList.remove("audio-hidden", "hidden");
               stage.appendChild(vid);
               state.previewMediaEl = vid;
-              bindMediaElementEvents(vid, reqId, "Video Stream", resumeAtSec || 0);
+              bindMediaElementEvents(vid, reqId, mmLabel("Video Stream"), resumeAtSec || 0);
               updateFxAvailabilityUi();
               vid.play().catch(() => {
                 if (state.streamReqSeq !== reqId) return;
                 updatePlayButtonVisual(false);
-                showToast("Video စဖွင့်ဖို့ ▶ ခလုတ်ကို နှိပ်ပေးပါ");
+                showToast(mmLabel("Video စဖွင့်ဖို့ ▶ ခလုတ်ကို နှိပ်ပေးပါ"));
               });
             } else {
               const audio = new Audio(data.stream_url);
               audio.preload = "auto";
               state.previewAudio = audio;
               state.previewMediaEl = audio;
-              bindMediaElementEvents(audio, reqId, "Audio Stream", resumeAtSec || 0);
+              bindMediaElementEvents(audio, reqId, mmLabel("Audio Stream"), resumeAtSec || 0);
               updateFxAvailabilityUi();
               audio.play().catch(() => {
                 if (state.streamReqSeq !== reqId) return;
                 updatePlayButtonVisual(false);
-                showToast("Audio စဖွင့်ဖို့ ▶ ခလုတ်ကို နှိပ်ပေးပါ");
+                showToast(mmLabel("Audio စဖွင့်ဖို့ ▶ ခလုတ်ကို နှိပ်ပေးပါ"));
               });
             }
             return true;
@@ -6271,7 +6972,7 @@
           const ok = await startVpsNativeStream(item, state.streamMode, reqId, resumeAtSec || 0);
           if (!ok && state.streamReqSeq === reqId) {
             stopPreviewAudio();
-            showToast("ဒီသီချင်း ဖွင့်မရပါ");
+            showToast(mmLabel("ဒီသီချင်း ဖွင့်မရပါ"));
           }
         };
 
@@ -6333,7 +7034,7 @@
                   if (state.clipPreviewEnd > 0 && ct >= state.clipPreviewEnd) {
                     state.clipPreviewEnd = 0;
                     try { state.ytPlayer.pauseVideo(); } catch (_) {}
-                    showToast("ရွေးထားတဲ့ Clip အပိုင်း ပြီးပါပြီ");
+                    showToast(mmLabel("ရွေးထားတဲ့ Clip အပိုင်း ပြီးပါပြီ"));
                   }
                 } catch (_) {}
               }, 400);
@@ -6519,11 +7220,11 @@
           $("sourceTrack").textContent = [meta.title || t.title || "Track",meta.artist].filter(Boolean).join(" · ");
           input.value=meta.query;
           confirm.textContent=forDownload
-            ? (loc ? "ပြင်သိမ်းပြီး ဒေါင်းမယ်" : "ရွေးထားတာ ဒေါင်းမယ်")
-            : (loc ? "ဒီတစ်ပုဒ်ကို ပြင်သိမ်းပြီး ဖွင့်မယ်" : "ရွေးထားတာ ဖွင့်မယ်");
+            ? (loc ? mmLabel("ပြင်သိမ်းပြီး ဒေါင်းမယ်") : mmLabel("ရွေးထားတာ ဒေါင်းမယ်"))
+            : (loc ? mmLabel("ဒီတစ်ပုဒ်ကို ပြင်သိမ်းပြီး ဖွင့်မယ်") : mmLabel("ရွေးထားတာ ဖွင့်မယ်"));
           const reset = () => {
             version++; selected=null; confirm.disabled=true; list.replaceChildren();
-            $("sourceFind").textContent=extractYoutubeId(input.value.trim()) ? "စစ်မယ်" : "ရှာမယ်";
+            $("sourceFind").textContent=extractYoutubeId(input.value.trim()) ? mmLabel("စစ်မယ်") : mmLabel("ရှာမယ်");
             status.textContent="";
           };
           const render = (hits, direct=false) => {
@@ -6538,13 +7239,13 @@
                  (trackSeconds(t) && Math.abs(trackSeconds(h)-trackSeconds(t))<=4 ? 1 : 0);
               return score(b)-score(a);
             });
-            status.textContent = !ordered.length ? "သီချင်းအတိအကျ မတွေ့သေးပါ။ အဆိုတော်နာမည်ပါ ထည့်ရှာပါ။" :
-              direct ? "လင့်ခ်ကို စစ်ပြီး အတည်ပြုပါ။" : "မသေချာရင် ↗ ကိုနှိပ်ပြီး YouTube မှာ အရင်နားထောင်ပါ။";
+            status.textContent = !ordered.length ? mmLabel("သီချင်းအတိအကျ မတွေ့သေးပါ။ အဆိုတော်နာမည်ပါ ထည့်ရှာပါ။") :
+              direct ? mmLabel("လင့်ခ်ကို စစ်ပြီး အတည်ပြုပါ။") : mmLabel("မသေချာရင် ↗ ကိုနှိပ်ပြီး YouTube မှာ အရင်နားထောင်ပါ။");
             for (const h of ordered) {
               const row=document.createElement("div");
               row.className="src-choice";
               row.innerHTML='<label><input type="radio" name="mmvsSource"><span><b></b><small></small></span></label>' +
-                '<a target="_blank" rel="noopener noreferrer" aria-label="YouTube မှာ စမ်းနားထောင်မယ်">' +
+                ("<a target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\""+mmLabel("YouTube မှာ စမ်းနားထောင်မယ်")+"\">") +
                 '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 18 6M7 6h11v11"/></svg></a>';
               row.querySelector("b").textContent=h.title || "YouTube";
               row.querySelector("small").textContent=[h.channel,h.duration,extractYoutubeId(h.url)].filter(Boolean).join(" · ");
@@ -6571,10 +7272,10 @@
               return;
             }
             if (q.length<2 || /^(?:https?:|www\.)/i.test(q)) {
-              status.textContent="YouTube ဗီဒီယိုလင့်ခ် ဒါမှမဟုတ် သီချင်းအမည် ထည့်ပါ။";
+              status.textContent=mmLabel("YouTube ဗီဒီယိုလင့်ခ် ဒါမှမဟုတ် သီချင်းအမည် ထည့်ပါ။");
               return;
             }
-            status.textContent="YouTube မှာ ရှာနေပါတယ်…";
+            status.textContent=mmLabel("YouTube မှာ ရှာနေပါတယ်…");
             const hits=await lookupTracks(q,false);
             if (version===v) render(hits);
           }
@@ -6591,10 +7292,10 @@
             if (!selected || done) return;
             if (loc && !saveSourceChoice(t,loc,selected)) {
               version++;
-              status.textContent="သိမ်းလို့မရသေးပါ။ Library ကို Refresh လုပ်ပြီး ထပ်စမ်းပါ။";
+              status.textContent=mmLabel("သိမ်းလို့မရသေးပါ။ Library ကို Refresh လုပ်ပြီး ထပ်စမ်းပါ။");
               return;
             }
-            if (loc) showToast("သီချင်းလင့်ခ်ကို သိမ်းပြီးပါပြီ");
+            if (loc) showToast(mmLabel("သီချင်းလင့်ခ်ကို သိမ်းပြီးပါပြီ"));
             finish(selected);
           };
           reset();
@@ -6697,10 +7398,10 @@
 
         // Show Mini-Player immediately
         if (isWebMode) trackWebEvent("play", item.title || item.url || "Track");
-        $("miniPlayerTitle").textContent = item.title || "Media Stream";
+        $("miniPlayerTitle").textContent = item.title || mmLabel("Media Stream");
         applyAdaptiveGlowForItem(item);
         updateFxAvailabilityUi();
-        $("miniPlayerSub").textContent = mode === "video" ? "Video ဖွင့်နေပါတယ်..." : "Audio ဖွင့်နေပါတယ်...";
+        $("miniPlayerSub").textContent = mode === "video" ? mmLabel("Video ဖွင့်နေပါတယ်...") : mmLabel("Audio ဖွင့်နေပါတယ်...");
         renderCover($("miniPlayerThumb"),item);
         $("mpPlayPauseBtn").classList.remove("hidden");
         $("mpPlayPauseBtn").innerHTML = '<span class="spinner" style="width:13px;height:13px;border-width:2px;border-color:rgba(0,0,0,0.25);border-top-color:currentColor;"></span>';
@@ -6714,7 +7415,7 @@
         if (resolving) {
           state.streamItem = null; // No FX or mode switch may use a disputed URL.
           updateStreamModeButtons(mode, false);
-          $("miniPlayerSub").textContent = "သီချင်းအပြည့် ရှာနေပါတယ်…";
+          $("miniPlayerSub").textContent = mmLabel("သီချင်းအပြည့် ရှာနေပါတယ်…");
           const original = item;
           const hit = await resolveFullYoutubeTrack(original, reqId, manual);
           if (state.streamReqSeq !== reqId) return;
@@ -6759,7 +7460,7 @@
 
         if (state.streamReqSeq !== reqId) return;
         stopPreviewAudio();
-        showToast("Stream ဖွင့်မရပါ — ထပ်စမ်းကြည့်ပါ");
+        showToast(mmLabel("Stream ဖွင့်မရပါ — ထပ်စမ်းကြည့်ပါ"));
       }
 
       function switchTab(tab) {
@@ -6924,12 +7625,12 @@
       }
 
       function modeLabelText(mode, quality) {
-        if (mode === "video") return `Video ${quality}p · Telegram 2GB Download`;
+        if (mode === "video") return `${mmLabel("Video")} ${quality}p · Telegram 2GB Download`;
         if (mode === "mp3") return quality === "m4a" ? "Audio M4A · Telegram Download" : `MP3 ${quality}kbps · Telegram Download`;
         if (mode === "photo") return "Photo / Thumbnail · Telegram Bot";
         if (mode === "lyrics") return "Full Lyrics · Telegram Bot";
         if (mode === "summary") return "YouTube Summary (MM) · Telegram Bot";
-        return "Telegram Bot Download";
+        return mmLabel("Telegram Bot Download");
       }
 
       // ---- Telegram download progress and waiting count ----
@@ -6938,7 +7639,7 @@
         dest.classList.toggle("direct",direct);
         dest.disabled=direct;
         dest.onclick=direct?null:()=>connectForDelivery();
-        dest.textContent=direct?"Telegram · "+(peer.handle||peer.name||"Bot Chat")+" ဆီ တိုက်ရိုက်ပို့မယ်":"တစ်ချက်နှိပ်ပြီး ပို့ဖို့ Telegram ချိတ်မယ် →";
+        dest.textContent=direct?"Telegram · "+(peer.handle||peer.name||mmLabel("Bot Chat"))+(" "+mmLabel("ဆီ တိုက်ရိုက်ပို့မယ်")):mmLabel("တစ်ချက်နှိပ်ပြီး ပို့ဖို့ Telegram ချိတ်မယ် →");
       }
       function setBusyState(isBusy) {
         state.busy = !!isBusy;
@@ -6963,12 +7664,12 @@
         const pct = Math.max(0, Math.min(100, Number(job.progress || 0)));
 
         banner.classList.remove("hidden", "done", "error");
-        $("dlBannerTitle").textContent = `${job.label || "Download"} · ${job.title || "Media"}`;
-        $("dlBannerStage").textContent = job.stage_text || (isActive ? "ဒေါင်းလုဒ်ဆွဲနေပါတယ်..." : "ပြီးဆုံးပါပြီ");
+        $("dlBannerTitle").textContent = `${job.label || mmLabel("Download")} · ${job.title || "Media"}`;
+        $("dlBannerStage").textContent = job.stage_text || (isActive ? mmLabel("ဒေါင်းလုဒ်ဆွဲနေပါတယ်...") : mmLabel("ပြီးဆုံးပါပြီ"));
 
         if (isActive) {
           setBusyState(true);
-          if (job.waiting>0) $("dlBannerStage").textContent+=" · နောက်ထပ် "+job.waiting+" ခု တန်းစီထားပါတယ်";
+          if (job.waiting>0) $("dlBannerStage").textContent+=(" "+mmLabel("· နောက်ထပ်")+" ")+job.waiting+(" "+mmLabel("ခု တန်းစီထားပါတယ်"));
           $("dlBannerIcon").innerHTML = '<span class="spinner"></span>';
           $("dlBannerPct").textContent = pct > 0 ? `${pct}%` : "...";
           $("dlProgressFill").style.width = `${Math.max(8, pct)}%`;
@@ -6986,7 +7687,7 @@
             if (job.job_id && state.lastFinishedId !== job.job_id) {
               state.lastFinishedId = job.job_id;
               haptic("ok");
-              showToast("ဒေါင်းလုဒ်ပြီးဆုံး၍ Chat ထဲပို့ပြီးပါပြီ");
+              showToast(mmLabel("ဒေါင်းလုဒ်ပြီးဆုံး၍ Chat ထဲပို့ပြီးပါပြီ"));
               if (state.me) {
                 state.me.downloads = (state.me.downloads || 0) + 1;
                 $("statDownloads").textContent = state.me.downloads;
@@ -7037,7 +7738,7 @@
               if (result && ([401,403,409].includes(result.httpStatus))) {
                 stopJobPolling();
                 renderJobBanner(null);
-                showToast(result.error || "Telegram ထဲကနေ ပြန်ဖွင့်ပါ။");
+                showToast(result.error || mmLabel("Telegram ထဲကနေ ပြန်ဖွင့်ပါ။"));
                 return;
               }
               throw Error("status");
@@ -7052,7 +7753,7 @@
           } catch (_) {
             if (version!==pollVersion) return;
             pollFailures++;
-            if (pollFailures>1) $("dlBannerStage").textContent="ချိတ်ဆက်မှု ပြန်စစ်နေပါတယ်။ ဖိုင်ကို ထပ်ပို့စရာ မလိုပါ။";
+            if (pollFailures>1) $("dlBannerStage").textContent=mmLabel("ချိတ်ဆက်မှု ပြန်စစ်နေပါတယ်။ ဖိုင်ကို ထပ်ပို့စရာ မလိုပါ။");
           } finally {
             clearTimeout(timer);
             if (version===pollVersion) {
@@ -7112,8 +7813,8 @@
         const pending=phase==="pending", status=$("inspectLoading");
         btn.dataset.phase=phase;
         btn.setAttribute("aria-busy",String(pending));
-        const labels={pending:"စစ်နေတယ်",done:"စစ်ပြီးပါပြီ",retry:"ထပ်စစ်မယ်"};
-        btn.textContent=field.value.trim() ? (labels[phase] || "စစ်မယ်") : "Paste";
+        const labels={pending:mmLabel("စစ်နေတယ်"),done:mmLabel("စစ်ပြီးပါပြီ"),retry:mmLabel("ထပ်စစ်မယ်")};
+        btn.textContent=field.value.trim() ? (labels[phase] || mmLabel("စစ်မယ်")) : mmLabel("Paste");
         field.setAttribute("aria-invalid",String(phase==="invalid"));
         status.classList.toggle("hidden",!message);
         status.dataset.phase=phase;
@@ -7149,7 +7850,7 @@
         $("previewPlatform").textContent=current.platform || "MEDIA";
         $("previewTitle").textContent=(current.title && current.title!==url) ? current.title :
           (extractYoutubeId(url) || new URL(url).hostname);
-        $("previewAuthor").textContent=current.author || current.duration || (initial ? "အချက်အလက် ရယူနေပါတယ်…" : "လင့်ခ်ထည့်ထားပြီးပါပြီ");
+        $("previewAuthor").textContent=current.author || current.duration || (initial ? mmLabel("အချက်အလက် ရယူနေပါတယ်…") : mmLabel("လင့်ခ်ထည့်ထားပြီးပါပြီ"));
         $("ytSummaryBtn").classList.toggle("hidden",!current.is_youtube);
         if (!same) $("previewFavBtn").classList.toggle("active-heart",(isWebMode||peer.account) && readWebFavs().some(x=>x && x.url===url));
         $("previewFavBtn").disabled=initial;
@@ -7201,7 +7902,7 @@
         if (!url) {
           if (manual) {
             resetLink();
-            showCheckState("invalid","လင့်ခ်အပြည့်အစုံ ထည့်ပါ။ ဥပမာ https://youtu.be/…");
+            showCheckState("invalid",mmLabel("လင့်ခ်အပြည့်အစုံ ထည့်ပါ။ ဥပမာ https://youtu.be/…"));
             field.focus();
           }
           return;
@@ -7211,7 +7912,7 @@
         if (inspection?.url===url) {
           if (manual) {
             showPreviewNow();
-            if (inspection.waiting) $("inspectMessage").textContent="စစ်နေဆဲပါ။ နောက်တစ်ခါ နှိပ်စရာမလိုပါ။";
+            if (inspection.waiting) $("inspectMessage").textContent=mmLabel("စစ်နေဆဲပါ။ နောက်တစ်ခါ နှိပ်စရာမလိုပါ။");
           }
           return inspection.promise;
         }
@@ -7232,7 +7933,7 @@
           job.promise=loadYoutubePlaylist(url);
           try {
             await job.promise;
-            if (current()) showCheckState(state.playlistData ? "done" : "retry",state.playlistData ? "" : "Playlist ကို မဖတ်နိုင်သေးပါ။ လင့်ခ်စစ်ပြီး ထပ်စမ်းပါ။");
+            if (current()) showCheckState(state.playlistData ? "done" : "retry",state.playlistData ? "" : mmLabel("Playlist ကို မဖတ်နိုင်သေးပါ။ လင့်ခ်စစ်ပြီး ထပ်စမ်းပါ။"));
           } finally {if(inspection===job) inspection=null;}
           return;
         }
@@ -7250,9 +7951,9 @@
         // A direct link is usable without a title. Never report the server as
         // successful until it has actually answered. Telegram still checks access.
         if (isWebMode && plat.name!=="MEDIA") renderMediaPreview(base,url,true);
-        showCheckState("pending","လင့်ခ်ရပါပြီ။ အချက်အလက် စစ်နေပါတယ်…");
+        showCheckState("pending",mmLabel("လင့်ခ်ရပါပြီ။ အချက်အလက် စစ်နေပါတယ်…"));
         const slow=setTimeout(()=>{
-          if (current() && job.waiting) $("inspectMessage").textContent="လိုင်းနှေးနေပါတယ်။ အဖြေရတာနဲ့ ဒီမှာပြပါမယ်။";
+          if (current() && job.waiting) $("inspectMessage").textContent=mmLabel("လိုင်းနှေးနေပါတယ်။ အဖြေရတာနဲ့ ဒီမှာပြပါမယ်။");
         },1500);
         const signal=job.controller.signal;
         const timeout=setTimeout(()=>job.controller.abort(),isWebMode?9500:12000);
@@ -7304,8 +8005,8 @@
           await job.promise;
           if (!current() || resolved) return;
           if (isWebMode && plat.name!=="MEDIA") renderMediaPreview(base,url);
-          showCheckState("retry",job.reason || (navigator.onLine===false ? "အင်တာနက် ပြန်ချိတ်ပြီး ထပ်စစ်ပါ။" :
-            "အချက်အလက် မရသေးပါ။ လင့်ခ်နဲ့ အင်တာနက်ကို စစ်ပြီး ထပ်စမ်းပါ။"));
+          showCheckState("retry",job.reason || (navigator.onLine===false ? mmLabel("အင်တာနက် ပြန်ချိတ်ပြီး ထပ်စစ်ပါ။") :
+            mmLabel("အချက်အလက် မရသေးပါ။ လင့်ခ်နဲ့ အင်တာနက်ကို စစ်ပြီး ထပ်စမ်းပါ။")));
         } finally {
           clearTimeout(timeout); clearTimeout(slow);
           if (inspection===job) inspection=null;
@@ -7329,11 +8030,11 @@
         area.appendChild($("tgPair"));
         $("cloudAccountSheet").classList.remove("open");
         area.classList.remove("hidden");
-        $("tgPairTitle").textContent="Telegram နဲ့ တစ်ကြိမ် ချိတ်ပါ";
+        $("tgPairTitle").textContent=mmLabel("Telegram နဲ့ တစ်ကြိမ် ချိတ်ပါ");
         const names=$("pendingNames"),files=link.files||[];
         names.classList.toggle("hidden",!files.length);
-        names.textContent=files.length ? (files.length>1?files.length+" ခု · ":"")+
-          files.map(f=>f.title||f.mode.toUpperCase()).join(" · ")+" — ချိတ်ပြီးတာနဲ့ ဒေါင်းပေးမယ်။":"";
+        names.textContent=files.length ? (files.length>1?files.length+(" "+mmLabel("ခု ·")+" "):"")+
+          files.map(f=>f.title||f.mode.toUpperCase()).join(" · ")+(" "+mmLabel("— ချိတ်ပြီးတာနဲ့ ဒေါင်းပေးမယ်။")):"";
         const rect=area.getBoundingClientRect();
         if(rect.top<0 || rect.bottom>innerHeight)area.scrollIntoView({block:"start"});
       }
@@ -7343,7 +8044,7 @@
         $("firstDelivery").classList.add("hidden");
         $("pendingNames").textContent="";
         $("pendingNames").classList.add("hidden");
-        $("tgPairTitle").textContent="သီချင်းစာရင်း ချိတ်မယ်";
+        $("tgPairTitle").textContent=mmLabel("သီချင်းစာရင်း ချိတ်မယ်");
       }
       async function connectForDelivery(file,expected=""){
         await peer.ready;
@@ -7359,8 +8060,8 @@
         link.files ||= [];
         if(file){
           const key=x=>JSON.stringify([x.url,x.mode,x.quality,x.start,x.end,x.items]);
-          if(link.files.some(f=>key(f)===key(file)))showToast("ဒီဖိုင် ရွေးထားပြီးပါပြီ။");
-          else if([...link.files,file].reduce((n,x)=>n+(x.items?.length||1),0)>20)showToast("တစ်ကြိမ်မှာ ဖိုင် ၂၀ အထိ ရွေးနိုင်ပါတယ်။");
+          if(link.files.some(f=>key(f)===key(file)))showToast(mmLabel("ဒီဖိုင် ရွေးထားပြီးပါပြီ။"));
+          else if([...link.files,file].reduce((n,x)=>n+(x.items?.length||1),0)>20)showToast(mmLabel("တစ်ကြိမ်မှာ ဖိုင် ၂၀ အထိ ရွေးနိုင်ပါတယ်။"));
           else link.files.push(file);
         }
         if(link.ref)showFirstDelivery(link);
@@ -7381,7 +8082,7 @@
         if(isWebMode&&!receiver)return;
         const {mode,quality,title}=payload;
         const key=JSON.stringify([receiver,payload.url,mode,quality,payload.start,payload.end,payload.items]);
-        if(submittingKeys.has(key)) {showToast("ဒီဖိုင်ကို ပို့ဖို့ စစ်နေပါတယ်။");return;}
+        if(submittingKeys.has(key)) {showToast(mmLabel("ဒီဖိုင်ကို ပို့ဖို့ စစ်နေပါတယ်။"));return;}
         submittingKeys.add(key);
         haptic("light");
         const send=async()=>{
@@ -7389,18 +8090,18 @@
           stopJobPolling();
           creatingDownload=true;
           if(!state.busy)renderJobBanner({job_id:"pending_"+Date.now(),active:true,status:"queued",
-            title:title||"Media",label:mode==="clip"?"Clip":modeLabelText(mode,quality),
-            progress:0,stage_text:"Telegram ဆီ ပို့ဖို့ တန်းစီနေပါတယ်…"});
+            title:title||"Media",label:mode==="clip"?mmLabel("Clip"):modeLabelText(mode,quality),
+            progress:0,stage_text:mmLabel("Telegram ဆီ ပို့ဖို့ တန်းစီနေပါတယ်…")});
           const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),20000);
           try {
             const data=await deliveryRequest("download",payload,ctrl.signal,receiver);
             if (isWebMode && receiver!==peer.account) return;
             if (data.ok) {
               if (data.job) renderJobBanner(data.job);
-              if (data.added===0) showToast("ဒီဖိုင် တန်းစီထားပြီးပါပြီ။");
-              else if(data.added>1) showToast(data.added+" ပုဒ် တန်းစီထားပါပြီ။");
-              else if(data.position>1)showToast("အလှည့် "+data.position+" · အလိုအလျောက် ဆက်လုပ်ပေးမယ်။");
-              else showToast("လက်ခံပြီးပါပြီ။ ပြီးရင် Telegram ထဲ ပို့ပေးမယ်။");
+              if (data.added===0) showToast(mmLabel("ဒီဖိုင် တန်းစီထားပြီးပါပြီ။"));
+              else if(data.added>1) showToast(data.added+(" "+mmLabel("ပုဒ် တန်းစီထားပါပြီ။")));
+              else if(data.position>1)showToast((mmLabel("အလှည့်")+" ")+data.position+(" "+mmLabel("· အလိုအလျောက် ဆက်လုပ်ပေးမယ်။")));
+              else showToast(mmLabel("လက်ခံပြီးပါပြီ။ ပြီးရင် Telegram ထဲ ပို့ပေးမယ်။"));
             } else {
               if (data.job) renderJobBanner(data.job);
               else if (String(state.activeJob?.job_id||"").startsWith("pending_")) renderJobBanner(null);
@@ -7410,13 +8111,13 @@
               }
               if(isWebMode && [401,409].includes(data.httpStatus))void syncPeer();
               const old=data.httpStatus===400 && data.error==="Invalid action";
-              showToast(old?"ဆာဗာမှာ R7 မရောက်သေးပါ။":data.error||"Telegram ချိတ်ဆက်မှုကို စစ်ပါ။");
+              showToast(old?mmLabel("ဆာဗာမှာ R7 မရောက်သေးပါ။"):data.error||mmLabel("Telegram ချိတ်ဆက်မှုကို စစ်ပါ။"));
               haptic("err");
             }
           } catch (_) {
             if (!isWebMode||receiver===peer.account) {
-              $("dlBannerStage").textContent="လက်ခံပြီးမပြီး ပြန်စစ်နေပါတယ်။";
-              showToast("လိုင်းပြတ်သွားပါတယ်။ Telegram မှာလည်း စစ်ကြည့်ပါ။");
+              $("dlBannerStage").textContent=mmLabel("လက်ခံပြီးမပြီး ပြန်စစ်နေပါတယ်။");
+              showToast(mmLabel("လိုင်းပြတ်သွားပါတယ်။ Telegram မှာလည်း စစ်ကြည့်ပါ။"));
             }
           } finally {
             clearTimeout(timer);
@@ -7470,7 +8171,7 @@
           res = await fetchJsonWithTimeout(base, {}, 5500);
         }
         if (!res || !Array.isArray(res.results)) {
-          return { ok: false, error: "အင်တာနက်ချိတ်ဆက်မှု စစ်ဆေးပြီး ပြန်ရှာကြည့်ပါ" };
+          return { ok: false, error: mmLabel("အင်တာနက်ချိတ်ဆက်မှု စစ်ဆေးပြီး ပြန်ရှာကြည့်ပါ") };
         }
         const items = res.results.map((r) => {
           const title = r.trackName || "Unknown Track";
@@ -7507,7 +8208,7 @@
         try {
           await searchCurrent(q,version);
         } catch (_) {
-          if (version===searchVersion) showToast("ရှာမရသေးပါ။ အင်တာနက်လိုင်း စစ်ကြည့်ပါ။");
+          if (version===searchVersion) showToast(mmLabel("ရှာမရသေးပါ။ အင်တာနက်လိုင်း စစ်ကြည့်ပါ။"));
         } finally {
           if (version===searchVersion) {
             searchPending="";
@@ -7517,7 +8218,7 @@
       }
       async function searchCurrent(q,version) {
         if (!q) {
-          showToast("ရှာချင်တဲ့ နာမည် ရိုက်ပါ");
+          showToast(mmLabel("ရှာချင်တဲ့ နာမည် ရိုက်ပါ"));
           return;
         }
         pushRecentSearch(q, state.searchMode);
@@ -7563,16 +8264,16 @@
 
         if (!data || !data.ok) {
           haptic("err");
-          $("searchEmpty").textContent = (data && data.error) || "ရှာမတွေ့ပါ";
+          $("searchEmpty").textContent = (data && data.error) || mmLabel("ရှာမတွေ့ပါ");
           $("searchEmpty").classList.remove("hidden");
           return;
         }
 
         if (data.lyrics_handoff) {
           $("searchHintBanner").innerHTML =
-            `<div style="font-size:13px;font-weight:650;">AI By-Lyrics ရှာဖွေခြင်း</div>` +
-            `<div style="font-size:12px;color:var(--text-2);margin:4px 0 10px;">သီချင်းစာသားကနေ AI နဲ့ သီချင်းနာမည်ရှာဖို့ Telegram Bot မှာ တိုက်ရိုက်သုံးနိုင်ပါတယ်။</div>` +
-            `<button id="lyricsTgHandoffBtn" class="full-btn" type="button" style="padding:10px 12px;font-size:13px;">Telegram Bot မှာ တိုက်ရိုက်ရှာမယ်</button>`;
+            `<div style="font-size:13px;font-weight:650;">${mmLabel("AI By-Lyrics ရှာဖွေခြင်း")}</div>` +
+            `<div style="font-size:12px;color:var(--text-2);margin:4px 0 10px;">${mmLabel("သီချင်းစာသားကနေ AI နဲ့ သီချင်းနာမည်ရှာဖို့ Telegram Bot မှာ တိုက်ရိုက်သုံးနိုင်ပါတယ်။")}</div>` +
+            `<button id="lyricsTgHandoffBtn" class="full-btn" type="button" style="padding:10px 12px;font-size:13px;">${mmLabel("Telegram Bot မှာ တိုက်ရိုက်ရှာမယ်")}</button>`;
           $("searchHintBanner").classList.remove("hidden");
           const find=$("lyricsTgHandoffBtn");
           find.addEventListener("click",async()=>{
@@ -7585,7 +8286,7 @@
             find.disabled=false;
             const link=result?.deep_link||"";
             if(!/^https:\/\/t\.me\/[a-z0-9_]+\?start=wh_[a-z0-9_-]+$/i.test(link)){
-              showToast("စာသားနဲ့ ရှာမရသေးပါ။ ခဏနေ ပြန်စမ်းပါ။");return;
+              showToast(mmLabel("စာသားနဲ့ ရှာမရသေးပါ။ ခဏနေ ပြန်စမ်းပါ။"));return;
             }
             location.assign(link);
           });
@@ -7595,14 +8296,14 @@
         if (data.identified && (data.identified.title || data.identified.artist)) {
           const id = data.identified;
           $("searchHintBanner").innerHTML =
-            `<div style="font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.05em;">Identified</div>` +
+            `<div style="font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.05em;">${mmLabel("Identified")}</div>` +
             `<div style="font-size:14px;font-weight:650;margin-top:2px;">${escHtml(id.title || "")}${id.artist ? " — " + escHtml(id.artist) : ""}</div>`;
           $("searchHintBanner").classList.remove("hidden");
         }
 
         const items = rankMusic(data.items,q,state.searchMode);
         if (!items.length) {
-          $("searchEmpty").textContent = "ကိုက်ညီတဲ့ သီချင်း ရှာမတွေ့ပါ။ တခြားစာလုံးနဲ့ ပြန်ရှာကြည့်ပါ။";
+          $("searchEmpty").textContent = mmLabel("ကိုက်ညီတဲ့ သီချင်း ရှာမတွေ့ပါ။ တခြားစာလုံးနဲ့ ပြန်ရှာကြည့်ပါ။");
           $("searchEmpty").classList.remove("hidden");
           return;
         }
@@ -7622,11 +8323,11 @@
             <div class="track-thumb"></div>
             <div class="track-info">
               <div class="track-title">${escHtml(it.title)}</div>
-              <div class="track-meta">${(it.official || /\bofficial\b/i.test(it.title || "") || / - Topic$|VEVO$/i.test(it.channel || "")) ? '<span class="official-tag">Official</span>' : ""}${escHtml(metaParts || "Music")}</div>
+              <div class="track-meta">${(it.official || /\bofficial\b/i.test(it.title || "") || / - Topic$|VEVO$/i.test(it.channel || "")) ? ("<span class=\"official-tag\">"+mmLabel("Official")+"</span>") : ""}${escHtml(metaParts || "Music")}</div>
             </div>
             <div class="track-actions">
-              ${hasPreview ? `<button class="preview-play-btn${isPlayingThis ? " playing" : ""}" type="button" title="Play Full Track">${isPlayingThis ? PAUSE_ICON_SVG : PLAY_ICON_SVG}</button>` : ""}
-              <button class="chip-btn quick-dl dl-action-btn" type="button" title="${isWebMode ? "Download in Telegram" : "Download M4A"}">${isWebMode ? "TG" : "M4A"}</button>
+              ${hasPreview ? `<button class="preview-play-btn${isPlayingThis ? " playing" : ""}" type="button" title="${mmLabel("Play Full Track")}">${isPlayingThis ? PAUSE_ICON_SVG : PLAY_ICON_SVG}</button>` : ""}
+              <button class="chip-btn quick-dl dl-action-btn" type="button" title="${isWebMode ? mmLabel("Download in Telegram") : mmLabel("Download M4A")}">${isWebMode ? "TG" : "M4A"}</button>
             </div>
           `;
           renderCover(el.querySelector(".track-thumb"),it);
@@ -7730,7 +8431,7 @@
         if (clearBtn) clearBtn.classList.toggle("hidden", !hasCover);
         if (toggleBtn) {
           const active = hasCover && state.cardCoverOn;
-          toggleBtn.textContent = active ? "Cover Blur BG: On" : "Cover Blur BG: Off";
+          toggleBtn.textContent = active ? mmLabel("Cover Blur BG: On") : mmLabel("Cover Blur BG: Off");
           toggleBtn.classList.toggle("primary", active);
         }
         if (dimRow) dimRow.classList.toggle("hidden", !(hasCover && state.cardCoverOn));
@@ -7784,13 +8485,14 @@
         updateStudioCoverUi();
 
         const cols = $("lpCols");
+        cols.toggleAttribute("data-user-text",!!raw);
         const left = $("lpLeft");
         const right = $("lpRight");
 
         if (!raw) {
           cols.classList.add("single");
           left.style.opacity = "0.55";
-          left.textContent = "သီချင်းစာသား ရိုက်ထည့်လိုက်ရင် ဒီနေရာမှာ 2-Column ပုံစံ တိုက်ရိုက်မြင်ရပါမယ်။";
+          left.textContent = mmLabel("သီချင်းစာသား ရိုက်ထည့်လိုက်ရင် ဒီနေရာမှာ 2-Column ပုံစံ တိုက်ရိုက်မြင်ရပါမယ်။");
           right.classList.add("hidden");
           return;
         }
@@ -8159,11 +8861,11 @@
 
       function writeWebFavs(arr) {
         if(peer.account){
-          if(arr.length>200){showToast("Telegram Library မှာ သီချင်း ၂၀၀ ပြည့်နေပါတယ်။");return false;}
+          if(arr.length>200){showToast(mmLabel("Telegram Library မှာ သီချင်း ၂၀၀ ပြည့်နေပါတယ်။"));return false;}
           peer.data.favorites=arr;state.favorites=arr;queuePeer();return true;
         }
         try { localStorage.setItem(WEB_FAVS_KEY, JSON.stringify(arr.slice(0, 100))); }
-        catch (_) {showToast("Browser ထဲ သိမ်းမရပါ။ Storage နေရာလွတ် စစ်ပေးပါ။");return false;}
+        catch (_) {showToast(mmLabel("Browser ထဲ သိမ်းမရပါ။ Storage နေရာလွတ် စစ်ပေးပါ။"));return false;}
         if (isWebMode && !state.cloudHydrating) scheduleCloudBackup();
         return true;
       }
@@ -8189,7 +8891,7 @@
           const data = await api("/api/favorites/list", {});
           if (version!==favoriteVersion) return;
           $("favLoading").classList.add("hidden");
-          if (!data?.ok) showToast(data?.error || "Library ဖတ်မရပါ။ Refresh နှိပ်ပါ။");
+          if (!data?.ok) showToast(data?.error || mmLabel("Library ဖတ်မရပါ။ Refresh နှိပ်ပါ။"));
           if (data && data.ok) {
             state.favorites = Array.isArray(data.items) ? data.items.filter(Boolean) : [];
             $("statFavorites").textContent = state.favorites.length;
@@ -8204,7 +8906,7 @@
           renderFolderStrip();
         }
         const items = getActiveFolderItems();
-        $("activeFolderHeading").textContent = curFolder ? `📁 ${curFolder.name}` : "Saved Playlist";
+        $("activeFolderHeading").textContent = curFolder ? `📁 ${curFolder.name}` : mmLabel("Saved Playlist");
         $("folderToolbar").classList.toggle("hidden", items.length === 0 && !curFolder);
         $("folderPlayAllBtn").classList.toggle("hidden", items.length === 0);
         $("folderShuffleBtn").classList.toggle("hidden", items.length < 2);
@@ -8215,8 +8917,8 @@
 
         if (!items.length) {
           $("favEmpty").textContent = curFolder
-            ? `「${curFolder.name}」 Folder ထဲ သီချင်းမရှိသေးပါဘူး — Search သို့မဟုတ် Saved Tracks ကနေ 📁 နှိပ်ပြီး ထည့်နိုင်ပါတယ်။`
-            : "သိမ်းထားတဲ့ သီချင်း မရှိသေးပါဘူး။ Search သို့မဟုတ် Save ထဲကနေ Heart ခလုတ်နှိပ်ပြီး သိမ်းထားနိုင်ပါတယ်။";
+            ? `「${curFolder.name}${mmLabel("」 Folder ထဲ သီချင်းမရှိသေးပါဘူး — Search သို့မဟုတ် Saved Tracks ကနေ 📁 နှိပ်ပြီး ထည့်နိုင်ပါတယ်။")}`
+            : mmLabel("သိမ်းထားတဲ့ သီချင်း မရှိသေးပါဘူး။ Search သို့မဟုတ် Save ထဲကနေ Heart ခလုတ်နှိပ်ပြီး သိမ်းထားနိုင်ပါတယ်။");
           $("favEmpty").classList.remove("hidden");
           return;
         }
@@ -8235,15 +8937,15 @@
             <div class="track-thumb"></div>
             <div class="track-info">
               <div class="track-title">${escHtml(it.title)}</div>
-              <div class="track-meta">${escHtml(it.channel ? (it.channel + (it.duration ? " · " + it.duration : "")) : (it.duration || (peer.account ? "Telegram Library" : isWebMode ? "Saved in Browser" : "Saved Track")))}</div>
+              <div class="track-meta">${escHtml(it.channel ? (it.channel + (it.duration ? " · " + it.duration : "")) : (it.duration || (peer.account ? mmLabel("Telegram Library") : isWebMode ? mmLabel("Saved in Browser") : mmLabel("Saved Track"))))}</div>
             </div>
             <div class="track-actions">
-              ${hasPreview ? `<button class="preview-play-btn fav-play${isPlayingThis ? " playing" : ""}" type="button" title="Play">${isPlayingThis ? PAUSE_ICON_SVG : PLAY_ICON_SVG}</button>` : ""}
-              <button class="icon-btn fav-folder" type="button" title="Folder ထဲထည့်မယ်" style="width:30px;height:30px;">
+              ${hasPreview ? `<button class="preview-play-btn fav-play${isPlayingThis ? " playing" : ""}" type="button" title="${mmLabel("Play")}">${isPlayingThis ? PAUSE_ICON_SVG : PLAY_ICON_SVG}</button>` : ""}
+              <button class="icon-btn fav-folder" type="button" title="${mmLabel("Folder ထဲထည့်မယ်")}" style="width:30px;height:30px;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
               </button>
               <button class="chip-btn fav-dl dl-action-btn" type="button" style="padding:6px 10px;">${isWebMode ? "TG" : "M4A"}</button>
-              <button class="icon-btn fav-rm" type="button" title="Remove" style="width:30px;height:30px;">
+              <button class="icon-btn fav-rm" type="button" title="${mmLabel("Remove")}" style="width:30px;height:30px;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
               </button>
             </div>
@@ -8261,8 +8963,8 @@
             const edit=document.createElement("button");
             edit.className="source-edit";
             edit.type="button";
-            edit.setAttribute("aria-label","လင့်ခ်ပြင်မယ် · "+it.title);
-            edit.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>လင့်ခ်ပြင်မယ်';
+            edit.setAttribute("aria-label",(mmLabel("လင့်ခ်ပြင်မယ် ·")+" ")+it.title);
+            edit.innerHTML=("<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7\"/></svg>"+mmLabel("လင့်ခ်ပြင်မယ်"));
             edit.addEventListener("click",ev=>{
               ev.stopPropagation();
               state.playQueue=items.slice();
@@ -8287,7 +8989,7 @@
               const tKey = it.url || it.webPayload || it.title;
               curFolder.items = curFolder.items.filter((x) => (x.url || x.webPayload || x.title) !== tKey);
               saveFoldersToStorage();
-              showToast(`「${curFolder.name}」 ထဲမှ ဖယ်ရှားလိုက်ပါပြီ`);
+              showToast(`「${curFolder.name}${mmLabel("」 ထဲမှ ဖယ်ရှားလိုက်ပါပြီ")}`);
               loadFavorites();
               return;
             }
@@ -8295,12 +8997,12 @@
               const next = readWebFavs().filter((x) => x.id !== it.id);
               if (!writeWebFavs(next)) return;
               if (peer.account && !await flushPeer())return;
-              showToast("Playlist ထဲမှ ဖျက်လိုက်ပါပြီ");
+              showToast(mmLabel("Playlist ထဲမှ ဖျက်လိုက်ပါပြီ"));
               loadFavorites();
             } else {
               const r = await api("/api/favorites/remove", { id: it.id });
               if (r.ok) {
-                showToast("Playlist ထဲမှ ဖျက်လိုက်ပါပြီ");
+                showToast(mmLabel("Playlist ထဲမှ ဖျက်လိုက်ပါပြီ"));
                 loadFavorites();
               }
             }
@@ -8314,7 +9016,7 @@
       async function saveFavorite(url, title, thumb, webPayload, extraMeta) {
         haptic("light");
         if (peer.ready) await peer.ready;
-        if (peer.conflict) {showToast("Library မှာ Refresh အရင်နှိပ်ပါ။");return false;}
+        if (peer.conflict) {showToast(mmLabel("Library မှာ Refresh အရင်နှိပ်ပါ။"));return false;}
         if (isWebMode || peer.account) {
           const meta = extraMeta || {};
           const favs = readWebFavs();
@@ -8346,18 +9048,18 @@
           if (peer.account && !await flushPeer()) return false;
           const exists = !!existing;
           $("statFavorites").textContent = favs.length;
-          showToast(exists ? "Library ထဲမှာ ရှိပြီးသားပါ" : peer.account ? "Telegram Library ထဲ သိမ်းပြီးပါပြီ" : "Browser Library ထဲ သိမ်းလိုက်ပါပြီ");
+          showToast(exists ? mmLabel("Library ထဲမှာ ရှိပြီးသားပါ") : peer.account ? mmLabel("Telegram Library ထဲ သိမ်းပြီးပါပြီ") : mmLabel("Browser Library ထဲ သိမ်းလိုက်ပါပြီ"));
           return true;
         }
         const r = await api("/api/favorites/add", { url, title: title || "" });
         if (r.ok) {
           haptic("ok");
-          showToast(r.added ? "Library ထဲ သိမ်းလိုက်ပါပြီ" : "Library ထဲမှာ ရှိပြီးသားပါ");
+          showToast(r.added ? mmLabel("Library ထဲ သိမ်းလိုက်ပါပြီ") : mmLabel("Library ထဲမှာ ရှိပြီးသားပါ"));
           $("statFavorites").textContent = r.total;
           return true;
         }
         haptic("err");
-        showToast(r.error || "သိမ်းမရပါ");
+        showToast(r.error || mmLabel("သိမ်းမရပါ"));
         return false;
       }
 
@@ -8612,7 +9314,7 @@
         const manual=()=>{
           if (!valid()) return;
           linkField.focus();
-          showCheckState("idle","စာရိုက်ကွက်ထဲမှာ ဖိထားပြီး Paste နှိပ်ပါ။ ကွန်ပျူတာမှာ Ctrl + V နှိပ်ပါ။");
+          showCheckState("idle",mmLabel("စာရိုက်ကွက်ထဲမှာ ဖိထားပြီး Paste နှိပ်ပါ။ ကွန်ပျူတာမှာ Ctrl + V နှိပ်ပါ။"));
         };
         try {
           if (navigator.clipboard?.readText && apply(await navigator.clipboard.readText())) return;
@@ -8678,10 +9380,10 @@
           state.searchMode = b.dataset.smode;
           const ph =
             state.searchMode === "artist"
-              ? "အဆိုတော်နာမည် ရိုက်ပါ (ဥပမာ — Bunny Phyoe)..."
+              ? mmLabel("အဆိုတော်နာမည် ရိုက်ပါ (ဥပမာ — Bunny Phyoe)...")
               : state.searchMode === "lyrics"
-              ? "သီချင်းစာသား ၁–၂ ကြောင်း ရိုက်ပါ..."
-              : "သီချင်းနာမည် ရိုက်ပါ...";
+              ? mmLabel("သီချင်းစာသား ၁–၂ ကြောင်း ရိုက်ပါ...")
+              : mmLabel("သီချင်းနာမည် ရိုက်ပါ...");
           $("searchInput").placeholder = ph;
         });
       });
@@ -8736,11 +9438,11 @@
       });
 
       $("sendCardBtn").addEventListener("click", async () => {
-        const title = $("cardTitle").value.trim() || "Lyrics";
+        const title = $("cardTitle").value.trim() || mmLabel("Lyrics");
         const artist = $("cardArtist").value.trim();
         const lyrics = $("cardLyrics").value.trim();
         if (lyrics.length < 15) {
-          showToast("သီချင်းစာသား အနည်းဆုံး ၁၅ လုံး ထည့်ပါ");
+          showToast(mmLabel("သီချင်းစာသား အနည်းဆုံး ၁၅ လုံး ထည့်ပါ"));
           return;
         }
         haptic("light");
@@ -8748,22 +9450,22 @@
         btn.disabled = true;
 
         if (isWebMode) {
-          showToast("PNG Lyric Card ဖန်တီးနေပါတယ်...");
+          showToast(mmLabel("PNG Lyric Card ဖန်တီးနေပါတယ်..."));
           const ok = await downloadLyricCardPng(title, artist, lyrics).catch(()=>false);
           btn.disabled = false;
-          showToast(ok ? "Lyric Card PNG ကို ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ" : "PNG ထုတ်မရပါ");
+          showToast(ok ? mmLabel("Lyric Card PNG ကို ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ") : mmLabel("PNG ထုတ်မရပါ"));
           return;
         }
 
-        showToast("Lyric Card ဖန်တီးနေပါတယ်...");
+        showToast(mmLabel("Lyric Card ဖန်တီးနေပါတယ်..."));
         const data = await api("/api/lyric-card", { title, artist, lyrics });
         btn.disabled = false;
         if (data.ok) {
           haptic("ok");
-          showToast("Lyric Card ကို Bot Chat ထဲ ပို့ပြီးပါပြီ");
+          showToast(mmLabel("Lyric Card ကို Bot Chat ထဲ ပို့ပြီးပါပြီ"));
         } else {
           haptic("err");
-          showToast(data.error || "မအောင်မြင်ပါ");
+          showToast(data.error || mmLabel("မအောင်မြင်ပါ"));
         }
       });
 
@@ -8777,13 +9479,13 @@
         if (isWebMode) {
           const botUrl = "https://t.me/" + state.botUsername;
           const ok = await copyTextSafe(botUrl);
-          showToast(ok ? "Telegram Bot Link ကို Copy ယူပြီးပါပြီ" : botUrl);
+          showToast(ok ? mmLabel("Telegram Bot Link ကို Copy ယူပြီးပါပြီ") : botUrl);
           return;
         }
         if (!state.me || !state.me.invite_link) return;
         haptic("ok");
         const ok = await copyTextSafe(state.me.invite_link);
-        showToast(ok ? "Invite Link ကို Copy ယူပြီးပါပြီ" : state.me.invite_link);
+        showToast(ok ? mmLabel("Invite Link ကို Copy ယူပြီးပါပြီ") : state.me.invite_link);
       });
 
       $("joinChannelBtn").addEventListener("click", () => {
@@ -8814,13 +9516,13 @@
           $("webThemeBtn").classList.remove("hidden");
           $("webTgTopBtn").classList.remove("hidden");
           $("webModeBanner").classList.remove("hidden");
-          $("studioSub").textContent = "2-Column PNG Lyric Card ဖန်တီးပြီး တိုက်ရိုက်ဒေါင်းမယ်";
-          $("sendCardBtnText").textContent = "Lyric Card PNG ဒေါင်းမယ်";
+          $("studioSub").textContent = mmLabel("2-Column PNG Lyric Card ဖန်တီးပြီး တိုက်ရိုက်ဒေါင်းမယ်");
+          $("sendCardBtnText").textContent = mmLabel("Lyric Card PNG ဒေါင်းမယ်");
           $("statDownloads").textContent = "2GB";
-          $("statDownloadsLbl").textContent = "Telegram Bot Limit";
+          $("statDownloadsLbl").textContent = mmLabel("Telegram Bot Limit");
           $("inviteCardTitle").textContent = "Telegram Bot (@mm_videosaver_bot)";
-          $("refCountText").textContent = "2GB Video, MP3, Karaoke, Bass Boost များသုံးရန်";
-          $("copyInviteBtn").textContent = "Copy Bot Link";
+          $("refCountText").textContent = mmLabel("2GB Video, MP3, Karaoke, Bass Boost များသုံးရန်");
+          $("copyInviteBtn").textContent = mmLabel("Copy Bot Link");
 
           $("webCloudCard").classList.remove("hidden");
           updateCloudCardUi();
@@ -8851,8 +9553,8 @@
         $("subGate").classList.add("hidden");
         let data;
         for(let attempt=0;attempt<3;attempt++){
-          launchMessage(attempt?"ပြန်ချိတ်နေပါတယ်…":"ချိတ်ဆက်နေပါတယ်…",
-            attempt?"လိုင်းခဏပြတ်သွားလို့ ထပ်စမ်းနေပါတယ်။ "+(attempt+1)+" / 3":"Telegram အကောင့်ကို စစ်နေပါတယ်။");
+          launchMessage(attempt?mmLabel("ပြန်ချိတ်နေပါတယ်…"):mmLabel("ချိတ်ဆက်နေပါတယ်…"),
+            attempt?(mmLabel("လိုင်းခဏပြတ်သွားလို့ ထပ်စမ်းနေပါတယ်။")+" ")+(attempt+1)+" / 3":mmLabel("Telegram အကောင့်ကို စစ်နေပါတယ်။"));
           const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),5200);
           try { data=await api("/api/me",{},ctl.signal); }
           catch (_) {data={ok:false,network:true};}
@@ -8864,19 +9566,19 @@
         if(!data.ok){
           if(data.code==="NOT_SUBSCRIBED")return;
           const expired=data.httpStatus===401;
-          launchMessage(expired?"Telegram ကနေ ပြန်ဖွင့်ပါ":"ချိတ်ဆက်မရသေးပါ",
-            expired?"Bot ထဲက Mini App ခလုတ်နဲ့ ပြန်ဖွင့်ပေးပါ။":
-              data.httpStatus===403?(data.error||"ဝင်ခွင့်မရှိပါ။"):"အင်တာနက်လိုင်း စစ်ပြီး ပြန်ချိတ်ပါ။",true);
+          launchMessage(expired?mmLabel("Telegram ကနေ ပြန်ဖွင့်ပါ"):mmLabel("ချိတ်ဆက်မရသေးပါ"),
+            expired?mmLabel("Bot ထဲက Mini App ခလုတ်နဲ့ ပြန်ဖွင့်ပေးပါ။"):
+              data.httpStatus===403?(data.error||mmLabel("ဝင်ခွင့်မရှိပါ။")):mmLabel("အင်တာနက်လိုင်း စစ်ပြီး ပြန်ချိတ်ပါ။"),true);
           return;
         }
 
         state.me = data;
         peer.ready=syncPeer();
         state.channelUrl = data.channel_url || state.channelUrl;
-        $("userPillText").textContent = data.first_name || "Connected";
+        $("userPillText").textContent = data.first_name || mmLabel("Connected");
         $("statDownloads").textContent = data.downloads || 0;
         $("statFavorites").textContent = data.fav_count || 0;
-        $("refCountText").textContent = `ဖိတ်ခေါ်ပြီး ${data.referrals || 0} ဦး`;
+        $("refCountText").textContent = `${mmLabel("ဖိတ်ခေါ်ပြီး")} ${data.referrals || 0} ${mmLabel("ဦး")}`;
         if (data.channel_footer) {
           state.cardWatermark = data.channel_footer;
           $("lpFoot").textContent = data.channel_footer;
@@ -9280,20 +9982,56 @@
         renderRecentSearches();
       }
 
+      // Only the view is folded. Keep the original storage and sync limits.
+      const recentPreview = 5;
+      function recentItems(wrap,list) {
+        if(list.length<=recentPreview) delete wrap.dataset.expanded;
+        return wrap.dataset.expanded ? list : list.slice(0,recentPreview);
+      }
+      function recentActions(wrap, list, key, render) {
+        if(list.length>recentPreview) {
+          const more=document.createElement("button");
+          more.type="button";
+          more.className="history-toggle";
+          const open=!!wrap.dataset.expanded;
+          more.setAttribute("aria-expanded",String(open));
+          more.setAttribute("aria-controls",wrap.id);
+          const label=document.createElement("span");
+          label.textContent=open?mmLabel("See less"):mmLabel("See more");
+          more.append(label);
+          if(!open)more.append(" ("+(list.length-recentPreview)+")");
+          more.insertAdjacentHTML("beforeend",'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>');
+          more.onclick=()=>{
+            if(open)delete wrap.dataset.expanded;else wrap.dataset.expanded="1";
+            render();
+            wrap.querySelector(".history-toggle")?.focus({preventScroll:true});
+          };
+          wrap.append(more);
+        }
+        const clear=document.createElement("button");
+        clear.className="history-clear";
+        clear.type="button";
+        clear.textContent=mmLabel("Clear");
+        clear.onclick=()=>{writeJsonArray(key,[]);render()};
+        wrap.append(clear);
+        wrap.classList.remove("hidden");
+      }
+
       function renderRecentSearches() {
         const wrap = $("recentSearchWrap");
         if (!wrap) return;
         const list = readJsonArray(RECENT_SEARCH_KEY);
         if (!list.length) {
+          delete wrap.dataset.expanded;
           wrap.classList.add("hidden");
           wrap.innerHTML = "";
           return;
         }
         wrap.innerHTML = "";
-        list.forEach((item, idx) => {
+        recentItems(wrap,list).forEach((item, idx) => {
           const chip = document.createElement("div");
           chip.className = "history-chip";
-          chip.innerHTML = `<span class="history-chip-label">🕒 ${escHtml(item.q)}</span><button class="history-chip-x" type="button" title="Remove">×</button>`;
+          chip.innerHTML = `<span class="history-chip-label">🕒 ${escHtml(item.q)}</span><button class="history-chip-x" type="button" title="${mmLabel("Remove")}">×</button>`;
           chip.addEventListener("click", (e) => {
             if (e.target && e.target.classList.contains("history-chip-x")) {
               e.stopPropagation();
@@ -9313,16 +10051,7 @@
           });
           wrap.appendChild(chip);
         });
-        const clr = document.createElement("button");
-        clr.className = "history-clear";
-        clr.type = "button";
-        clr.textContent = "Clear";
-        clr.addEventListener("click", () => {
-          writeJsonArray(RECENT_SEARCH_KEY, []);
-          renderRecentSearches();
-        });
-        wrap.appendChild(clr);
-        wrap.classList.remove("hidden");
+        recentActions(wrap,list,RECENT_SEARCH_KEY,renderRecentSearches);
       }
 
       function pushRecentLink(entry) {
@@ -9343,15 +10072,16 @@
         if (!wrap) return;
         const list = readJsonArray(RECENT_LINKS_KEY);
         if (!list.length) {
+          delete wrap.dataset.expanded;
           wrap.classList.add("hidden");
           wrap.innerHTML = "";
           return;
         }
         wrap.innerHTML = "";
-        list.forEach((item, idx) => {
+        recentItems(wrap,list).forEach((item, idx) => {
           const chip = document.createElement("div");
           chip.className = "history-chip";
-          chip.innerHTML = `<span class="history-chip-tag">${escHtml((item.platform || "LINK").slice(0, 8))}</span><span class="history-chip-label">${escHtml(item.title)}</span><button class="history-chip-x" type="button" title="Remove">×</button>`;
+          chip.innerHTML = `<span class="history-chip-tag">${escHtml((item.platform || "LINK").slice(0, 8))}</span><span class="history-chip-label">${escHtml(item.title)}</span><button class="history-chip-x" type="button" title="${mmLabel("Remove")}">×</button>`;
           chip.addEventListener("click", (e) => {
             if (e.target && e.target.classList.contains("history-chip-x")) {
               e.stopPropagation();
@@ -9367,16 +10097,7 @@
           });
           wrap.appendChild(chip);
         });
-        const clr = document.createElement("button");
-        clr.className = "history-clear";
-        clr.type = "button";
-        clr.textContent = "Clear";
-        clr.addEventListener("click", () => {
-          writeJsonArray(RECENT_LINKS_KEY, []);
-          renderRecentLinks();
-        });
-        wrap.appendChild(clr);
-        wrap.classList.remove("hidden");
+        recentActions(wrap,list,RECENT_LINKS_KEY,renderRecentLinks);
       }
 
       // ---- 3B. Visual Clip Trimmer (Ringtone / Short Clip) ----
@@ -9396,7 +10117,7 @@
         state.clipKnown=known;
         const note=$("clipDurationNote"), full=document.querySelector('[data-clip-len="full"]');
         note.classList.toggle("hidden",known);
-        note.textContent=known ? "" : "ကြာချိန် မသိရသေးပါ။ Audio Stream ကို ဖွင့်ပြီးမှ Full ရွေးနိုင်ပါတယ်။";
+        note.textContent=known ? "" : mmLabel("ကြာချိန် မသိရသေးပါ။ Audio Stream ကို ဖွင့်ပြီးမှ Full ရွေးနိုင်ပါတယ်။");
         full.disabled=!known;
         if (!preserve) {
           $("clipResult").classList.add("hidden");
@@ -9442,7 +10163,7 @@
         if (state.clipBusy) return;
         const url = $("urlInput").value.trim();
         if (!/^https?:\/\/\S+/i.test(url)) {
-          showToast("Link ထည့်ပြီးမှ Clip ဖြတ်ပါ");
+          showToast(mmLabel("Link ထည့်ပြီးမှ Clip ဖြတ်ပါ"));
           return;
         }
         const start = state.clipStart;
@@ -9450,11 +10171,11 @@
         const len = end - start;
         const maxLen = mode === "video" ? 120 : 180;
         if (len < 1) {
-          showToast("အနည်းဆုံး ၁ စက္ကန့် ရွေးပေးပါ");
+          showToast(mmLabel("အနည်းဆုံး ၁ စက္ကန့် ရွေးပေးပါ"));
           return;
         }
         if (len > maxLen) {
-          showToast(`${mode === "video" ? "Video" : "MP3"} Clip ကို အများဆုံး ${maxLen} စက္ကန့်အထိပဲ ရွေးနိုင်ပါတယ်`);
+          showToast(`${mode === "video" ? mmLabel("Video") : "MP3"} ${mmLabel("Clip ကို အများဆုံး")} ${maxLen} ${mmLabel("စက္ကန့်အထိပဲ ရွေးနိုင်ပါတယ်")}`);
           return;
         }
 
@@ -9468,7 +10189,7 @@
         $("clipDlAudioBtn").disabled=$("clipDlVideoBtn").disabled=true;
         $("clipStatus").classList.remove("hidden");
         $("clipResult").classList.add("hidden");
-        $("clipStatusText").textContent=fmtSec(start)+" – "+fmtSec(end)+" · Clip ဖြတ်နေပါတယ်…";
+        $("clipStatusText").textContent=fmtSec(start)+" – "+fmtSec(end)+(" "+mmLabel("· Clip ဖြတ်နေပါတယ်…"));
         const post=async(path,body)=>{
           const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),13000);
           try {
@@ -9476,7 +10197,7 @@
               cache:"no-store",body:JSON.stringify(body),signal:ctrl.signal});
             const info=await r.json().catch(()=>null);
             if(!r.ok||!info?.ok) {
-              const e=new Error(info?.error||(r.status===404?"Clip ဝန်ဆောင်မှုကို မတွေ့ပါ။":"ဆာဗာချိတ်ဆက်မှု မအောင်မြင်ပါ။"));
+              const e=new Error(info?.error||(r.status===404?mmLabel("Clip ဝန်ဆောင်မှုကို မတွေ့ပါ။"):mmLabel("ဆာဗာချိတ်ဆက်မှု မအောင်မြင်ပါ။")));
               e.retryable=[502,503,504].includes(r.status);
               throw e;
             }
@@ -9492,21 +10213,21 @@
             try {data=await post("/api/public/clip-status",{ticket});failures=0;}
             catch (e) {
               if(e.retryable===false || ++failures>2) throw e;
-              $("clipStatusText").textContent="Clip အခြေအနေ ပြန်စစ်နေပါတယ်…";
+              $("clipStatusText").textContent=mmLabel("Clip အခြေအနေ ပြန်စစ်နေပါတယ်…");
             }
           }
-          if (!/^\/api\/clip\/[A-Za-z0-9_-]+$/.test(data.download_url||"")) throw new Error("Clip မရသေးပါ။ ခဏနေ ပြန်စမ်းပါ။");
+          if (!/^\/api\/clip\/[A-Za-z0-9_-]+$/.test(data.download_url||"")) throw new Error(mmLabel("Clip မရသေးပါ။ ခဏနေ ပြန်စမ်းပါ။"));
           const a=$("clipResult");
           a.href=data.download_url;
           a.download=data.filename||("clip."+(mode==="video"?"mp4":"mp3"));
-          a.textContent="↓ "+fmtSec(start)+" – "+fmtSec(end)+" · Clip ပြန်ဒေါင်းမယ်";
+          a.textContent="↓ "+fmtSec(start)+" – "+fmtSec(end)+(" "+mmLabel("· Clip ပြန်ဒေါင်းမယ်"));
           a.classList.remove("hidden");
           a.click();
           haptic("ok");
-          showToast("Clip ရပါပြီ။ မဒေါင်းရသေးရင် အောက်ကလင့်ခ်ကို နှိပ်ပါ။");
+          showToast(mmLabel("Clip ရပါပြီ။ မဒေါင်းရသေးရင် အောက်ကလင့်ခ်ကို နှိပ်ပါ။"));
         } catch(e) {
           haptic("err");
-          showToast(e.name==="AbortError"||e instanceof TypeError?"လိုင်းပြတ်သွားပါတယ်။ ပြန်စမ်းပေးပါ။":e.message);
+          showToast(e.name==="AbortError"||e instanceof TypeError?mmLabel("လိုင်းပြတ်သွားပါတယ်။ ပြန်စမ်းပေးပါ။"):e.message);
         } finally {
           state.clipBusy=false;
           $("clipDlAudioBtn").disabled=$("clipDlVideoBtn").disabled=false;
@@ -9551,14 +10272,14 @@
         if (current!==listVersion || signal.aborted || $("urlInput").value.trim()!==url) return;
         $("playlistLoading").classList.add("hidden");
         if (!data || !data.ok || !Array.isArray(data.items) || !data.items.length) {
-          showToast((data && data.error) || "Playlist ဖတ်မရပါ — Public Playlist ဖြစ်ကြောင်း စစ်ပါ");
+          showToast((data && data.error) || mmLabel("Playlist ဖတ်မရပါ — Public Playlist ဖြစ်ကြောင်း စစ်ပါ"));
           return;
         }
         state.playlistData = data;
         state.playlistSelected = new Set(data.items.map((_, i) => i));
         pushRecentLink({
           url,
-          title: `📋 ${data.playlist_title || "Playlist"} (${data.items.length})`,
+          title: `📋 ${data.playlist_title || mmLabel("Playlist")} (${data.items.length})`,
           platform: "PLAYLIST",
         });
         renderPlaylistPicker();
@@ -9567,8 +10288,8 @@
       function updatePlaylistSelectionUi() {
         const items = (state.playlistData && state.playlistData.items) || [];
         const selCount = state.playlistSelected.size;
-        $("plSelectedCount").textContent = `${selCount} / ${items.length} ပုဒ် ရွေးထားသည်`;
-        $("plSelectAllBtn").textContent = selCount === items.length && items.length > 0 ? "အကုန်ဖြုတ်" : "အကုန်ရွေး";
+        $("plSelectedCount").textContent = `${selCount} / ${items.length} ${mmLabel("ပုဒ် ရွေးထားသည်")}`;
+        $("plSelectAllBtn").textContent = selCount === items.length && items.length > 0 ? mmLabel("အကုန်ဖြုတ်") : mmLabel("အကုန်ရွေး");
       }
 
       function renderPlaylistPicker() {
@@ -9592,7 +10313,7 @@
               <div class="track-title" style="font-size:12.5px;">${escHtml(it.title)}</div>
               <div class="track-meta" style="font-size:11px;">${escHtml([it.channel, it.duration].filter(Boolean).join(" · ") || "YouTube")}</div>
             </div>
-            <button class="preview-play-btn pl-play" type="button" title="Play" style="width:28px;height:28px;">${PLAY_ICON_SVG}</button>
+            <button class="preview-play-btn pl-play" type="button" title="${mmLabel("Play")}" style="width:28px;height:28px;">${PLAY_ICON_SVG}</button>
           `;
           renderCover(row.querySelector(".pl-thumb"),it);
           row.querySelector(".pl-play").addEventListener("click", (e) => {
@@ -9739,7 +10460,7 @@
         });
         if(peer.account && folder.items.length>150){
           folder.items.splice(0,added);
-          showToast("Folder တစ်ခုကို ၁၅၀ ပုဒ်အထိ သိမ်းနိုင်ပါတယ်။");
+          showToast(mmLabel("Folder တစ်ခုကို ၁၅၀ ပုဒ်အထိ သိမ်းနိုင်ပါတယ်။"));
           return 0;
         }
         if(!peer.account)folder.items = folder.items.slice(0,120);
@@ -9770,7 +10491,7 @@
         const allBtn = document.createElement("button");
         allBtn.type = "button";
         allBtn.className = "folder-chip" + (state.activeFolderId === "all" ? " active" : "");
-        allBtn.innerHTML = `All <span class="folder-count">${state.favorites.length}</span>`;
+        allBtn.innerHTML = `${mmLabel("All")} <span class="folder-count">${state.favorites.length}</span>`;
         allBtn.addEventListener("click", () => {
           haptic("light");
           state.activeFolderId = "all";
@@ -9794,7 +10515,7 @@
         const addBtn = document.createElement("button");
         addBtn.type = "button";
         addBtn.className = "folder-chip add-btn";
-        addBtn.textContent = "+ Folder";
+        addBtn.textContent = mmLabel("+ Folder");
         addBtn.addEventListener("click", () => {
           haptic("light");
           openFolderPicker([]);
@@ -9808,10 +10529,10 @@
         const cnt = state.folderPickerTracks.length;
         $("folderPickerSub").textContent =
           cnt === 0
-            ? "Folder အသစ်ဖွဲ့ပြီး သီချင်းတွေ ခွဲသိမ်းနိုင်ပါတယ်"
+            ? mmLabel("Folder အသစ်ဖွဲ့ပြီး သီချင်းတွေ ခွဲသိမ်းနိုင်ပါတယ်")
             : cnt === 1
-            ? `「${state.folderPickerTracks[0].title || "Track"}」 ကို ထည့်မယ့် Folder ရွေးပါ`
-            : `ရွေးထားတဲ့ သီချင်း ${cnt} ပုဒ်ကို ထည့်မယ့် Folder ရွေးပါ`;
+            ? `「${state.folderPickerTracks[0].title || "Track"}${mmLabel("」 ကို ထည့်မယ့် Folder ရွေးပါ")}`
+            : `${mmLabel("ရွေးထားတဲ့ သီချင်း")} ${cnt} ${mmLabel("ပုဒ်ကို ထည့်မယ့် Folder ရွေးပါ")}`;
         $("newFolderNameInput").value = "";
         renderFolderPickerList();
         $("folderPickerSheet").classList.add("open");
@@ -9837,10 +10558,10 @@
           row.innerHTML = `
             <div style="display:flex;align-items:center;gap:8px;min-width:0;">
               <span>📁</span>
-              <span style="font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(f.name)}</span>
+              <span translate="no" style="font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(f.name)}</span>
               <span style="font-size:11.5px;color:var(--text-3);">(${(f.items || []).length})</span>
             </div>
-            <span style="font-size:12px;font-weight:650;color:${hasSingle ? "var(--ok)" : "var(--accent)"};">${hasSingle ? "✓ ထည့်ပြီး" : "+ ထည့်မယ်"}</span>
+            <span style="font-size:12px;font-weight:650;color:${hasSingle ? "var(--ok)" : "var(--accent)"};">${hasSingle ? mmLabel("✓ ထည့်ပြီး") : mmLabel("+ ထည့်မယ်")}</span>
           `;
           row.addEventListener("click", () => {
             haptic("light");
@@ -9852,7 +10573,7 @@
             if (singleTrack && hasSingle) {
               f.items = f.items.filter((x) => (x.url || x.webPayload || x.title) !== singleKey);
               saveFoldersToStorage();
-              showToast(`「${f.name}」 ထဲမှ ဖယ်ရှားလိုက်ပါပြီ`);
+              showToast(`「${f.name}${mmLabel("」 ထဲမှ ဖယ်ရှားလိုက်ပါပြီ")}`);
               renderFolderPickerList();
               return;
             }
@@ -9868,7 +10589,7 @@
               });
               if (!writeWebFavs(favs)) return false;
             }
-            showToast(added > 0 ? `「${f.name}」 ထဲ ${added} ပုဒ် ထည့်ပြီးပါပြီ` : `「${f.name}」 ထဲမှာ ရှိပြီးသားပါ`);
+            showToast(added > 0 ? `「${f.name}${mmLabel("」 ထဲ")} ${added} ${mmLabel("ပုဒ် ထည့်ပြီးပါပြီ")}` : `「${f.name}${mmLabel("」 ထဲမှာ ရှိပြီးသားပါ")}`);
             renderFolderPickerList();
           });
           listEl.appendChild(row);
@@ -10006,7 +10727,7 @@
         state.activeFolderId = folder.id;
         switchTab("library");
         loadFavorites();
-        showToast(`「${folder.name}」 ထဲ ${added || pl.items.length} ပုဒ် Import လုပ်ပြီးပါပြီ!`);
+        showToast(`「${folder.name}${mmLabel("」 ထဲ")} ${added || pl.items.length} ${mmLabel("ပုဒ် Import လုပ်ပြီးပါပြီ!")}`);
         if (autoPlay) {
           startQueuePlayback(pl.items, 0, null);
         }
@@ -10125,7 +10846,7 @@
         $("plSaveFolderBtn").addEventListener("click", () => {
           const picked = getSelectedPlaylistItems();
           if (!picked.length) {
-            showToast("အနည်းဆုံး ၁ ပုဒ် ရွေးပေးပါ");
+            showToast(mmLabel("အနည်းဆုံး ၁ ပုဒ် ရွေးပေးပါ"));
             return;
           }
           openFolderPicker(picked);
@@ -10133,19 +10854,19 @@
         $("plPlayQueueBtn").addEventListener("click", () => {
           const picked = getSelectedPlaylistItems();
           if (!picked.length) {
-            showToast("အနည်းဆုံး ၁ ပုဒ် ရွေးပေးပါ");
+            showToast(mmLabel("အနည်းဆုံး ၁ ပုဒ် ရွေးပေးပါ"));
             return;
           }
           startQueuePlayback(picked, 0, null);
-          showToast(`${picked.length} ပုဒ် တန်းစီဖွင့်ပေးနေပါပြီ`);
+          showToast(`${picked.length} ${mmLabel("ပုဒ် တန်းစီဖွင့်ပေးနေပါပြီ")}`);
         });
         $("plBatchDlBtn").addEventListener("click", async () => {
           const picked = getSelectedPlaylistItems();
           if (!picked.length) {
-            showToast("အနည်းဆုံး ၁ ပုဒ် ရွေးပေးပါ");
+            showToast(mmLabel("အနည်းဆုံး ၁ ပုဒ် ရွေးပေးပါ"));
             return;
           }
-          if (picked.length>20) {showToast("တစ်ကြိမ်မှာ အများဆုံး ၂၀ ပုဒ် ရွေးပေးပါ။");return;}
+          if (picked.length>20) {showToast(mmLabel("တစ်ကြိမ်မှာ အများဆုံး ၂၀ ပုဒ် ရွေးပေးပါ။"));return;}
           const items=picked.map(t=>({url:t.url,title:t.title||""}));
           await triggerDownload(items[0].url,"batch","m4a","Playlist · "+items.length,
             {items});
@@ -10164,7 +10885,7 @@
           const items = getActiveFolderItems();
           if (!items.length) return;
           startQueuePlayback(items, 0, null);
-          showToast(`${items.length} ပုဒ် တန်းစီဖွင့်နေပါတယ်`);
+          showToast(`${items.length} ${mmLabel("ပုဒ် တန်းစီဖွင့်နေပါတယ်")}`);
         });
         $("folderShuffleBtn").addEventListener("click", () => {
           const items = getActiveFolderItems().slice();
@@ -10176,7 +10897,7 @@
             items[j] = tmp;
           }
           startQueuePlayback(items, 0, null);
-          showToast(`🔀 ${items.length} ပုဒ် Shuffle ဖွင့်နေပါတယ်`);
+          showToast(`🔀 ${items.length} ${mmLabel("ပုဒ် Shuffle ဖွင့်နေပါတယ်")}`);
         });
         $("folderDeleteBtn").addEventListener("click", () => {
           if (state.activeFolderId === "all") return;
@@ -10187,7 +10908,7 @@
           saveFoldersToStorage();
           state.activeFolderId = "all";
           loadFavorites();
-          showToast(`「${name}」 Folder ကို ဖျက်လိုက်ပါပြီ`);
+          showToast(`「${name}${mmLabel("」 Folder ကို ဖျက်လိုက်ပါပြီ")}`);
         });
 
         $("folderPickerCloseBtn").addEventListener("click", closeFolderPicker);
@@ -10198,7 +10919,7 @@
         $("createFolderInlineBtn").addEventListener("click", () => {
           const name = $("newFolderNameInput").value.trim();
           if (!name) {
-            showToast("Folder နာမည် ရိုက်ထည့်ပါ");
+            showToast(mmLabel("Folder နာမည် ရိုက်ထည့်ပါ"));
             return;
           }
           const created = createCustomFolder(name);
@@ -10206,9 +10927,9 @@
             $("newFolderNameInput").value = "";
             if (state.folderPickerTracks.length) {
               const added = addTracksToFolder(created.id, state.folderPickerTracks);
-              showToast(`「${created.name}」 Folder ဖွဲ့ပြီး ${added} ပုဒ် ထည့်ပြီးပါပြီ`);
+              showToast(`「${created.name}${mmLabel("」 Folder ဖွဲ့ပြီး")} ${added} ${mmLabel("ပုဒ် ထည့်ပြီးပါပြီ")}`);
             } else {
-              showToast(`「${created.name}」 Folder ဖွဲ့ပြီးပါပြီ`);
+              showToast(`「${created.name}${mmLabel("」 Folder ဖွဲ့ပြီးပါပြီ")}`);
             }
             renderFolderPickerList();
           }
@@ -10228,18 +10949,18 @@
         $("syncCopyLinkBtn").addEventListener("click", async () => {
           const spec = getCurrentExportSpec();
           if (!spec.items.length) {
-            showToast("Share လုပ်ဖို့ သီချင်းအနည်းဆုံး ၁ ပုဒ် ရှိရပါမယ်");
+            showToast(mmLabel("Share လုပ်ဖို့ သီချင်းအနည်းဆုံး ၁ ပုဒ် ရှိရပါမယ်"));
             return;
           }
           const code = encodePlaylistCode(spec.name, spec.items);
           const url = `${window.location.origin}/#pl=${code}`;
           const ok = await copyTextSafe(url);
-          showToast(ok ? "Playlist Share Link Copy ယူပြီးပါပြီ!" : "Copy မအောင်မြင်ပါ");
+          showToast(ok ? mmLabel("Playlist Share Link Copy ယူပြီးပါပြီ!") : mmLabel("Copy မအောင်မြင်ပါ"));
         });
         $("syncTgShareBtn").addEventListener("click", () => {
           const spec = getCurrentExportSpec();
           if (!spec.items.length) {
-            showToast("Share လုပ်ဖို့ သီချင်းအနည်းဆုံး ၁ ပုဒ် ရှိရပါမယ်");
+            showToast(mmLabel("Share လုပ်ဖို့ သီချင်းအနည်းဆုံး ၁ ပုဒ် ရှိရပါမယ်"));
             return;
           }
           const code = encodePlaylistCode(spec.name, spec.items);
@@ -10255,22 +10976,22 @@
         $("syncCopyJsonBtn").addEventListener("click", async () => {
           const spec = getCurrentExportSpec();
           if (!spec.items.length) {
-            showToast("Export လုပ်ဖို့ သီချင်းအနည်းဆုံး ၁ ပုဒ် ရှိရပါမယ်");
+            showToast(mmLabel("Export လုပ်ဖို့ သီချင်းအနည်းဆုံး ၁ ပုဒ် ရှိရပါမယ်"));
             return;
           }
           const code = "MMVS1:" + encodePlaylistCode(spec.name, spec.items);
           const ok = await copyTextSafe(code);
-          showToast(ok ? "Sync Code Copy ယူပြီးပါပြီ — တခြား Device မှာ Paste ချ Import လုပ်ပါ" : "Copy မအောင်မြင်ပါ");
+          showToast(ok ? mmLabel("Sync Code Copy ယူပြီးပါပြီ — တခြား Device မှာ Paste ချ Import လုပ်ပါ") : mmLabel("Copy မအောင်မြင်ပါ"));
         });
         $("syncImportBtn").addEventListener("click", () => {
           const raw = $("syncImportInput").value.trim();
           if (!raw) {
-            showToast("Share Link သို့မဟုတ် Sync Code Paste ချပေးပါ");
+            showToast(mmLabel("Share Link သို့မဟုတ် Sync Code Paste ချပေးပါ"));
             return;
           }
           const decoded = decodePlaylistRaw(raw);
           if (!decoded) {
-            showToast("Link သို့မဟုတ် Sync Code ပုံစံ မမှန်ပါ");
+            showToast(mmLabel("Link သို့မဟုတ် Sync Code ပုံစံ မမှန်ပါ"));
             return;
           }
           closeSyncSheet();
@@ -10818,12 +11539,12 @@
         }
         const pos = getCurrentPlaybackSec();
         const reqId = ++state.streamReqSeq;
-        showToast(`${reasonLabel} ဖွင့်ဖို့ Server Stream ပြောင်းပေးနေပါတယ်...`);
+        showToast(`${reasonLabel} ${mmLabel("ဖွင့်ဖို့ Server Stream ပြောင်းပေးနေပါတယ်...")}`);
         const ok = await startVpsNativeStream(state.streamItem, state.streamMode === "video" ? "video" : "audio", reqId, pos);
         if (ok) {
-          showToast(`${reasonLabel} + Live Beat Sync ဖွင့်ပြီးပါပြီ!`);
+          showToast(`${reasonLabel} ${mmLabel("+ Live Beat Sync ဖွင့်ပြီးပါပြီ!")}`);
         } else {
-          showToast("Server Stream ပြောင်းမရပါ");
+          showToast(mmLabel("Server Stream ပြောင်းမရပါ"));
         }
         return ok;
       }
@@ -10840,19 +11561,19 @@
         if (btn && lbl) {
           btn.classList.toggle("active", state.repeatMode !== "off");
           if (state.repeatMode === "off") {
-            lbl.innerHTML = "Loop";
+            lbl.innerHTML = mmLabel("Loop");
           } else if (state.repeatMode === "all") {
             lbl.innerHTML = "All";
           } else {
-            lbl.innerHTML = 'One <span class="repeat-one-dot">1</span>';
+            lbl.innerHTML = (mmLabel("One")+" <span class=\"repeat-one-dot\">1</span>");
           }
         }
         showToast(
           state.repeatMode === "one"
-            ? "Repeat 1 ပုဒ် ဖွင့်ထားပါပြီ"
+            ? mmLabel("Repeat 1 ပုဒ် ဖွင့်ထားပါပြီ")
             : state.repeatMode === "all"
-            ? "Repeat All ဖွင့်ထားပါပြီ"
-            : "Repeat ပိတ်လိုက်ပါပြီ"
+            ? mmLabel("Repeat All ဖွင့်ထားပါပြီ")
+            : mmLabel("Repeat ပိတ်လိုက်ပါပြီ")
         );
       }
 
@@ -10862,15 +11583,15 @@
           clearInterval(state.sleepInterval);
           state.sleepInterval = null;
         }
-        if ($("mpSleepLbl")) $("mpSleepLbl").textContent = "Timer";
+        if ($("mpSleepLbl")) $("mpSleepLbl").textContent = mmLabel("Timer");
         if ($("mpSleepBtn")) $("mpSleepBtn").classList.remove("active");
-        if ($("sleepStatusText")) $("sleepStatusText").textContent = "သတ်မှတ်ချိန်ပြည့်ရင် သီချင်းအလိုအလျောက် ရပ်ပေးမယ်";
+        if ($("sleepStatusText")) $("sleepStatusText").textContent = mmLabel("သတ်မှတ်ချိန်ပြည့်ရင် သီချင်းအလိုအလျောက် ရပ်ပေးမယ်");
       }
 
       function setSleepTimerMinutes(mins) {
         clearSleepTimer();
         if (!mins || mins <= 0) {
-          showToast("Sleep Timer ပိတ်လိုက်ပါပြီ");
+          showToast(mmLabel("Sleep Timer ပိတ်လိုက်ပါပြီ"));
           return;
         }
         state.sleepEndsAt = Date.now() + mins * 60 * 1000;
@@ -10881,17 +11602,17 @@
             clearSleepTimer();
             if (state.ytPlayer) { try { state.ytPlayer.pauseVideo(); } catch (_) {} }
             if (state.previewMediaEl) { try { state.previewMediaEl.pause(); } catch (_) {} }
-            showToast("Sleep Timer ပြည့်လို့ သီချင်းရပ်ပေးလိုက်ပါပြီ");
+            showToast(mmLabel("Sleep Timer ပြည့်လို့ သီချင်းရပ်ပေးလိုက်ပါပြီ"));
             return;
           }
           const leftSec = Math.ceil(leftMs / 1000);
           const txt = fmtSec(leftSec);
           if ($("mpSleepLbl")) $("mpSleepLbl").textContent = txt;
-          if ($("sleepStatusText")) $("sleepStatusText").textContent = `ကျန်ရှိချိန် — ${txt}`;
+          if ($("sleepStatusText")) $("sleepStatusText").textContent = `${mmLabel("ကျန်ရှိချိန် —")} ${txt}`;
         };
         tick();
         state.sleepInterval = setInterval(tick, 1000);
-        showToast(`Sleep Timer ${mins} မိနစ် သတ်မှတ်ပြီးပါပြီ`);
+        showToast(`${mmLabel("Sleep Timer")} ${mins} ${mmLabel("မိနစ် သတ်မှတ်ပြီးပါပြီ")}`);
       }
 
       // ---- 1E. Live Synced Lyrics (Karaoke Mode) ----
@@ -10960,7 +11681,7 @@
         if (!el) return;
         const v = Math.round((Number(state.lrcOffset) || 0) * 100) / 100;
         const sign = v > 0 ? "+" : "";
-        el.textContent = `Sync ${sign}${v.toFixed(1)}s`;
+        el.textContent = `${mmLabel("Sync")} ${sign}${v.toFixed(1)}s`;
       }
 
       function initLrcOffsetForCurrentTrack() {
@@ -11037,7 +11758,7 @@
         const vid=extractYoutubeId(track?.url||"")||"";
         const duration=Math.round(Number(durationSec)||trackSeconds(track||{})||0);
         const myOnly=!!(strict||lyricHasMy(meta.artist+meta.title));
-        const none={ok:false,error:"ကိုက်ညီတဲ့ စာသား မတွေ့သေးပါ။"};
+        const none={ok:false,error:mmLabel("ကိုက်ညီတဲ့ စာသား မတွေ့သေးပါ။")};
         if(!meta.title||(!vid&&!meta.artist))return none;
         const check=row=>checkedLyrics(row,meta,duration,vid,myOnly);
         const pub=await fetchJsonWithTimeout("/api/public/lyrics-sync",{
@@ -11070,7 +11791,7 @@
           $("lrcSearchBox").classList.add("hidden");
           $("lrcSyncCtrl").classList.remove("hidden");
           initLrcOffsetForCurrentTrack();
-          $("lrcBadge").textContent = state.lyricSource==="local"?"LRC":state.lyricSource==="video-my"?"Video · မြန်မာ":"Live Synced Lyrics";
+          $("lrcBadge").textContent = state.lyricSource==="local"?"LRC":state.lyricSource==="video-my"?mmLabel("Video · မြန်မာ"):mmLabel("Live Synced Lyrics");
           const frag = document.createDocumentFragment();
           state.lrcLines.forEach((ln, idx) => {
             const div = document.createElement("div");
@@ -11095,7 +11816,7 @@
         $("lrcSyncCtrl").classList.add("hidden");
         if (state.lrcPlain) {
           $("lrcSearchBox").classList.add("hidden");
-          $("lrcBadge").textContent = state.lyricSource==="local"?"TXT":"Plain Lyrics";
+          $("lrcBadge").textContent = state.lyricSource==="local"?"TXT":mmLabel("Plain Lyrics");
           const p = document.createElement("div");
           p.className = "lrc-plain";
           p.textContent = state.lrcPlain;
@@ -11103,18 +11824,18 @@
           return;
         }
 
-        $("lrcBadge").textContent = "Lyrics";
+        $("lrcBadge").textContent = mmLabel("Lyrics");
         const box=document.createElement("div");
         box.className="empty-state";
         const msg=document.createElement("div");
-        msg.textContent=(myLyricsOnly.has(state.lrcTrackKey)?"ဒီသီချင်းအတွက် မြန်မာစာသား မတွေ့သေးပါ။":"အဆိုတော်နဲ့ သီချင်းနာမည် ကိုက်ညီတဲ့ စာသား မတွေ့သေးပါ။")+" နာမည်ပြင်ရှာပါ သို့မဟုတ် ကိုယ့် LRC / TXT ဖိုင်ကို ဖွင့်ပါ။";
+        msg.textContent=(myLyricsOnly.has(state.lrcTrackKey)?mmLabel("ဒီသီချင်းအတွက် မြန်မာစာသား မတွေ့သေးပါ။"):mmLabel("အဆိုတော်နဲ့ သီချင်းနာမည် ကိုက်ညီတဲ့ စာသား မတွေ့သေးပါ။"))+(" "+mmLabel("နာမည်ပြင်ရှာပါ သို့မဟုတ် ကိုယ့် LRC / TXT ဖိုင်ကို ဖွင့်ပါ။"));
         box.appendChild(msg);
         if (state.streamItem && state.streamItem.url) {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "chip-btn primary";
           btn.style.marginTop = "12px";
-          btn.textContent = "Bot Chat မှာ Full Lyrics ရှာမယ်";
+          btn.textContent = mmLabel("Bot Chat မှာ Full Lyrics ရှာမယ်");
           btn.addEventListener("click", () => {
             const it = state.streamItem;
             closeLyricsSheet();
@@ -11191,7 +11912,7 @@
 
       function lyricTools(key) {
         $("lrcMyOnly").setAttribute("aria-pressed",String(myLyricsOnly.has(key)));
-        $("lrcMyOnly").textContent=(myLyricsOnly.has(key)?"✓ ":"")+"မြန်မာစာပဲ";
+        $("lrcMyOnly").textContent=(myLyricsOnly.has(key)?"✓ ":"")+mmLabel("မြန်မာစာပဲ");
       }
       function applyVerifiedLyrics(data) {
         $("lrcLoading").classList.add("hidden");
@@ -11208,10 +11929,10 @@
         stopLyricsSyncPoll();
         state.lrcTrackKey=key;
         state.lrcLines=[];state.lrcPlain="";state.lyricSource="";
-        $("lrcTrackTitle").textContent=title||"Lyrics";
+        $("lrcTrackTitle").textContent=title||mmLabel("Lyrics");
         $("lrcTrackArtist").textContent=artist||"";
         $("lrcBody").replaceChildren();
-        $("lrcBadge").textContent="Lyrics";
+        $("lrcBadge").textContent=mmLabel("Lyrics");
         $("lrcSearchBox").classList.add("hidden");
         $("lrcSyncCtrl").classList.add("hidden");
         $("lrcLoading").classList.remove("hidden");
@@ -11231,7 +11952,7 @@
       }
       async function openLyricsSheet(force=false) {
         const item=state.streamItem;
-        if(!item){showToast("သီချင်းတစ်ပုဒ် အရင်ဖွင့်ထားပေးပါ");return;}
+        if(!item){showToast(mmLabel("သီချင်းတစ်ပုဒ် အရင်ဖွင့်ထားပေးပါ"));return;}
         haptic("light");
         const cleaned=cleanTrackMeta(item.title,item.channel||item.author||"");
         const key=lyricIdentity(item);
@@ -11260,14 +11981,14 @@
         const f=e.target.files?.[0],key=e.target.dataset.key;
         e.target.value="";
         if(!f||!key||key!==lyricIdentity(state.streamItem))return;
-        if(f.size>256000||!/\.(lrc|txt)$/i.test(f.name)){showToast("LRC သို့မဟုတ် TXT ဖိုင် 250 KB အောက် ရွေးပါ။");return;}
+        if(f.size>256000||!/\.(lrc|txt)$/i.test(f.name)){showToast(mmLabel("LRC သို့မဟုတ် TXT ဖိုင် 250 KB အောက် ရွေးပါ။"));return;}
         let content;
-        try{content=(await f.text()).trim();}catch(_){showToast("ဖိုင်ဖတ်မရပါ။");return;}
-        if(!content||content.includes("\0")||content.includes("\uFFFD")){showToast("UTF-8 စာသားဖိုင် ရွေးပါ။");return;}
+        try{content=(await f.text()).trim();}catch(_){showToast(mmLabel("ဖိုင်ဖတ်မရပါ။"));return;}
+        if(!content||content.includes("\0")||content.includes("\uFFFD")){showToast(mmLabel("UTF-8 စာသားဖိုင် ရွေးပါ။"));return;}
         if(key!==lyricIdentity(state.streamItem)||!$("lyricsSheet").classList.contains("open"))return;
         const timed=parseLrcText(content).length>0;
         const data={source:"local",plainLyrics:timed?"":content,syncedLyrics:timed?content:""};
-        if(myLyricsOnly.has(key)&&!lyricHasMy(content)){showToast("ဒီဖိုင်မှာ မြန်မာစာ မတွေ့ပါ။");return;}
+        if(myLyricsOnly.has(key)&&!lyricHasMy(content)){showToast(mmLabel("ဒီဖိုင်မှာ မြန်မာစာ မတွေ့ပါ။"));return;}
         if(localLyrics.size>=12)localLyrics.delete(localLyrics.keys().next().value);
         localLyrics.set(key,data);
         ++lyricVersion;stopLyricsSyncPoll();
@@ -11302,23 +12023,23 @@
         switchTab("studio");
 
         if (!hasExplicit && cleaned.title) {
-          showToast("Studio ထဲ ထည့်ပြီးပါပြီ — စာသား ရှာပေးနေပါတယ်...");
+          showToast(mmLabel("Studio ထဲ ထည့်ပြီးပါပြီ — စာသား ရှာပေးနေပါတယ်..."));
           const key=lyricIdentity(track);
           const saved=localLyrics.get(key);
           const useLocal=saved&&(!myLyricsOnly.has(key)||lyricHasMy(saved.plainLyrics+saved.syncedLyrics));
           const lr=useLocal?{ok:true,...saved}:await fetchSyncedLyrics(cleaned.title,cleaned.artist,trackSeconds(track),track,myLyricsOnly.has(key));
           if (ticket!==studioVersion || $("cardTitle").value!==cleaned.title || $("cardArtist").value!==(cleaned.artist || "")) return;
-          if (!lr?.ok && !$("cardLyrics").value.trim()) showToast("စာသားမှန် မတွေ့သေးပါ။ ကိုယ်တိုင် ထည့်နိုင်ပါတယ်။");
+          if (!lr?.ok && !$("cardLyrics").value.trim()) showToast(mmLabel("စာသားမှန် မတွေ့သေးပါ။ ကိုယ်တိုင် ထည့်နိုင်ပါတယ်။"));
           if (lr && lr.ok && !$("cardLyrics").value.trim()) {
             const text = lr.plainLyrics || parseLrcText(lr.syncedLyrics || "").map((x) => x.text).join("\n");
             if (text) {
               $("cardLyrics").value = text.trim();
               updateCardPreview();
-              showToast("စာသား အလိုအလျောက် ဖြည့်ပြီးပါပြီ!");
+              showToast(mmLabel("စာသား အလိုအလျောက် ဖြည့်ပြီးပါပြီ!"));
             }
           }
         } else {
-          showToast("Lyric Card Studio ထဲ ထည့်ပြီးပါပြီ!");
+          showToast(mmLabel("Lyric Card Studio ထဲ ထည့်ပြီးပါပြီ!"));
         }
       }
 
@@ -11396,11 +12117,11 @@
           renderOwnerTabContent();
           showToast(
             action === "delete"
-              ? "Report ကို ဖျက်လိုက်ပါပြီ"
-              : (action === "resolve" ? "Resolved မှတ်ပြီးပါပြီ" : "Open ပြန်ဖွင့်လိုက်ပါပြီ")
+              ? mmLabel("Report ကို ဖျက်လိုက်ပါပြီ")
+              : (action === "resolve" ? mmLabel("Resolved မှတ်ပြီးပါပြီ") : mmLabel("Open ပြန်ဖွင့်လိုက်ပါပြီ"))
           );
         } else {
-          showToast((res && res.error) || "မအောင်မြင်ပါ");
+          showToast((res && res.error) || mmLabel("မအောင်မြင်ပါ"));
         }
       }
 
@@ -11412,12 +12133,12 @@
         if (state.ownerTab === "reports") {
           const fb = state.ownerFeedback;
           if (!fb || !fb.ok) {
-            list.innerHTML = `<div class="empty-state" style="padding:20px 10px;">${escHtml((fb && fb.error) || "VPS stream_api.py Update လုပ်ပြီးမှ Reports ကြည့်နိုင်ပါမယ်")}</div>`;
+            list.innerHTML = `<div class="empty-state" style="padding:20px 10px;">${escHtml((fb && fb.error) || mmLabel("VPS stream_api.py Update လုပ်ပြီးမှ Reports ကြည့်နိုင်ပါမယ်"))}</div>`;
             return;
           }
           const items = Array.isArray(fb.items) ? fb.items : [];
           if (!items.length) {
-            list.innerHTML = '<div class="empty-state" style="padding:22px 8px;">Feedback / Bug Report မရှိသေးပါဘူး။</div>';
+            list.innerHTML = ("<div class=\"empty-state\" style=\"padding:22px 8px;\">"+mmLabel("Feedback / Bug Report မရှိသေးပါဘူး။")+"</div>");
             return;
           }
           items.forEach((it) => {
@@ -11426,7 +12147,7 @@
             card.className = "owner-fb-card" + (isResolved ? " resolved" : "");
             const k = String(it.kind || "feedback").toLowerCase();
             const pillCls = k === "bug" ? "bug" : (k === "feature" ? "" : "ok");
-            const pillTxt = k === "bug" ? "🐞 Bug" : (k === "feature" ? "✨ Feature" : "💬 Feedback");
+            const pillTxt = k === "bug" ? "🐞 Bug" : (k === "feature" ? mmLabel("✨ Feature") : mmLabel("💬 Feedback"));
             const srcTag = it.source === "telegram" ? "TG" : "Web";
             const sender = [it.sender_name || srcTag, it.contact && !String(it.sender_name || "").includes(it.contact) ? it.contact : "", it.device || "", fmtEpochShort(it.ts)].filter(Boolean).join(" · ");
             const diag = [];
@@ -11437,7 +12158,7 @@
               <div class="row-between">
                 <div style="display:flex;align-items:center;gap:6px;min-width:0;">
                   <span class="owner-pill ${pillCls}">${pillTxt}</span>
-                  <span class="owner-pill ${isResolved ? "ok" : "warn"}">${isResolved ? "Done" : "Open"}</span>
+                  <span class="owner-pill ${isResolved ? "ok" : "warn"}">${isResolved ? mmLabel("Done") : mmLabel("Open")}</span>
                   <span style="font-size:10.5px;color:var(--text-3);">#${Number(it.id || 0)}</span>
                 </div>
                 <span style="font-size:10.5px;color:var(--text-3);">${escHtml(srcTag)}</span>
@@ -11446,7 +12167,7 @@
               <div class="owner-fb-meta">${escHtml(sender)}${diag.length ? "<br/>" + escHtml(diag.join(" · ")) : ""}</div>
               <div class="owner-fb-actions">
                 <button class="chip-btn fb-toggle-btn" type="button" style="padding:4px 10px;font-size:11px;">${isResolved ? "↩ Reopen" : "✅ Done"}</button>
-                <button class="chip-btn fb-del-btn" type="button" style="padding:4px 10px;font-size:11px;color:var(--danger);border-color:rgba(251,113,133,0.4);">🗑 ဖျက်</button>
+                <button class="chip-btn fb-del-btn" type="button" style="padding:4px 10px;font-size:11px;color:var(--danger);border-color:rgba(251,113,133,0.4);">${mmLabel("🗑 ဖျက်")}</button>
               </div>
             `;
             card.querySelector(".fb-toggle-btn").addEventListener("click", () => {
@@ -11463,7 +12184,7 @@
         if (state.ownerTab === "web") {
           const w = state.ownerWebStats;
           if (!w || !w.ok) {
-            list.innerHTML = `<div class="empty-state" style="padding:20px 10px;">${escHtml((w && w.error) || "VPS stream_api.py Update လုပ်ပြီးမှ Website Stats ကြည့်နိုင်ပါမယ်")}</div>`;
+            list.innerHTML = `<div class="empty-state" style="padding:20px 10px;">${escHtml((w && w.error) || mmLabel("VPS stream_api.py Update လုပ်ပြီးမှ Website Stats ကြည့်နိုင်ပါမယ်"))}</div>`;
             return;
           }
           const addHdr = (txt) => {
@@ -11478,7 +12199,7 @@
           cloudRow.className = "owner-row";
           cloudRow.innerHTML = `
             <div class="owner-row-main">
-              <div class="owner-row-title">Web Cloud Vaults</div>
+              <div class="owner-row-title">${mmLabel("Web Cloud Vaults")}</div>
               <div class="owner-row-sub">Auto-Backup: ${Number(w.cloud_profiles || 0).toLocaleString()} · Linked Cloud ID: ${Number(w.linked_accounts || 0).toLocaleString()}</div>
             </div>
             <span class="owner-pill ok">SQLite</span>
@@ -11494,7 +12215,7 @@
                 <div class="owner-row-title">${escHtml(day.day)}</div>
                 <div class="owner-row-sub">${Number(day.visits || 0)} visits · ${Number(day.searches || 0)} searches · ${Number(day.plays || 0)} plays</div>
               </div>
-              <span class="owner-pill">${Number(day.visitors || 0)} ဦး</span>
+              <span class="owner-pill">${Number(day.visitors || 0)} ${mmLabel("ဦး")}</span>
             `;
             list.appendChild(r);
           });
@@ -11505,7 +12226,7 @@
             const em = document.createElement("div");
             em.className = "empty-state";
             em.style.padding = "14px 8px";
-            em.textContent = "Website လှုပ်ရှားမှု မှတ်တမ်း မရှိသေးပါဘူး။";
+            em.textContent = mmLabel("Website လှုပ်ရှားမှု မှတ်တမ်း မရှိသေးပါဘူး။");
             list.appendChild(em);
           } else {
             evs.forEach((ev) => {
@@ -11513,8 +12234,8 @@
               r.className = "owner-row";
               const kind = String(ev.kind || "visit").toLowerCase();
               const pillCls = kind === "play" ? "ok" : (kind === "search" ? "" : "warn");
-              const pillTxt = kind === "play" ? "Play" : (kind === "search" ? "Search" : "Visit");
-              const titleTxt = ev.detail || (kind === "visit" ? "Opened Website" : pillTxt);
+              const pillTxt = kind === "play" ? mmLabel("Play") : (kind === "search" ? mmLabel("Search") : mmLabel("Visit"));
+              const titleTxt = ev.detail || (kind === "visit" ? mmLabel("Opened Website") : pillTxt);
               const handleTxt = String(ev.handle || "").trim().replace(/^@+/, "");
               const actorHtml = handleTxt
                 ? `<span style="color:var(--accent);font-weight:650;">@${escHtml(handleTxt)}</span>`
@@ -11534,7 +12255,7 @@
         }
 
         if (!state.ownerData || !state.ownerData.ok) {
-          list.innerHTML = `<div class="empty-state" style="padding:20px 10px;">${escHtml((state.ownerData && state.ownerData.error) || "Telegram Bot Stats မရနိုင်သေးပါ")}</div>`;
+          list.innerHTML = `<div class="empty-state" style="padding:20px 10px;">${escHtml((state.ownerData && state.ownerData.error) || mmLabel("Telegram Bot Stats မရနိုင်သေးပါ"))}</div>`;
           return;
         }
 
@@ -11543,7 +12264,7 @@
         if (state.ownerTab === "invites") {
           const rows = Array.isArray(d.recent_invites) ? d.recent_invites : [];
           if (!rows.length) {
-            list.innerHTML = '<div class="empty-state" style="padding:20px 8px;">Invite မှတ်တမ်း မရှိသေးပါဘူး။</div>';
+            list.innerHTML = ("<div class=\"empty-state\" style=\"padding:20px 8px;\">"+mmLabel("Invite မှတ်တမ်း မရှိသေးပါဘူး။")+"</div>");
             return;
           }
           rows.forEach((it) => {
@@ -11554,7 +12275,7 @@
                 <div class="owner-row-title">${escHtml(it.inviter_name || "User")} → ${escHtml(it.invited_name || "User")}</div>
                 <div class="owner-row-sub">${escHtml(it.invited_username ? "@" + it.invited_username : "ID: " + (it.invited_id || ""))} · ${escHtml(fmtIsoShort(it.invited_at))}</div>
               </div>
-              <span class="owner-pill ok">Joined</span>
+              <span class="owner-pill ok">${mmLabel("Joined")}</span>
             `;
             list.appendChild(r);
           });
@@ -11578,7 +12299,7 @@
                 <div class="owner-row-title">#${i + 1} · ${escHtml(u.first_name || "User")}</div>
                 <div class="owner-row-sub">${escHtml(u.username ? "@" + u.username : "ID: " + u.user_id)}</div>
               </div>
-              <span class="owner-pill">${Number(u.referrals || 0)} ဦး</span>
+              <span class="owner-pill">${Number(u.referrals || 0)} ${mmLabel("ဦး")}</span>
             `;
             list.appendChild(r);
           });
@@ -11591,7 +12312,7 @@
                 <div class="owner-row-title">#${i + 1} · ${escHtml(u.first_name || "User")}</div>
                 <div class="owner-row-sub">${escHtml(u.username ? "@" + u.username : "ID: " + u.user_id)}</div>
               </div>
-              <span class="owner-pill">${Number(u.downloads || 0)} ကြိမ်</span>
+              <span class="owner-pill">${Number(u.downloads || 0)} ${mmLabel("ကြိမ်")}</span>
             `;
             list.appendChild(r);
           });
@@ -11600,7 +12321,7 @@
 
         const users = Array.isArray(d.recent_users) ? d.recent_users : [];
         if (!users.length) {
-          list.innerHTML = '<div class="empty-state" style="padding:20px 8px;">User စာရင်း မရှိသေးပါဘူး။</div>';
+          list.innerHTML = ("<div class=\"empty-state\" style=\"padding:20px 8px;\">"+mmLabel("User စာရင်း မရှိသေးပါဘူး။")+"</div>");
           return;
         }
         users.forEach((u) => {
@@ -11612,7 +12333,7 @@
               <div class="owner-row-title">${escHtml(u.first_name || "User")}</div>
               <div class="owner-row-sub">${escHtml(sub)}</div>
             </div>
-            <span class="owner-pill ${u.verified ? "ok" : "warn"}">${u.verified ? "Verified" : "Pending"}</span>
+            <span class="owner-pill ${u.verified ? "ok" : "warn"}">${u.verified ? mmLabel("Verified") : mmLabel("Pending")}</span>
           `;
           list.appendChild(r);
         });
@@ -11641,11 +12362,11 @@
             body: JSON.stringify(body),
           });
           let data = {};
-          try { data = await res.json(); } catch (_) { data = { ok: false, error: "Server error" }; }
+          try { data = await res.json(); } catch (_) { data = { ok: false, error: mmLabel("Server error") }; }
           data._status = res.status;
           return data;
         } catch (_) {
-          return { ok: false, error: "Network error", _status: 0 };
+          return { ok: false, error: mmLabel("Network error"), _status: 0 };
         }
       }
 
@@ -11653,7 +12374,7 @@
         state.webPinConfigured = !!configured;
         const el = $("ownerWebPinStatus");
         if (!el) return;
-        el.textContent = configured ? "PIN Active" : "Not Set";
+        el.textContent = configured ? "PIN Active" : mmLabel("Not Set");
         el.className = "owner-pill " + (configured ? "ok" : "warn");
       }
 
@@ -11677,7 +12398,7 @@
         state.ownerWebStats = null;
         $("ownerDashSheet").classList.remove("open");
         $("ownerEntryCard").classList.add("hidden");
-        showToast("Owner Dashboard မှ Logout လုပ်ပြီးပါပြီ");
+        showToast(mmLabel("Owner Dashboard မှ Logout လုပ်ပြီးပါပြီ"));
       }
 
       async function loadOwnerDashboard() {
@@ -11702,7 +12423,7 @@
             state.webOwnerAuthed = false;
             $("ownerDashSheet").classList.remove("open");
             $("ownerEntryCard").classList.add("hidden");
-            showToast("Owner Session သက်တမ်းကုန်သွားပါပြီ — PIN ပြန်ရိုက်ဝင်ပါ");
+            showToast(mmLabel("Owner Session သက်တမ်းကုန်သွားပါပြီ — PIN ပြန်ရိုက်ဝင်ပါ"));
             openOwnerLoginSheet();
             return;
           }
@@ -11724,15 +12445,15 @@
         updateOwnerReportsBadge();
 
         if (state.ownerData) {
-          $("ownerDbBadge").textContent = (state.ownerData.db_mode || "Connected") + (state.ownerWebStats ? " + Web" : "");
+          $("ownerDbBadge").textContent = (state.ownerData.db_mode || mmLabel("Connected")) + (state.ownerWebStats ? " + Web" : "");
           $("ownTotalUsers").textContent = Number(state.ownerData.total_users || 0).toLocaleString();
           $("ownVerifiedUsers").textContent = Number(state.ownerData.verified_users || 0).toLocaleString();
           $("ownTotalDownloads").textContent = Number(state.ownerData.total_downloads || 0).toLocaleString();
           $("ownTotalInvites").textContent = Number(state.ownerData.total_invites || 0).toLocaleString();
         } else if (state.ownerWebStats) {
-          $("ownerDbBadge").textContent = "Web Analytics Connected";
+          $("ownerDbBadge").textContent = mmLabel("Web Analytics Connected");
         } else {
-          $("ownerDbBadge").textContent = "Unavailable";
+          $("ownerDbBadge").textContent = mmLabel("Unavailable");
         }
 
         renderOwnerWebStatsBanner();
@@ -11807,7 +12528,7 @@
           applyPlaybackRateToCurrent();
           updateFxAvailabilityUi();
           if (state.fxBassOn && !isSameOriginStreamEl(state.previewMediaEl)) {
-            await ensureServerStreamForFx("Bass Boost");
+            await ensureServerStreamForFx(mmLabel("Bass Boost"));
           }
         });
 
@@ -11884,9 +12605,9 @@
           const parts=q.split(/\s+[-–—]\s+/);
           const artist=parts.length>1?parts.shift().trim():meta.artist;
           const title=parts.join(" - ").trim();
-          if(!artist||!title){showToast("အဆိုတော် - သီချင်းနာမည် ထည့်ပါ။");return;}
+          if(!artist||!title){showToast(mmLabel("အဆိုတော် - သီချင်းနာမည် ထည့်ပါ။"));return;}
           if(meta.artist&&_normCmp(artist)!==_normCmp(meta.artist)){
-            showToast("ဖွင့်ထားတဲ့ အဆိုတော်နဲ့ မတူပါ။");return;
+            showToast(mmLabel("ဖွင့်ထားတဲ့ အဆိုတော်နဲ့ မတူပါ။"));return;
           }
           loadLyricsIntoSheet(title,artist,getCurrentPlaybackDuration(),true);
         });
@@ -11903,9 +12624,9 @@
         });
         $("lrcCopyBtn").addEventListener("click", async () => {
           const text = state.lrcPlain || state.lrcLines.map((x) => x.text).join("\n");
-          if (!text) { showToast("Copy ယူစရာ စာသား မရှိသေးပါ"); return; }
+          if (!text) { showToast(mmLabel("Copy ယူစရာ စာသား မရှိသေးပါ")); return; }
           const ok = await copyTextSafe(text);
-          showToast(ok ? "စာသား Copy ယူပြီးပါပြီ!" : "Copy မအောင်မြင်ပါ");
+          showToast(ok ? mmLabel("စာသား Copy ယူပြီးပါပြီ!") : mmLabel("Copy မအောင်မြင်ပါ"));
         });
 
         $("sleepSheetCloseBtn").addEventListener("click", () => $("sleepSheet").classList.remove("open"));
@@ -11965,7 +12686,7 @@
               state.cardCoverUrl = reader.result;
               state.cardCoverOn = true;
               updateCardPreview();
-              showToast("Cover ပုံ ထည့်ပြီးပါပြီ");
+              showToast(mmLabel("Cover ပုံ ထည့်ပြီးပါပြီ"));
             }
           };
           reader.readAsDataURL(file);
@@ -12249,12 +12970,12 @@
       function updateCloudCardUi() {
         if (peer.account) {pairUi();return;}
         if (!isWebMode) return;
-        $("webCloudTitle").textContent="ဒီစက်ရဲ့ Library";
-        $("webCloudSub").textContent="Telegram နဲ့ သီချင်းစာရင်း ချိတ်ထားမယ်";
-        $("webCloudActionLbl").textContent="ချိတ်မယ်";
+        $("webCloudTitle").textContent=mmLabel("ဒီစက်ရဲ့ Library");
+        $("webCloudSub").textContent=mmLabel("Telegram နဲ့ သီချင်းစာရင်း ချိတ်ထားမယ်");
+        $("webCloudActionLbl").textContent=mmLabel("ချိတ်မယ်");
         $("cloudStatusBadge").textContent="MM Video Saver";
         $("showOldHandle").classList.toggle("hidden",!state.webHandle);
-        $("cloudFootNote").textContent=state.cloudLastSavedAt?"နောက်ဆုံးသိမ်းချိန် "+fmtEpochShort(state.cloudLastSavedAt):"ဒီစက်ရဲ့ အရန်စာရင်း";
+        $("cloudFootNote").textContent=state.cloudLastSavedAt?(mmLabel("နောက်ဆုံးသိမ်းချိန်")+" ")+fmtEpochShort(state.cloudLastSavedAt):mmLabel("ဒီစက်ရဲ့ အရန်စာရင်း");
       }
 
       async function saveVaultToCloudNow(silent) {
@@ -12281,11 +13002,11 @@
             }
             state.cloudLastSavedAt = res.updated_at || Math.floor(Date.now() / 1000);
             updateCloudCardUi();
-            if (!silent) showToast("Cloud ထဲ Backup သိမ်းပြီးပါပြီ!");
+            if (!silent) showToast(mmLabel("Cloud ထဲ Backup သိမ်းပြီးပါပြီ!"));
             return true;
           }
         } catch (_) {}
-        if (!silent) showToast("Cloud Backup ချိတ်ဆက်မရသေးပါ");
+        if (!silent) showToast(mmLabel("Cloud Backup ချိတ်ဆက်မရသေးပါ"));
         return false;
       }
 
@@ -12428,7 +13149,7 @@
             const restoredSnap = readLocalVaultSnapshot();
             persistLocalMirrorLayers(restoredSnap);
             if (cloudRes?.ok && cloudScore===0) state.deferredSave=true;
-            showToast(`${sourceLabel} မှ သိမ်းထားသမျှ ပြန်တင်ပြီးပါပြီ`);
+            showToast(`${sourceLabel} ${mmLabel("မှ သိမ်းထားသမျှ ပြန်တင်ပြီးပါပြီ")}`);
           } else {
             updateCloudCardUi();
           }
@@ -12463,7 +13184,7 @@
           const key=x=>extractYoutubeId(x.url)||x.url;
           const have=new Map(dst.map(t=>[key(t),t]));
           for (const t of items) {
-            if (!t || typeof t.url!=="string" || !/^https?:\/\/\S+$/i.test(t.url)) throw Error("လင့်ခ်မပါတဲ့ သီချင်းကို မူရင်း Library မှာ အရင်ပြင်ပါ။");
+            if (!t || typeof t.url!=="string" || !/^https?:\/\/\S+$/i.test(t.url)) throw Error(mmLabel("လင့်ခ်မပါတဲ့ သီချင်းကို မူရင်း Library မှာ အရင်ပြင်ပါ။"));
             const existing=have.get(key(t));
             if (!existing) {dst.push(t);have.set(key(t),t);}
             else if ((!originalCover(existing)||existing.derivedCover) && originalCover(t)) {
@@ -12479,7 +13200,7 @@
           if (!dst) {dst={id:f.id,name:f.name,items:[]};copy.folders.push(dst);}
           merge(dst.items,f.items);
         }
-        if (copy.favorites.length>200||copy.folders.length>40||copy.folders.some(f=>f.items.length>150)) throw Error("စာရင်းကြီးလွန်းလို့ မပေါင်းရသေးပါ။ သီချင်း ၂၀၀၊ Folder ၄၀ အထိ သိမ်းနိုင်ပါတယ်။");
+        if (copy.favorites.length>200||copy.folders.length>40||copy.folders.some(f=>f.items.length>150)) throw Error(mmLabel("စာရင်းကြီးလွန်းလို့ မပေါင်းရသေးပါ။ သီချင်း ၂၀၀၊ Folder ၄၀ အထိ သိမ်းနိုင်ပါတယ်။"));
         return copy;
       }
       async function peerCall(op,fields={}) {
@@ -12491,7 +13212,7 @@
           let payload=null;
           try {payload=await r.json();}catch(_){}
           return {...payload,ok:!!(r.ok&&payload?.ok),status:r.status};
-        } catch(_){return {ok:false,error:"လိုင်းမကောင်းသေးပါ။ ခဏနေ ပြန်စမ်းပါ။"};}
+        } catch(_){return {ok:false,error:mmLabel("လိုင်းမကောင်းသေးပါ။ ခဏနေ ပြန်စမ်းပါ။")};}
         finally{clearTimeout(timer);}
       }
       function pairUi(note="") {
@@ -12504,22 +13225,22 @@
         $("cloudLegacy").classList.toggle("hidden",linked||!isWebMode);
         $("pairExit").classList.toggle("hidden",!isWebMode);
         $("pairRevoke").classList.toggle("hidden",isWebMode);
-        $("tgPairTitle").textContent=linked?label:"သီချင်းစာရင်း ချိတ်မယ်";
+        $("tgPairTitle").textContent=linked?label:mmLabel("သီချင်းစာရင်း ချိတ်မယ်");
         if(!linked)$("profileHandle").textContent="";
         if(!linked) return;
         $("webCloudCard").classList.remove("hidden");
         $("webCloudTitle").textContent=label;
         if(!isWebMode)$("userPillText").textContent=label;
         const handle=peer.handle!==label?peer.handle:"";
-        $("webCloudSub").textContent=peer.status||(handle?handle+" · ":"")+"Telegram Library";
+        $("webCloudSub").textContent=peer.status||(handle?handle+" · ":"")+mmLabel("Telegram Library");
         $("profileHandle").textContent=handle;
-        $("webCloudActionLbl").textContent=peer.conflict?"ပြန်စစ်":peer.dirty?"Sync":peer.status?"စစ်မယ်":"ချိတ်ပြီး";
-        $("cloudStatusBadge").textContent="Telegram · ချိတ်ပြီး";
-        $("pairInfo").textContent=isWebMode?"ဒီမှာ သိမ်းတဲ့ သီချင်းနဲ့ Folder တွေကို Telegram Mini App မှာလည်း တွေ့နိုင်ပြီ။":"Browser မှာလည်း ဒီစာရင်းကို သုံးဖို့ mmvideosaver.online ကိုဖွင့်ပြီး Library ထဲက ချိတ်မယ် ကို နှိပ်ပါ။";
+        $("webCloudActionLbl").textContent=peer.conflict?mmLabel("ပြန်စစ်"):peer.dirty?mmLabel("Sync"):peer.status?mmLabel("စစ်မယ်"):mmLabel("ချိတ်ပြီး");
+        $("cloudStatusBadge").textContent=mmLabel("Telegram · ချိတ်ပြီး");
+        $("pairInfo").textContent=isWebMode?mmLabel("ဒီမှာ သိမ်းတဲ့ သီချင်းနဲ့ Folder တွေကို Telegram Mini App မှာလည်း တွေ့နိုင်ပြီ။"):mmLabel("Browser မှာလည်း ဒီစာရင်းကို သုံးဖို့ mmvideosaver.online ကိုဖွင့်ပြီး Library ထဲက ချိတ်မယ် ကို နှိပ်ပါ။");
         const src=legacyLibrary();
         const has=src.favorites.length||src.folders.some(f=>f?.items?.length||!["fld_chill","fld_sad"].includes(f?.id));
         $("pairImportArea").classList.toggle("hidden",!has);
-        $("importLabel").textContent=isWebMode?"အရင် Web Library က သီချင်း "+src.favorites.length+" ပုဒ်နဲ့ Folder တွေကို ဒီအကောင့်ထဲ ပေါင်းနိုင်ပါတယ်။ မူရင်း Web စာရင်းကို ဆက်ထားပေးမယ်။":"ဒီစက်ထဲက မူလ Folder တွေကို Telegram Library ထဲ ပေါင်းနိုင်ပါတယ်။";
+        $("importLabel").textContent=isWebMode?(mmLabel("အရင် Web Library က သီချင်း")+" ")+src.favorites.length+(" "+mmLabel("ပုဒ်နဲ့ Folder တွေကို ဒီအကောင့်ထဲ ပေါင်းနိုင်ပါတယ်။ မူရင်း Web စာရင်းကို ဆက်ထားပေးမယ်။")):mmLabel("ဒီစက်ထဲက မူလ Folder တွေကို Telegram Library ထဲ ပေါင်းနိုင်ပါတယ်။");
       }
       function clearPeer(){
         if(isWebMode){stopJobPolling();renderJobBanner(null);}
@@ -12550,8 +13271,8 @@
         if(state.currentMedia?.url) $("previewFavBtn").classList.toggle("active-heart",state.favorites.some(t=>t.url===state.currentMedia.url));
         loadFavorites();pairUi();
         if(first?.files?.length){
-          if(first.expected&&first.expected!==peer.account)showToast("အကောင့်ပြောင်းထားလို့ ဖိုင်မပို့ပါ။");
-          else if(first.until&&Date.now()>=first.until)showToast("ချိတ်ဆက်ချိန် ကျော်သွားလို့ ဖိုင်ကို ပြန်ရွေးပါ။");
+          if(first.expected&&first.expected!==peer.account)showToast(mmLabel("အကောင့်ပြောင်းထားလို့ ဖိုင်မပို့ပါ။"));
+          else if(first.until&&Date.now()>=first.until)showToast(mmLabel("ချိတ်ဆက်ချိန် ကျော်သွားလို့ ဖိုင်ကို ပြန်ရွေးပါ။"));
           else for(const file of first.files)sendToBot(file);
         }
         return true;
@@ -12561,7 +13282,7 @@
         if(peer.dirty) {
           if(!manual) return;
           if(!peer.conflict) return flushPeer();
-          if(!confirm("တခြားစက်က စာရင်း ပြောင်းသွားပါတယ်။ ဒီစက်က မသိမ်းရသေးတဲ့ ပြင်ဆင်ချက်တွေ ပယ်ပြီး ဆာဗာစာရင်း ပြန်ယူမလား။"))return;
+          if(!confirm(mmLabel("တခြားစက်က စာရင်း ပြောင်းသွားပါတယ်။ ဒီစက်က မသိမ်းရသေးတဲ့ ပြင်ဆင်ချက်တွေ ပယ်ပြီး ဆာဗာစာရင်း ပြန်ယူမလား။")))return;
         }
         const epoch=++peer.epoch, tick=peer.tick;
         let r=await peerCall("read");
@@ -12573,17 +13294,17 @@
           if(epoch!==peer.epoch||tick!==peer.tick)return;
         }
         if(r.linked===false||(r.status===403||r.status===401)){
-          if(peer.account) {clearPeer();showToast("Telegram ချိတ်ဆက်မှု ပြတ်သွားပါတယ်။");}
+          if(peer.account) {clearPeer();showToast(mmLabel("Telegram ချိတ်ဆက်မှု ပြတ်သွားပါတယ်။"));}
           return;
         }
         if(!r.ok||!r.linked){
-          if(peer.account){peer.status="ချိတ်ဆက်မရပါ။ ပြန်စစ်ပါ။";pairUi();}
+          if(peer.account){peer.status=mmLabel("ချိတ်ဆက်မရပါ။ ပြန်စစ်ပါ။");pairUi();}
           return;
         }
         if(peer.account&&r.account!==peer.account) {location.reload();return;}
         if(isWebMode&&r.job?.active&&!creatingDownload&&peer.account===r.account)renderJobBanner(r.job);
         if(manual||peer.rev!==r.rev||!peer.account||peer.status||peer.name!==r.name||peer.handle!==(r.handle||"")) installPeer(r);
-        if(manual)pairUi("နောက်ဆုံးစာရင်း ရပါပြီ။");
+        if(manual)pairUi(mmLabel("နောက်ဆုံးစာရင်း ရပါပြီ။"));
       }
       // A second device may have edited the Library since the last refresh.
       // Rebase new additions only. Deletions and edits always require a fresh revision.
@@ -12595,7 +13316,7 @@
       }
       function queuePeer(){
         peer.tick++;peer.dirty=true;
-        if(!peer.conflict)peer.status="သိမ်းနေပါတယ်…";
+        if(!peer.conflict)peer.status=mmLabel("သိမ်းနေပါတယ်…");
         pairUi();clearTimeout(peer.timer);
         peer.timer=setTimeout(flushPeer,60);
       }
@@ -12625,13 +13346,13 @@
               }
             }
             if(!r.ok || r.account!==account){
-              if(r.status===401||r.status===403){clearPeer();showToast("Telegram ပြန်ချိတ်ပါ။");return false;}
-              peer.status=r.error||"မသိမ်းရသေးပါ။ Refresh နှိပ်ပါ။";
+              if(r.status===401||r.status===403){clearPeer();showToast(mmLabel("Telegram ပြန်ချိတ်ပါ။"));return false;}
+              peer.status=r.error||mmLabel("မသိမ်းရသေးပါ။ Refresh နှိပ်ပါ။");
               peer.conflict=[409,422].includes(r.status);
               pairUi();showToast(peer.status);return false;
             }
             if(!r.data || !Array.isArray(r.data.favorites) || !Array.isArray(r.data.folders)){
-              peer.status="စာရင်း ပြန်စစ်ပါ။";pairUi();return false;
+              peer.status=mmLabel("စာရင်း ပြန်စစ်ပါ။");pairUi();return false;
             }
             peer.rev=r.rev;peer.base=r.data;
             if(tick===peer.tick)installPeer(r);
@@ -12672,8 +13393,8 @@
         $("requestPair").setAttribute("aria-disabled","false");
         $("matchPanel").classList.remove("hidden");
         $("pairMark").textContent=link.mark;
-        $("linkNote").textContent=link.opened?"Telegram မှာ အတည်ပြုပြီးရင် ဒီစာမျက်နှာကို ပြန်လာပါ။":"Start ပေါ်လာရင် နှိပ်ပါ။ လင့်ခ်သက်တမ်း ၅ မိနစ်ပါ။";
-        $("pairLinkLabel").textContent=link.opened?"Telegram ပြန်ဖွင့်မယ်":"Telegram နဲ့ ချိတ်မယ်";
+        $("linkNote").textContent=link.opened?mmLabel("Telegram မှာ အတည်ပြုပြီးရင် ဒီစာမျက်နှာကို ပြန်လာပါ။"):mmLabel("Start ပေါ်လာရင် နှိပ်ပါ။ လင့်ခ်သက်တမ်း ၅ မိနစ်ပါ။");
+        $("pairLinkLabel").textContent=link.opened?mmLabel("Telegram ပြန်ဖွင့်မယ်"):mmLabel("Telegram နဲ့ ချိတ်မယ်");
       }
       function waitForLink(link){
         clearTimeout(link.timer);
@@ -12683,7 +13404,7 @@
       async function pollLink(link){
         if(!link||link!==pendingLink||peer.account||link.busy||!link.ref)return;
         clearTimeout(link.timer);
-        const expired="လင့်ခ်သက်တမ်း ကုန်သွားပြီ။ ပြန်ချိတ်ပါ။";
+        const expired=mmLabel("လင့်ခ်သက်တမ်း ကုန်သွားပြီ။ ပြန်ချိတ်ပါ။");
         if(Date.now()>=link.until){retryLink(expired);return;}
         if(!link.opened||document.hidden)return;
         link.busy=true;
@@ -12695,21 +13416,21 @@
           if(verify.ok&&verify.account===r.account&&installPeer(verify,link)){
             $("cloudPinInput").value="";
             $("cloudHandleInput").value="";
-            pairUi("ချိတ်ပြီးပါပြီ။");
+            pairUi(mmLabel("ချိတ်ပြီးပါပြီ။"));
             haptic("ok");
             return;
           }
-          if(verify.ok){retryLink("Browser မှာ Cookie ခွင့်ပြုပြီး ပြန်ချိတ်ပါ။");return;}
+          if(verify.ok){retryLink(mmLabel("Browser မှာ Cookie ခွင့်ပြုပြီး ပြန်ချိတ်ပါ။"));return;}
           r=verify;
         }
         link.busy=false;
-        if(r.state==="denied"){retryLink("Telegram မှာ ချိတ်ဆက်မှု ပယ်ဖျက်ထားပါတယ်။");return;}
+        if(r.state==="denied"){retryLink(mmLabel("Telegram မှာ ချိတ်ဆက်မှု ပယ်ဖျက်ထားပါတယ်။"));return;}
         if(r.state==="expired"||r.state==="cancelled"){retryLink(expired);return;}
         if(!r.ok&&r.status>=400&&r.status<500){
-          retryLink(r.error||"ချိတ်လို့ မရသေးပါ။ ခဏနေ ပြန်စမ်းပါ။");return;
+          retryLink(r.error||mmLabel("ချိတ်လို့ မရသေးပါ။ ခဏနေ ပြန်စမ်းပါ။"));return;
         }
-        $("linkNote").textContent=!r.ok?"လိုင်းပြန်ရရင် အလိုအလျောက် ထပ်စစ်မယ်။":
-          r.state==="prompted"?"Telegram မှာ အတည်ပြုဖို့ စောင့်နေပါတယ်။":"Telegram မှာ Start ပေါ်လာရင် နှိပ်ပြီး အတည်ပြုပါ။";
+        $("linkNote").textContent=!r.ok?mmLabel("လိုင်းပြန်ရရင် အလိုအလျောက် ထပ်စစ်မယ်။"):
+          r.state==="prompted"?mmLabel("Telegram မှာ အတည်ပြုဖို့ စောင့်နေပါတယ်။"):mmLabel("Telegram မှာ Start ပေါ်လာရင် နှိပ်ပြီး အတည်ပြုပါ။");
         waitForLink(link);
       }
       async function prepareLink(saved=null){
@@ -12717,7 +13438,7 @@
         const link=pendingLink={};
         $("requestPair").classList.remove("hidden");
         $("pairRetry").classList.add("hidden");
-        $("pairLinkLabel").textContent="ပြင်ဆင်နေပါတယ်…";
+        $("pairLinkLabel").textContent=mmLabel("ပြင်ဆင်နေပါတယ်…");
         $("linkNote").textContent="";
         if(saved){
           Object.assign(link,{ref:saved.ref,mark:saved.mark,until:saved.until,opened:true});
@@ -12728,7 +13449,7 @@
         if(link!==pendingLink)return;
         if(r.ok&&r.linked&&installPeer(r,link))return;
         if(!r.ok||!/^[A-Za-z0-9_-]{24}$/.test(r.ref)||!r.mark||!r.ttl){
-          retryLink(r.error||"Telegram ချိတ်လို့ မရသေးပါ။ ခဏနေ ပြန်စမ်းပါ။");return;
+          retryLink(r.error||mmLabel("Telegram ချိတ်လို့ မရသေးပါ။ ခဏနေ ပြန်စမ်းပါ။"));return;
         }
         Object.assign(link,{ref:r.ref,mark:r.mark,until:Date.now()+Number(r.ttl)*1000,opened:false});
         showLink(link);
@@ -12748,7 +13469,7 @@
         $("requestPair").onclick=e=>{
           const link=pendingLink;
           if(!link?.ref||link.until<=Date.now()){
-            e.preventDefault();retryLink("လင့်ခ်သက်တမ်း ကုန်သွားပြီ။ ပြန်ချိတ်ပါ။");return;
+            e.preventDefault();retryLink(mmLabel("လင့်ခ်သက်တမ်း ကုန်သွားပြီ။ ပြန်ချိတ်ပါ။"));return;
           }
           link.opened=true;
           const {ref,mark,until}=link;
@@ -12759,23 +13480,23 @@
         $("pairRetry").onclick=()=>prepareLink();
         window.addEventListener("focus",()=>pollLink(pendingLink));
         $("pairRevoke").onclick=async()=>{
-          if(isWebMode||!peer.account||!confirm("ဒီအကောင့်နဲ့ ချိတ်ထားတဲ့ Web စက်အားလုံး ဖြုတ်မလား။ သိမ်းထားတဲ့ သီချင်းတွေ မပျက်ပါ။"))return;
+          if(isWebMode||!peer.account||!confirm(mmLabel("ဒီအကောင့်နဲ့ ချိတ်ထားတဲ့ Web စက်အားလုံး ဖြုတ်မလား။ သိမ်းထားတဲ့ သီချင်းတွေ မပျက်ပါ။")))return;
           $("pairRevoke").disabled=true;
           const r=await peerCall("revoke");
           $("pairRevoke").disabled=false;
-          pairUi(r.ok?"Web စက်အားလုံး ဖြုတ်ပြီးပါပြီ။":"ဖြုတ်မရသေးပါ။ ပြန်စမ်းပါ။");
+          pairUi(r.ok?mmLabel("Web စက်အားလုံး ဖြုတ်ပြီးပါပြီ။"):mmLabel("ဖြုတ်မရသေးပါ။ ပြန်စမ်းပါ။"));
         };
         $("pairExit").onclick=async()=>{
           if(!isWebMode||!peer.account)return;
           if(peer.writing)await peer.writing;
-          if(peer.dirty&&!confirm("မသိမ်းရသေးတဲ့ ပြင်ဆင်ချက်တွေ ပယ်ပြီး ချိတ်ဆက်မှု ဖြုတ်မလား။"))return;
+          if(peer.dirty&&!confirm(mmLabel("မသိမ်းရသေးတဲ့ ပြင်ဆင်ချက်တွေ ပယ်ပြီး ချိတ်ဆက်မှု ဖြုတ်မလား။")))return;
           const r=await peerCall("exit");
           if(r.ok&&r.linked===false){clearPeer();location.reload();}
-          else pairUi("ဖြုတ်မရသေးပါ။ ပြန်စမ်းပါ။");
+          else pairUi(mmLabel("ဖြုတ်မရသေးပါ။ ပြန်စမ်းပါ။"));
         };
         $("pairImport").onclick=async()=>{
           if(!peer.account||peer.dirty)return;
-          if(!confirm("မူလစာရင်းကို "+peer.name+" ရဲ့ Telegram Library ထဲ ပေါင်းမလား။")) return;
+          if(!confirm((mmLabel("မူလစာရင်းကို")+" ")+peer.name+(" "+mmLabel("ရဲ့ Telegram Library ထဲ ပေါင်းမလား။")))) return;
           try {
             const account=peer.account;
             if(state.vaultReady) await state.vaultReady;
@@ -12783,7 +13504,7 @@
             peer.data=mergePeer(peer.data,legacyLibrary());
             state.folders=peer.data.folders;state.favorites=peer.data.favorites;
             queuePeer();
-            if(await flushPeer())pairUi("မူလစာရင်းနဲ့ ပေါင်းပြီးပါပြီ။");
+            if(await flushPeer())pairUi(mmLabel("မူလစာရင်းနဲ့ ပေါင်းပြီးပါပြီ။"));
           }catch(e){pairUi(e.message);}
         };
         $("pairSync").onclick=()=>syncPeer(true);
@@ -12833,11 +13554,11 @@
           const handle = $("cloudHandleInput").value.trim().toLowerCase().replace(/^@+/, "");
           const pin = $("cloudPinInput").value.trim();
           if (!/^[a-z0-9_.-]{3,24}$/.test(handle)) {
-            showToast("Cloud ID ကို အင်္ဂလိပ်စာလုံး/ဂဏန်း ၃–၂၄ လုံး ရိုက်ပါ");
+            showToast(mmLabel("Cloud ID ကို အင်္ဂလိပ်စာလုံး/ဂဏန်း ၃–၂၄ လုံး ရိုက်ပါ"));
             return;
           }
           if (pin.length < 4) {
-            showToast("PIN / Password အနည်းဆုံး ၄ လုံး ရိုက်ပါ");
+            showToast(mmLabel("PIN / Password အနည်းဆုံး ၄ လုံး ရိုက်ပါ"));
             return;
           }
           const btn = $("cloudAccountSubmitBtn");
@@ -12863,12 +13584,12 @@
               persistLocalMirrorLayers(readLocalVaultSnapshot());
               $("cloudPinInput").value = "";
               closeCloud();
-              showToast(res.mode==="restored"?"အရင်စာရင်း ပြန်ယူပြီးပါပြီ။":"Cloud ထဲ သိမ်းပြီးပါပြီ။");
+              showToast(res.mode==="restored"?mmLabel("အရင်စာရင်း ပြန်ယူပြီးပါပြီ။"):mmLabel("Cloud ထဲ သိမ်းပြီးပါပြီ။"));
             } else {
-              showToast((res && res.error) || "Cloud ID ချိတ်ဆက်မရပါ");
+              showToast((res && res.error) || mmLabel("Cloud ID ချိတ်ဆက်မရပါ"));
             }
           } catch (_) {
-            showToast("Server ချိတ်ဆက်မရပါ — ခဏနေ ပြန်စမ်းပါ");
+            showToast(mmLabel("Server ချိတ်ဆက်မရပါ — ခဏနေ ပြန်စမ်းပါ"));
           } finally {
             btn.disabled = false;
           }
@@ -12880,7 +13601,7 @@
           btn.disabled=true;
           try {
             if (state.vaultPending) {
-              showToast("Cloud မှ အရင်သိမ်းထားတာတွေ ပြန်ယူနေပါတယ်…");
+              showToast(mmLabel("Cloud မှ အရင်သိမ်းထားတာတွေ ပြန်ယူနေပါတယ်…"));
               await state.vaultReady;
             }
             clearTimeout(state.cloudSaveTimer);
@@ -12906,9 +13627,9 @@
             applyVaultDataLocally(res.data, res.pid, res.handle || state.webHandle);
             persistLocalMirrorLayers(readLocalVaultSnapshot());
             closeCloud();
-            showToast("Cloud မှ ဒေတာအားလုံး ပြန်ဆွဲတင်ပြီးပါပြီ!");
+            showToast(mmLabel("Cloud မှ ဒေတာအားလုံး ပြန်ဆွဲတင်ပြီးပါပြီ!"));
           } else {
-            showToast("Cloud ထဲမှာ သိမ်းထားတဲ့ ဒေတာ မတွေ့သေးပါ — Cloud ID + PIN နဲ့ ဝင်ကြည့်ပါ");
+            showToast(mmLabel("Cloud ထဲမှာ သိမ်းထားတဲ့ ဒေတာ မတွေ့သေးပါ — Cloud ID + PIN နဲ့ ဝင်ကြည့်ပါ"));
           }
         });
       }
@@ -12926,7 +13647,7 @@
         $("ownerWebPinSaveBtn").addEventListener("click", async () => {
           const pin = $("ownerWebPinInput").value.trim();
           if (pin.length < 4) {
-            showToast("Web Owner PIN အနည်းဆုံး ၄ လုံး ရိုက်ပါ");
+            showToast(mmLabel("Web Owner PIN အနည်းဆုံး ၄ လုံး ရိုက်ပါ"));
             return;
           }
           const btn = $("ownerWebPinSaveBtn");
@@ -12937,10 +13658,10 @@
             haptic("ok");
             $("ownerWebPinInput").value = "";
             updateOwnerPinStatusBadge(true);
-            showToast("Website Owner PIN သတ်မှတ်ပြီးပါပြီ!");
+            showToast(mmLabel("Website Owner PIN သတ်မှတ်ပြီးပါပြီ!"));
           } else {
             haptic("err");
-            showToast((res && res.error) || "PIN သိမ်းမရပါ");
+            showToast((res && res.error) || mmLabel("PIN သိမ်းမရပါ"));
           }
         });
 
@@ -12954,8 +13675,8 @@
         $("ownerWebPinRevokeBtn").addEventListener("click", async () => {
           haptic("light");
           const res = await api("/api/owner/web-pin", { action: "revoke" });
-          if (res && res.ok) showToast("Website Owner Session အားလုံး Logout လုပ်ပြီးပါပြီ");
-          else showToast((res && res.error) || "မအောင်မြင်ပါ");
+          if (res && res.ok) showToast(mmLabel("Website Owner Session အားလုံး Logout လုပ်ပြီးပါပြီ"));
+          else showToast((res && res.error) || mmLabel("မအောင်မြင်ပါ"));
         });
 
         $("ownerWebPinDisableBtn").addEventListener("click", async () => {
@@ -12963,9 +13684,9 @@
           const res = await api("/api/owner/web-pin", { action: "disable" });
           if (res && res.ok) {
             updateOwnerPinStatusBadge(false);
-            showToast("Website Owner Login ကို ပိတ်လိုက်ပါပြီ");
+            showToast(mmLabel("Website Owner Login ကို ပိတ်လိုက်ပါပြီ"));
           } else {
-            showToast((res && res.error) || "မအောင်မြင်ပါ");
+            showToast((res && res.error) || mmLabel("မအောင်မြင်ပါ"));
           }
         });
 
@@ -12985,7 +13706,7 @@
         $("ownerLoginSubmitBtn").addEventListener("click", async () => {
           const pin = $("ownerLoginPinInput").value.trim();
           if (pin.length < 4) {
-            showToast("Owner PIN ရိုက်ထည့်ပါ");
+            showToast(mmLabel("Owner PIN ရိုက်ထည့်ပါ"));
             return;
           }
           const btn = $("ownerLoginSubmitBtn");
@@ -12998,10 +13719,10 @@
             $("ownerEntryCard").classList.remove("hidden");
             $("ownerLoginPinInput").value = "";
             closeLogin();
-            showToast("Owner Login အောင်မြင်ပါပြီ!");
+            showToast(mmLabel("Owner Login အောင်မြင်ပါပြီ!"));
             openOwnerDashboard();
           } else {
-            showToast((res && res.error) || "Owner PIN မမှန်ပါ");
+            showToast((res && res.error) || mmLabel("Owner PIN မမှန်ပါ"));
           }
         });
 
@@ -13047,9 +13768,9 @@
         if (!sheet) return;
 
         const placeholders = {
-          bug: "ဘယ်နေရာမှာ ဘာ Error တက်နေလဲ (သို့) ဘယ် Link ဒေါင်းမရလဲ အသေးစိတ် ရေးပေးပါ...",
-          feature: "ထပ်ထည့်စေချင်တဲ့ Feature အသစ်ကို အကြံပြုရေးပေးပါ...",
-          feedback: "MM Video Saver သုံးရတာ အဆင်ပြေ/မပြေ မှတ်ချက်လေး ရေးပေးနိုင်ပါတယ်...",
+          bug: mmLabel("ဘယ်နေရာမှာ ဘာ Error တက်နေလဲ (သို့) ဘယ် Link ဒေါင်းမရလဲ အသေးစိတ် ရေးပေးပါ..."),
+          feature: mmLabel("ထပ်ထည့်စေချင်တဲ့ Feature အသစ်ကို အကြံပြုရေးပေးပါ..."),
+          feedback: mmLabel("MM Video Saver သုံးရတာ အဆင်ပြေ/မပြေ မှတ်ချက်လေး ရေးပေးနိုင်ပါတယ်..."),
         };
 
         function updateFbDiagNote() {
@@ -13100,13 +13821,13 @@
           const contact = $("fbContactInput").value.trim();
           if (msg.length < 5) {
             haptic("err");
-            showToast("အနည်းဆုံး စာလုံး ၅ လုံး ရေးပေးပါ");
+            showToast(mmLabel("အနည်းဆုံး စာလုံး ၅ လုံး ရေးပေးပါ"));
             return;
           }
           haptic("light");
           const btn = $("fbSubmitBtn");
           btn.disabled = true;
-          btn.textContent = "ပေးပို့နေပါတယ်...";
+          btn.textContent = mmLabel("ပေးပို့နေပါတယ်...");
 
           const curUrl = ($("urlInput") && $("urlInput").value.trim()) || (state.streamItem && state.streamItem.url) || "";
           const body = {
@@ -13136,17 +13857,17 @@
               haptic("ok");
               $("fbMessageInput").value = "";
               closeFeedbackSheet();
-              showToast("Feedback ပေးပို့ပြီးပါပြီ — ကျေးဇူးတင်ပါတယ်!");
+              showToast(mmLabel("Feedback ပေးပို့ပြီးပါပြီ — ကျေးဇူးတင်ပါတယ်!"));
             } else {
               haptic("err");
-              showToast((data && data.error) || "ပေးပို့မရပါ — ခဏနေ ပြန်စမ်းပါ");
+              showToast((data && data.error) || mmLabel("ပေးပို့မရပါ — ခဏနေ ပြန်စမ်းပါ"));
             }
           } catch (_) {
             haptic("err");
-            showToast("Server ချိတ်ဆက်မရပါ — ခဏနေ ပြန်စမ်းပါ");
+            showToast(mmLabel("Server ချိတ်ဆက်မရပါ — ခဏနေ ပြန်စမ်းပါ"));
           } finally {
             btn.disabled = false;
-            btn.textContent = "📩 ပေးပို့မယ်";
+            btn.textContent = mmLabel("📩 ပေးပို့မယ်");
           }
         });
       }
