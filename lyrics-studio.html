@@ -180,6 +180,15 @@ textarea{resize:vertical;line-height:2;min-height:84px}
 #dialogBody button{white-space:normal}
 #dialogBody .menu{display:flex;flex-direction:column;gap:10px}
 #dialogBody .menu button{justify-content:flex-start;min-height:44px}
+#dialogBody #fastRow{margin:0;padding:10px 12px;gap:12px;cursor:pointer;line-height:1.7;border:1px solid var(--stroke);border-radius:10px;background:#19191f}
+#fastRow b{color:var(--txt)}
+#dialogBody #fastRow small{display:block;color:var(--muted);font-size:12px;line-height:1.7}
+#dialogBody #fastMP4{margin:0;flex:none}
+#dialogBody #lighter{align-self:flex-start;margin-top:-8px}
+@media(max-width:440px){
+ #dialogBody .line>label:has(#res){flex:1.38}
+ #dialogBody #res,#dialogBody #fps{padding-inline:8px 22px;background-position:right 5px center;font-size:13px}
+}
 .danger,.error{color:#ff9da8!important}
 kbd{font:12px var(--mono);border:1px solid #ffffff3b;padding:3px 5px;border-radius:4px;background:#0002}
 #message{position:fixed;z-index:20;padding:12px 18px;background:#343141;border:1px solid #635d79;color:#fff;font-size:13px;border-radius:10px;bottom:20px;left:50%;transform:translateX(-50%);max-width:92vw;width:max-content;box-shadow:0 6px 30px #0005;pointer-events:none}
@@ -874,9 +883,15 @@ function render(c,t,idx=findCue(t),plain=false){
  });
  c.restore()
 }
+// Keep the preview and export on the same conservative animation windows.
+function movingAt(t,index){
+ const s=project.style,clip=project.lyrics[index];
+ if(s.slowZoom)return true;
+ if(!clip||s.animation==='none')return false;
+ return s.animation==='karaoke'||t-project.offset-clip.start<.23||clip.end+project.offset-t<.20
+}
 function paint(force=false){
- const index=findCue(pos),f=project.style,clip=project.lyrics[index],e=clip?pos-clip.start-project.offset:0;
- const moving=f.slowZoom||(clip&&f.animation!=='none'&&(f.animation==='karaoke'||e<.23||clip.end+project.offset-pos<.2));
+ const index=findCue(pos),moving=movingAt(pos,index);
  const key=index+'_'+(moving?pos:'still');
  if(force||key!==lastDraw){render(preview,pos,index);lastDraw=key}
  if(active!==index||force){
@@ -1310,7 +1325,7 @@ async function copyCmd(id){
  try{await navigator.clipboard.writeText($(id).textContent);toast('ကူးပြီးပါပြီ။')}
  catch{let range=document.createRange();range.selectNodeContents($(id));getSelection().removeAllRanges();getSelection().addRange(range);let done=false;try{done=document.execCommand('copy')}catch{}toast(done?'ကူးပြီးပါပြီ။':'Ctrl+C နှိပ်ပြီး ကူးယူပါ။')}
 }
-let pref={mode:'full',from:0,to:108,format:'auto',len:0},lastURL;
+let pref={mode:'full',from:0,to:108,format:'auto',fast:true,len:0},lastURL;
 function exportDialog(){
  if(locked||working){toast('ဖိုင်ဖတ်ပြီးတဲ့အထိ စောင့်ပါ။');return}
  pause();stopTap();const d=dur();
@@ -1319,9 +1334,11 @@ function exportDialog(){
  const issues=cueWarnings();
  show('ဖိုင်ထုတ်မယ်',
  '<div class="line"><label>အရည်အသွေး<select id="res">'+qopts+'</select></label><label>တစ်စက္ကန့် ပုံရေ<select id="fps"><option value="24">24 FPS</option><option value="30">30 FPS</option><option value="60">60 FPS</option></select></label></div>'+
+ '<button class="link" id="lighter">ပိုမြန်ဖို့ 720p · 24 FPS သုံးမယ်</button>'+
  '<label>ဗီဒီယိုအပိုင်း<select id="range"><option value="full">အပြည့် · '+time(d)+'</option><option value="chorus" '+(d<=74?'disabled':'')+'>Chorus · 01:14 – 01:48</option><option value="custom">စိတ်ကြိုက် ဖြတ်မယ်</option></select></label>'+
  '<div class="line" id="bounds" hidden><label>စချိန် (စက္ကန့်)<input type="number" min="0" step=".01" id="from"></label><label>ဆုံးချိန် (စက္ကန့်)<input type="number" min="0" step=".01" id="to"></label></div>'+
  '<select id="format" aria-label="ဗီဒီယိုဖိုင်အမျိုးအစား"><option value="auto">MP4 · H.264 ဦးစားပေး</option><option value="webm">WebM · VP9 / VP8</option></select>'+
+ '<label class="check" id="fastRow"><span><b>MP4 အမြန်ထုတ်မယ်</b><small id="fastHint"></small></span><input type="checkbox" id="fastMP4" aria-label="MP4 အမြန်ထုတ်မယ်" aria-describedby="fastHint"></label>'+
  '<small id="summary"></small>'+
  (issues.problems.size?'<small style="color:#ffbf87">စာပိုဒ် '+issues.problems.size+' ပိုဒ် အချိန်ထပ်နေတယ်၊ ဒါမှမဟုတ် သီချင်းအရှည်ထက် ကျော်နေတယ်။</small>':'')+
  '<button class="primary" id="render"><i data-icon="export"></i>'+(track?'အသံနဲ့ ဗီဒီယိုထုတ်မယ်':'အသံမပါဘဲ ဗီဒီယိုထုတ်မယ်')+'</button>'+
@@ -1329,20 +1346,26 @@ function exportDialog(){
  '<small>စာတန်းဖိုင်တွေမှာ အချိန်ရွှေ့ထားတဲ့ စာသားအားလုံး ပါမယ်။</small>'+
  '<details><summary>FFmpeg နဲ့ MP4 ပြောင်းနည်း</summary><p>အသံဖိုင်ကို song.mp3 လို့ အမည်ပြောင်းပြီး background.png၊ lyrics.ass နဲ့ သုံးထားတဲ့ဖောင့်ကို အတူထားပါ။ အငြိမ်နောက်ခံနဲ့ စာတန်းပုံစံ အနည်းငယ်ကွာနိုင်ပါတယ်။</p><button id="saveImage" class="soft">နောက်ခံပုံ သိမ်းရန်</button><code id="direct">ffmpeg -loop 1 -i background.png -i song.mp3 -vf "ass=lyrics.ass:fontsdir=." -c:v libx264 -crf 16 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -shortest -movflags +faststart lyric_story.mp4</code><button class="link" id="copyDirect">ကူးမယ်</button><p>ဗီဒီယိုဖိုင်ကို input.mp4 သို့မဟုတ် input.webm လို့ အမည်ပြောင်းပြီး အောက်က command မှာ ဖိုင်အမျိုးအစားကို ပြင်ပါ။</p><code id="fix">ffmpeg -i input.mp4 -c:v libx264 -crf 16 -pix_fmt yuv420p -fps_mode cfr -r 30 -c:a aac -b:a 192k -movflags +faststart lyric_story_fixed.mp4</code><button class="link" id="copyFix">ကူးမယ်</button></details>');
  $('res').value=project.quality;$('fps').value=project.fps;$('range').value=pref.mode;$('from').value=pref.from;$('to').value=round(pref.to);$('format').value=pref.format;
+ $('fastMP4').checked=pref.fast!==false;
  let from,to;
  function options(){
   const mode=$('range').value;pref.mode=mode;pref.format=$('format').value;
   $('bounds').hidden=mode!=='custom';project.quality=$('res').value;project.fps=+$('fps').value;
+  $('fastRow').hidden=pref.format==='webm';
+  pref.fast=$('fastMP4').checked;
+  $('fastHint').textContent=!pref.fast?'တစ်လျှောက်လုံး '+project.fps+' FPS နဲ့ ထုတ်မယ်။':project.style.slowZoom?'နောက်ခံပုံ လှုပ်နေချိန်မှာ အမြန်နှုန်း သိပ်မကွာပါဘူး။':'ပုံငြိမ်ချိန်မှာ ထပ်နေတဲ့ပုံတွေကို ကျော်ပြီး လှုပ်ရှားချိန်မှာ '+project.fps+' FPS သုံးမယ်။';
+  $('lighter').hidden=project.quality==='720p_fast'&&project.fps===24;
   const q=QUALITY_MAP[project.quality];$('qualityLabel').textContent=q.w+'p';remember('quality');
   pref.from=+$('from').value;pref.to=+$('to').value;
   from=mode==='custom'?pref.from:mode==='full'?0:74;
   to=mode==='custom'?Math.min(d,pref.to):mode==='full'?d:Math.min(108,d);
-  const invalid=from<0||from>=to||to-from<.02||mode==='custom'&&(!$('from').value||!$('to').value||pref.to>d+.001);
+  const invalid=from<0||from>=to||Math.round((to-from)*48000)<960||mode==='custom'&&(!$('from').value||!$('to').value||pref.to>d+.001);
   $('render').disabled=invalid;
   $('summary').textContent=invalid?'အချိန်ကို 0 နဲ့ '+round(d)+' စက္ကန့်အတွင်း သတ်မှတ်ပါ။':q.w+' × '+q.h+'  ·  '+time(to-from)+'  ·  '+(track?'အသံပါမယ်':'အသံမပါပါ')+(pref.format==='auto'?'  ·  MP4 မရရင် WebM ထုတ်ပေးမယ်။':'');
   $('fix').textContent=$('fix').textContent.replace(/input\.(mp4|webm)/,'input.'+(pref.format==='webm'?'webm':'mp4'))
  }
- for(const k of ['res','fps','range','from','to','format'])$(k).oninput=options;options();
+ on('lighter',()=>{$('res').value='720p_fast';$('fps').value='24';options()});
+ for(const k of ['res','fps','range','from','to','format','fastMP4'])$(k).oninput=options;options();
  on('render',()=>startExport(from,to));on('srt',()=>saveSub('srt'));on('ass',()=>saveSub('ass'));
  on('saveImage',()=>still(true));on('copyDirect',()=>copyCmd('direct'));on('copyFix',()=>copyCmd('fix'))
 }
@@ -1395,7 +1418,7 @@ async function realtime(task,forceWebm){
 async function startExport(from,to){
  if(locked||working)return;
  locked=true;
- const task=job={from,to,q:QUALITY_MAP[project.quality],fps:project.fps,abort:false,partial:false};
+ const task=job={from,to,q:QUALITY_MAP[project.quality],fps:project.fps,fast:pref.fast!==false,abort:false,partial:false};
  show('ဗီဒီယိုထုတ်နေပါတယ်','<div class="line"><b id="percent" class="fixed">0%</b><span class="grow"></span><small id="elapsed"></small></div><progress id="done" max="1" value="0"></progress><p id="engine">ဗီဒီယို ပြင်ဆင်နေပါတယ်…</p><div class="line"><button id="cancelExport" class="soft">ပယ်ဖျက်မယ်</button><button id="partial" class="soft" disabled>ဒီအထိ သိမ်းမယ်</button></div>');
  progress(task,0);on('cancelExport',()=>{task.abort=true;statusText('ရပ်နေပါတယ်…')});
  on('partial',()=>{task.partial=true;$('partial').disabled=true});
@@ -1507,27 +1530,60 @@ async function offlineMP4(task,config){
   }}
  }
  function check(){if(task.abort)throw Error('cancel');if(fault)throw fault}
+ // Resume when the encoder is ready instead of sleeping after every few frames.
+ async function capacity(encoder,limit){
+  while(encoder.encodeQueueSize>limit){
+   check();
+   if(!('ondequeue' in encoder)){await waitUI(5);continue}
+   await new Promise(resolve=>{
+    const ready=()=>{clearTimeout(timer);encoder.removeEventListener('dequeue',ready);resolve()};
+    const timer=setTimeout(ready,150);
+    encoder.addEventListener('dequeue',ready,{once:true});
+    if(encoder.encodeQueueSize<=limit)ready()
+   })
+  }
+  check()
+ }
  try{
   ve=new VideoEncoder(output(video));ve.configure(config.video);
   const maxTicks=Math.round((to-from)*48000),stride=48000/fps,frames=Math.ceil(maxTicks/stride);
-  let ticks=maxTicks,lastUpdate=performance.now();
-  for(let i=0;i<frames;i++){
+  const gop=fps*2;
+  let ticks=maxTicks,lastUpdate=performance.now(),submitted=0,stillIndex=null;
+  for(let i=0;i<frames;){
+   if(ve.encodeQueueSize>4)await capacity(ve,4);
    check();if(task.partial&&i>0){ticks=i*stride;break}
-   while(ve.encodeQueueSize>4){check();await waitUI(6)}
-   render(c,from+i/fps);
-   const frame=new VideoFrame(target,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
-   try{ve.encode(frame,{keyFrame:i%(fps*2)===0})}finally{frame.close()}
-   if(performance.now()-lastUpdate>90||i===frames-1){progress(task,(i+1)/fps);lastUpdate=performance.now();await waitUI(0)}
+   const t=from+i/fps,idx=findCue(t),moving=movingAt(t,idx);
+   let end=i+1;
+   if(!moving&&task.fast!==false){
+    // Hold identical images in MP4's sample timing table. Keep the original
+    // frame grid, including overlapping cues, transitions and 2 s seek points.
+    const cap=Math.min(frames,i+gop-i%gop);
+    while(end<cap){
+     const next=from+end/fps;
+     if(findCue(next)!==idx||movingAt(next,idx))break;
+     end++
+    }
+   }
+   if(moving||stillIndex!==idx)render(c,t,idx);
+   stillIndex=moving?null:idx;
+   const stop=Math.min(maxTicks,end*stride),ts=Math.round(i*1e6/fps);
+   const frame=new VideoFrame(target,{timestamp:ts,duration:Math.round(stop*1e6/48000)-ts});
+   try{ve.encode(frame,{keyFrame:i%gop===0});submitted++}finally{frame.close()}
+   i=end;
+   if(performance.now()-lastUpdate>90||i===frames){
+    progress(task,stop/48000);lastUpdate=performance.now();
+    if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();else await waitUI(0)
+   }
   }
   await ve.flush();check();
-  if(!video.desc||video.samples.length!==Math.ceil(ticks/stride))throw Error('video config');
+  if(!video.desc||video.samples.length!==submitted)throw Error('video config');
   if(sound){
    statusText('အသံ ထည့်နေပါတယ်…');$('partial').disabled=true;
    ae=new AudioEncoder(output(sound));ae.configure(config.audio);
    let offset=Math.round(from*48000),ch=sound.channels,chunk=sound.codec==='opus'?960:1024;
    const channels=Array.from({length:ch},(_,i)=>track.getChannelData(i));
    for(let n=0;n<ticks;n+=chunk){
-    check();while(ae.encodeQueueSize>20){await waitUI(5);check()}
+    check();if(ae.encodeQueueSize>20)await capacity(ae,20);
     const count=Math.min(ticks-n,chunk),data=new Float32Array(count*ch);
     for(let j=0;j<ch;j++)data.set(channels[j].subarray(offset+n,offset+n+count),j*count);
     const packet=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:count,numberOfChannels:ch,timestamp:Math.round(n*1e6/48000),data});
