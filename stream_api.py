@@ -1072,8 +1072,24 @@ def clip_times(body, mode):
     return start,end
 
 
-def _clip_error(code,text):
-    return web.json_response({"ok":False,"error":text},status=code,headers={"Cache-Control":"no-store"})
+CLIP_BUILD = "R7.4"
+# Private uploads update the bot job again before sending. Keep preparation
+# below its 300 s stale-job limit, including the initial Telegram status send.
+_CLIP_PRIVATE_SECONDS = 265
+_CLIP_SOURCE_SECONDS = 180
+_CLIP_SECTION_SECONDS = 55
+
+
+
+async def handle_clip_version(request):
+    # A deployment check must not load a user, create a job or contact YouTube.
+    return web.json_response({"clip": CLIP_BUILD}, headers={"Cache-Control": "no-store"})
+
+
+def _clip_error(code, text, tag=""):
+    if tag:
+        text = f"{text} [{CLIP_BUILD} {tag}]"
+    return web.json_response({"ok": False, "error": text}, status=code, headers={"Cache-Control": "no-store"})
 
 
 def _clip_input(body):
@@ -1120,24 +1136,54 @@ async def handle_clip_status(request):
     return web.json_response(json.loads(result.body),status=result.status,headers={"Cache-Control":"no-store"})
 
 
-async def prepare_clip(body,private=False):
+async def prepare_clip(body, private=False):
+    timing = {"stage": "queue"}
+    started = time.monotonic()
     try:
-        async with asyncio.timeout(145):
-            return await _render_clip(body,private)
+        # Guest browsers poll for 170 s. Keep their existing deadline.
+        async with asyncio.timeout(_CLIP_PRIVATE_SECONDS if private else 145):
+            return await _render_clip(body, private, timing)
     except asyncio.TimeoutError:
-        return _clip_error(504,"Clip ဖြတ်ချိန် ကြာနေပါတယ်။ အချိန်တိုတိုနဲ့ ပြန်စမ်းပါ။")
+        stage = timing["stage"]
+        print(f"[Clip {CLIP_BUILD}] timeout: {stage} elapsed={time.monotonic()-started:.1f}s", flush=True)
+        text = {
+            "queue": "ရှေ့က Clip တွေ မပြီးသေးလို့ စောင့်ချိန်ကုန်သွားပါတယ်။ ခဏနေ ပြန်စမ်းပါ။",
+            "stream": "မူရင်း Stream ကို ဖွင့်ဖို့ စောင့်ချိန်ကုန်သွားပါတယ်။",
+            "source": "မူရင်းဖိုင် ဒေါင်းလုဒ်လုပ်ချိန် ကြာနေပါတယ်။ ခဏနေ ပြန်စမ်းပါ။",
+            "trim": "ဆာဗာမှာ ဖိုင်ဖြတ်ချိန် ကြာနေပါတယ်။ ခဏနေ ပြန်စမ်းပါ။",
+        }[stage]
+        return _clip_error(504, text, stage + "-timeout")
     except Exception as exc:
-        print("[Clip]",type(exc).__name__)
-        return _clip_error(502,"Clip ဖြတ်မရသေးပါ။ လင့်ခ်နဲ့ အချိန်ကို စစ်ပေးပါ။")
+        print(f"[Clip {CLIP_BUILD}]", timing["stage"], type(exc).__name__, flush=True)
+        return _clip_error(502, "Clip ဖန်တီးရာမှာ အမှားတစ်ခု ဖြစ်သွားပါတယ်။", "prepare")
 
 
 def _clip_watch_url(url):
-    # No user-supplied flags, playlists, alternate hosts or query strings go to
-    # the bot's downloader. Keep only the single video ID already used by Library.
-    from shared_library import clean_url, media_key
-    key = media_key(clean_url(url))
-    if re.fullmatch(r"yt:[A-Za-z0-9_-]{11}", key):
-        return "https://www.youtube.com/watch?v=" + key[3:]
+    """Match the website's single-video URLs. Never use a supplied host or
+    query string for a fallback with the bot's download settings."""
+    from urllib.parse import urlsplit
+    try:
+        u = urlsplit(url)
+        if (u.scheme not in ("http", "https") or u.username is not None or
+                u.password is not None or u.port not in (None, 443 if u.scheme == "https" else 80)):
+            return None
+    except (ValueError, TypeError):
+        return None
+    host = u.hostname or ""
+    path = u.path.rstrip("/")
+    if host in ("youtu.be", "www.youtu.be"):
+        vid = path.removeprefix("/")
+    elif re.fullmatch(r"(?:(?:www|m|music)\.)?youtube(?:-nocookie)?\.com", host):
+        if path == "/watch":
+            ids = parse_qs(u.query, keep_blank_values=True).get("v", [])
+            vid = ids[0] if len(ids) == 1 else ""
+        else:
+            match = re.fullmatch(r"/(?:shorts|live|embed|v)/([^/]+)", path)
+            vid = match.group(1) if match else ""
+    else:
+        return None
+    if re.fullmatch(r"[A-Za-z0-9_-]{11}", vid):
+        return "https://www.youtube.com/watch?v=" + vid
     return None
 
 
@@ -1183,6 +1229,8 @@ def _clip_source_args(folder, mode, private):
             args.extend(["--cookies", jar])
     if not settings.get("proxy"):
         args.append("--force-ipv4")
+    # Use the same bounded HTTP chunks as the bot's ordinary media downloads.
+    args.extend(["--http-chunk-size", "5M", "--concurrent-fragments", "2"])
     return args + ["--format", fmt]
 
 
@@ -1211,24 +1259,51 @@ async def _clip_fetch(args):
             await proc.wait()
 
 
-async def _download_clip_source(folder, watch, mode, private):
+def _clip_file(folder, stem):
+    # Only complete files, never a .part, a split track or the cookie jar.
+    paths = [ent.path for ent in os.scandir(folder) if ent.is_file(follow_symlinks=False)
+             and re.fullmatch(re.escape(stem) + r"\.(?:mp4|m4a|webm|mkv|mov|opus|ogg|mp3|aac)", ent.name)
+             and ent.stat().st_size > 0]
+    return paths[0] if len(paths) == 1 else None
+
+
+async def _download_clip_source(folder, watch, mode, private, end):
     args = _clip_source_args(folder, mode, private)
-    async with asyncio.timeout(70):
+    # FFmpeg section downloads don't support SOCKS. Keep yt-dlp's native
+    # download route for those connections and for late cuts. For early cuts
+    # keep the original time origin, including a little extra for codec delay.
+    proxy = args[args.index("--proxy") + 1] if "--proxy" in args else ""
+    prefix = private and end <= 240 and not proxy.lower().startswith("socks")
+    async with asyncio.timeout(_CLIP_SOURCE_SECONDS if private else 70):
+        if prefix:
+            # A failed partial transfer must never become a full-file retry's
+            # input. Give each attempt a distinct file name.
+            options = list(args)
+            options[options.index("--output") + 1] = os.path.join(folder, "prefix.%(ext)s")
+            options += ["--download-sections", f"*0-{math.ceil(end)+2}"]
+            try:
+                async with asyncio.timeout(_CLIP_SECTION_SECONDS):
+                    rc, reason = await _clip_fetch(options + [watch])
+                if rc == 0:
+                    path = _clip_file(folder, "prefix")
+                    if path:
+                        return path
+            except asyncio.TimeoutError:
+                rc, reason = 1, b"section timeout"
+            print(f"[Clip {CLIP_BUILD}] section failed, trying native download", flush=True)
         rc, reason = await _clip_fetch(args + [watch])
-        # As in the regular bot flow, a broken/expired cookie jar must not
-        # prevent a public video from downloading. Never retry an upload.
+        # As in the regular bot flow, a malformed cookie jar shouldn't prevent
+        # a public media request. Never retry a Telegram upload.
         bad_jar = (b"netscape", b"expired cookies", b"cookies are no longer valid",
                    b"invalid cookie", b"failed to load cookies")
         if rc and "--cookies" in args and any(s in reason for s in bad_jar):
             idx = args.index("--cookies")
             del args[idx:idx + 2]
             rc, reason = await _clip_fetch(args + [watch])
-    # Only complete files, never a .part, a split track or the cookie jar.
-    paths = [ent.path for ent in os.scandir(folder) if ent.is_file(follow_symlinks=False)
-             and re.fullmatch(r"source\.(?:mp4|m4a|webm|mkv|mov|opus|ogg|mp3|aac)", ent.name)
-             and ent.stat().st_size > 0]
-    if rc == 0 and len(paths) == 1:
-        return paths[0]
+    if rc == 0:
+        path = _clip_file(folder, "source")
+        if path:
+            return path
     # Never surface signed media URLs, proxy details or cookies in logs or chat.
     if b"no such option" in reason or b"no module named" in reason:
         code, msg = "version", "ဆာဗာမှာ Bot သုံးတဲ့ Python ရဲ့ yt-dlp ကို အပ်ဒိတ်လုပ်ပေးပါ။"
@@ -1244,26 +1319,34 @@ async def _download_clip_source(folder, watch, mode, private):
         code, msg = "size_or_live", "တိုက်ရိုက်ထုတ်လွှင့်နေတဲ့ဖိုင်နဲ့ ဖိုင်ကြီးတွေကို ဒီနည်းနဲ့ ဖြတ်မရပါ။"
     else:
         code, msg = "source", "YouTube ဖိုင်ကို ဆာဗာက ရယူမရပါ။ Bot ရဲ့ yt-dlp ကို စစ်ပေးပါ။"
-    print("[Clip R7.2] source:", code, flush=True)
-    return _clip_error(502, msg)
+    print("[Clip R7.4] source:", code, flush=True)
+    return _clip_error(502, msg, code)
 
 
-async def _clip_source_duration(path):
+async def _clip_source_info(path):
     # The web page can offer 180 seconds when the original length is unknown.
     # Probe the actual source to reject an empty cut and clamp its filename.
     binary = shutil.which("ffprobe")
     if not binary:
-        return 0
+        return {}
     proc = await asyncio.create_subprocess_exec(
-        binary, "-v", "error", "-protocol_whitelist", "file", "-show_entries", "format=duration",
-        "-of", "default=nw=1:nk=1", path, stdin=asyncio.subprocess.DEVNULL,
+        binary, "-v", "error", "-protocol_whitelist", "file", "-show_entries", "format=duration:stream=codec_type,codec_name",
+        "-of", "json", path, stdin=asyncio.subprocess.DEVNULL,
         stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
     try:
         async with asyncio.timeout(5):
             output, _ = await proc.communicate()
-        return float(output)
-    except (ValueError, asyncio.TimeoutError):
-        return 0
+        info = json.loads(output)
+        streams = info.get("streams", [])
+        result = {}
+        for st in streams:
+            kind = st.get("codec_type")
+            if kind in ("video", "audio"):
+                result.setdefault(kind + "_codec", st.get("codec_name"))
+        result["duration"] = float(info.get("format", {}).get("duration") or 0)
+        return result
+    except (TypeError, ValueError, asyncio.TimeoutError):
+        return {}
     finally:
         if proc.returncode is None:
             try:
@@ -1293,7 +1376,7 @@ async def _stream_clip(ffmpeg_bin, url, mode, start, end, body, private):
         raise
 
 
-async def _render_clip(body, private):
+async def _render_clip(body, private, timing):
     global _CLIP_PENDING
     ffmpeg_bin = shutil.which("ffmpeg")
     if not ffmpeg_bin:
@@ -1307,29 +1390,34 @@ async def _render_clip(body, private):
         async with _CLIP_SEM:
             if len(_CLIP_FILES) >= 80 or shutil.disk_usage(tempfile.gettempdir()).free < 512 * 1024**2:
                 return _busy_response()
+            timing["stage"] = "stream"
             try:
-                # Leave time within prepare_clip's deadline for the local-file path.
-                async with asyncio.timeout(40 if watch else None):
-                    return await _stream_clip(ffmpeg_bin, url, mode, start, end, body, private)
+                direct_seconds = (65 if private else 40) if watch else None
+                async with asyncio.timeout(direct_seconds):
+                    return await _stream_clip(ffmpeg_bin, watch or url, mode, start, end, body, private)
             except _AtCapacity:
                 return _busy_response()
             except Exception as exc:
-                print("[Clip R7.2] stream:", type(exc).__name__, "fallback:", bool(watch), flush=True)
+                print("[Clip R7.4] stream:", type(exc).__name__, "fallback:", bool(watch), flush=True)
                 if not watch:
                     if isinstance(exc, asyncio.TimeoutError):
                         raise
-                    return _clip_error(502, "မူရင်းဖိုင်ကို ဖွင့်မရသေးပါ။ လင့်ခ် ပြန်စစ်ပါ။")
+                    if _detect_platform(url)[1]:
+                        return _clip_error(400, "YouTube ဗီဒီယိုတစ်ခုရဲ့ Share လင့်ခ်ကို ထည့်ပေးပါ။", "link")
+                    return _clip_error(502, "မူရင်းဆိုက်က ဖိုင်ယူမရပါ။ တိုက်ရိုက်ဖွင့်လို့ရတဲ့ လင့်ခ်နဲ့ ပြန်စမ်းပါ။", "stream")
             if yt_dlp is None:
                 return _clip_error(503, "ဆာဗာမှာ yt-dlp လိုနေပါတယ်။")
             with tempfile.TemporaryDirectory(prefix="mmvs_source_") as folder:
-                path = await _download_clip_source(folder, watch, mode, private)
+                timing["stage"] = "source"
+                path = await _download_clip_source(folder, watch, mode, private, end)
                 if isinstance(path, web.Response):
                     return path
                 try:
-                    source = {"local_path": path, "duration": await _clip_source_duration(path)}
+                    timing["stage"] = "trim"
+                    source = {"local_path": path, **await _clip_source_info(path)}
                     return await _finish_clip(ffmpeg_bin, mode, start, end, source, body, private)
                 except RuntimeError:
-                    return _clip_error(502, "ဖိုင်ရပေမဲ့ Clip ဖြတ်မရပါ။ ရွေးထားတဲ့အချိန်နဲ့ ဖိုင်ကြာချိန်ကို စစ်ပါ။")
+                    return _clip_error(502, "ဖိုင်ရပေမဲ့ Clip ဖြတ်မရပါ။ ရွေးထားတဲ့အချိန်နဲ့ ဖိုင်ကြာချိန်ကို စစ်ပါ။", "trim")
     finally:
         _CLIP_PENDING -= 1
 
@@ -1393,19 +1481,29 @@ async def _finish_clip(ffmpeg_bin, mode, start, end, extracted, body, private=Fa
                 out_path,
             ])
 
-        # Stream copy can include frames before a non-keyframe start and overrun
-        # the requested interval. Decode from the preceding keyframe for such cuts.
-        if mode=="video" and (start>0 or local):
-            idx=cmd.index("-c:v")
-            cmd[idx:idx+2]=["-c:v","libx264","-pix_fmt","yuv420p","-preset","veryfast","-crf","26","-threads","1"]
-        result = await _run_clip_command(cmd)
-        if result or not os.path.isfile(out_path) or os.path.getsize(out_path)<1024:
-            if mode == "video" and start==0 and not local:
-                idx = cmd.index("-c:v")
-                cmd[idx:idx+2] = ["-c:v","libx264","-preset","veryfast","-crf","26","-threads","1"]
-                result = await _run_clip_command(cmd)
-            if result or not os.path.isfile(out_path) or os.path.getsize(out_path)<1024:
+        # A zero-start H.264 clip is already at a random-access point. Avoid
+        # decoding and encoding the entire video on low-CPU VPS instances.
+        # Nonzero starts need frame-accurate seeking, even if the input is H.264.
+        encode = mode == "video" and (start > 0 or (local and extracted.get("video_codec") != "h264"))
+        for attempt in range(2):
+            run = list(cmd)
+            if mode == "video" and encode:
+                idx = run.index("-c:v")
+                run[idx:idx+2] = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "superfast",
+                                  "-crf", "26", "-threads", "1"]
+            elif mode == "video" and local and extracted.get("audio_codec") == "aac":
+                idx = run.index("-c:a")
+                run[idx:idx+4] = ["-c:a", "copy"]
+            result = await _run_clip_command(run)
+            if not result and os.path.isfile(out_path) and os.path.getsize(out_path) >= 1024:
+                if mode != "video" or encode or not local:
+                    break
+                actual = (await _clip_source_info(out_path)).get("duration")
+                if actual and abs(actual - clip_dur) <= 0.12:
+                    break
+            if mode != "video" or encode or attempt:
                 raise RuntimeError("Trim failed")
+            encode = True
 
         base_name = _sanitize_filename(extracted.get("title") or body.get("title") or "mmvs_clip")
         tag = f"{int(start)}s-{int(end)}s"
@@ -3613,6 +3711,7 @@ def register_stream_routes(app: web.Application):
         ("POST", "/api/public/search", handle_public_search),
         ("POST", "/api/public/inspect", handle_public_inspect),
         ("POST", "/api/public/playlist", handle_public_playlist),
+        ("GET", "/api/public/clip-version", handle_clip_version),
         ("POST", "/api/public/clip", handle_public_clip),
         ("POST", "/api/public/clip-status", handle_clip_status),
         ("GET", "/api/clip/{token}", handle_clip_download),
