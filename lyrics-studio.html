@@ -30,6 +30,7 @@ i,i svg,button>svg{display:block;flex:none;width:18px;height:18px}i{font-style:n
 .muted,small{color:var(--muted)}small{font-size:12px}
 .scroll{overflow-y:auto;min-height:0;overscroll-behavior:contain}
 .line,.pair,.heading,.brand,header,.name,.stageControls,#tabs,#lyTools,.dialogTop,.transport,.time,.scale,.playrow,.check{display:flex;align-items:center}
+#studio[aria-busy=true]{visibility:hidden}
 #studio{height:100vh;height:100dvh;min-height:600px;display:grid;grid-template-rows:var(--bar) minmax(0,1fr) var(--footer);overflow:hidden}
 #mobileNav{display:none}
 header{background:#19191f;border-bottom:1px solid var(--stroke);padding:0 var(--pad);gap:14px}
@@ -573,11 +574,152 @@ const dur=()=>track?track.duration:Math.max(1,Math.ceil(project.lyrics.reduce((v
 const snapshot=()=>JSON.stringify(project),draftKey='lyric-studio.draft.v2:/lyrics-studio';
 let past=[],future=[],last=snapshot(),group='',savedAt=0,timer;
 function historyUI(){$('undo').disabled=!past.length;$('redo').disabled=!future.length}
-function stash(){try{localStorage.setItem(draftKey,snapshot())}catch{}}
+// One local draft. Persist the original files, never AudioBuffers or blob URLs.
+// Store the small timeline checkpoint synchronously as well, for pagehide.
+const assetKeys=['audio','image','font'];
+let assetIDs={},resuming=true,leaving=false,saveWarning=false,dbPromise,baseline;
+function openDraftDB(){
+ if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('mmvs-lyric-studio',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('draft');
+  req.onerror=()=>reject(req.error);
+  req.onblocked=()=>reject(new Error('Storage unavailable'));
+  req.onsuccess=()=>{
+   const db=req.result;
+   db.onversionchange=db.onclose=()=>{db.close();dbPromise=null};
+   resolve(db)
+  }
+ }).catch(e=>{dbPromise=null;throw e});
+ return dbPromise
+}
+function localDraft(){try{return JSON.parse(localStorage.getItem(draftKey))}catch{return null}}
+function viewState(){
+ return {pos:now(),speed,zoom:+$('zoom').value,scroll:$('viewport').scrollLeft,
+  side:$('main').dataset.side,pane:$('style').hidden?'lyrics':'style',tap:tapIndex,
+  cues:$('cues').scrollTop,style:$('style').scrollTop,media:$('media').scrollTop,
+  width:$('viewport').clientWidth,assets:{...assetIDs},export:{...pref}}
+}
+function undoTail(entries){
+ let size=0,i=entries.length;
+ while(i && (size+=entries[i-1].length)<750000)i--;
+ return entries.slice(i)
+}
+async function writeDraft(value,files){
+ const db=await openDraftDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('draft','readwrite'),store=tx.objectStore('draft');
+  tx.oncomplete=()=>resolve(true);
+  tx.onabort=()=>reject(tx.error||new Error('Write aborted'));
+  // Keep the file references and the project in a single transaction.
+  const ids=value.data.resume.assets,old=store.get('ids');
+  old.onsuccess=()=>{
+   for(const k of assetKeys){
+    if(old.result?.[k]===ids[k])continue;
+    if(ids[k])store.put(files[k],k);else store.delete(k)
+   }
+   store.put(ids,'ids');
+   store.put(value,'state')
+  }
+ })
+}
+async function stash(){
+ if(resuming)return false;
+ clearTimeout(timer);
+ const data={...project,resume:viewState()},files={},stamp=JSON.stringify(data);
+ // An untouched tab must not overwrite a more recent edit from another tab.
+ if(stamp===baseline&&!saveWarning)return true;
+ data.resume.saved=Date.now();
+ const json=JSON.stringify(data);
+ for(const k of assetKeys)if(media[k])files[k]=media[k].file;
+ let local=false;
+ try{localStorage.setItem(draftKey,json);local=true}catch{}
+ try{
+  const frozen=JSON.parse(json);
+  await writeDraft({data:frozen,past:undoTail(past),future:undoTail(future)},files);
+  baseline=stamp;saveWarning=false;return true
+ }catch{
+  if(local&&!Object.keys(files).length)return true;
+  if(!saveWarning)toast('ဒီစက်မှာ အလိုအလျောက် သိမ်းမရပါ။ ပရောဂျက်မီနူးကနေ .lyric ဖိုင် သိမ်းထားပါ။');
+  saveWarning=true;return false
+ }
+}
+function scheduleDraft(){
+ if(resuming||leaving)return;
+ clearTimeout(timer);timer=setTimeout(stash,350)
+}
+async function readDraft(){
+ const db=await openDraftDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('draft','readonly'),store=tx.objectStore('draft'),out={};
+  for(const k of ['state','ids',...assetKeys]){
+   const request=store.get(k);request.onsuccess=()=>{out[k]=request.result}
+  }
+  tx.onabort=()=>reject(tx.error);
+  tx.oncomplete=()=>resolve(out)
+ })
+}
+function applyView(v){
+ const validSide=['media','lyrics','style'].includes(v.side);
+ section(v.pane==='style'?'style':'lyrics');
+ if(validSide)section(v.side);
+ const option=Array.from($('rate').options).find(o=>+o.value===v.speed);
+ if(option){speed=v.speed;$('rate').value=option.value}
+ if(v.export&&['full','custom','chorus'].includes(v.export.mode)&&['auto','webm'].includes(v.export.format)
+   &&[v.export.from,v.export.to,v.export.len].every(Number.isFinite))pref={...v.export};
+ if(Number.isFinite(v.pos))jump(v.pos);
+ zoomTo(Number.isFinite(v.zoom)?clamp(v.zoom,1,12):1);
+ if(Number.isInteger(v.tap)&&v.tap>=0&&project.lyrics.length&&v.tap<=project.lyrics.length){
+  tapIndex=v.tap;$('tapping').hidden=false;$('sync').classList.add('sel');tapLabel()
+ }
+ for(const key of ['media','style','cues'])if(Number.isFinite(v[key]))$(key).scrollTop=v[key];
+ if(Number.isFinite(v.scroll)&&Math.abs(v.width-$('viewport').clientWidth)<2)$('viewport').scrollLeft=v.scroll
+}
+async function resumeDraft(){
+ resuming=true;clearTimeout(timer);pause();
+ $('studio').inert=true;$('studio').setAttribute('aria-busy','true');
+ const wait=setTimeout(()=>toast('နောက်ဆုံးလုပ်ထားတဲ့ ပရောဂျက်ကို ဖွင့်နေပါတယ်…'),280);
+ let notice='',files={};
+ try{
+  const local=localDraft(),disk=await readDraft().catch(()=>({})),stored=disk.state?.data;
+  const newer=!local||(stored?.resume?.saved||0)>(local.resume?.saved||0);
+  const current=newer?stored:local;
+  if(!current)return;
+  const p=cleanProject(current),v=current.resume||{};
+  // Tap timing may still be incomplete, so preserve the user's row order.
+  if(Number.isInteger(v.tap)&&v.tap>=0)p.lyrics=current.lyrics.map(({start,end,text})=>({start,end,text}));
+  for(const k of assetKeys){
+   if(!v.assets?.[k])continue;
+   try{
+    if(v.assets[k]!==disk.ids?.[k]||!disk[k])throw Error();
+    files[k]=await readMedia(k,disk[k],true);
+    files[k].draftID=v.assets[k]
+   }catch{notice='မီဒီယာဖိုင်အချို့ ပြန်ဖွင့်မရပါ။ လိုတဲ့ဖိုင်ကို ပြန်ရွေးပေးပါ။'}
+  }
+  if(!current.resume&&(p.style.background===4||p.style.font==='Custom'))notice='ပရောဂျက်အဟောင်းထဲက ပုံနဲ့ ဖောင့်ကို ပြန်ရွေးပေးပါ။';
+  restore(p,files);
+  // A reload can commit the synchronous playhead just after the last database write.
+  const projectOnly=({resume,...fields})=>JSON.stringify(fields);
+  if(stored?.resume&&(stored.resume.saved===v.saved||projectOnly(stored)===projectOnly(current))){
+   past=disk.state.past||[];future=disk.state.future||[];historyUI()
+  }
+  if(current.resume){
+   await document.fonts.ready;
+   applyView(v)
+  }
+ }catch{
+  if(files.image&&files.image!==media.image)URL.revokeObjectURL(files.image.url);
+  notice='သိမ်းထားတဲ့ ပရောဂျက် ဖွင့်မရပါ။ .lyric ဖိုင်ရှိရင် ပြန်ဖွင့်နိုင်ပါတယ်။'
+ }finally{
+  clearTimeout(wait);note.hidden=true;resuming=false;
+  baseline=JSON.stringify({...project,resume:viewState()});
+  $('studio').inert=false;$('studio').removeAttribute('aria-busy');
+  if(notice)toast(notice)
+ }
+}
 function remember(key=''){
  const curr=snapshot();if(last===curr)return;
  if(!key||key!==group||Date.now()-savedAt>750){past.push(last);if(past.length>65)past.shift()}
- last=curr;group=key;savedAt=Date.now();future=[];historyUI();clearTimeout(timer);timer=setTimeout(stash,350);
+ last=curr;group=key;savedAt=Date.now();future=[];historyUI();scheduleDraft();
 }
 function step(from,to){if(!from.length||locked)return;pause();stopTap();to.push(last);last=from.pop();project=JSON.parse(last);group='';refresh();stash()}
 on('undo',()=>step(past,future));on('redo',()=>step(future,past));
@@ -590,7 +732,7 @@ function section(which){
  }
  all('#mobileNav button').forEach(b=>b.classList.toggle('sel',b.dataset.side===which))
 }
-all('button[data-side]').forEach(b=>b.onclick=()=>section(b.dataset.side));
+all('button[data-side]').forEach(b=>b.onclick=()=>{section(b.dataset.side);scheduleDraft()});
 function stopSource(){if(source){source.onended=null;try{source.stop()}catch{}source.disconnect();source=null}}
 function clock(){return track?ctx.currentTime:performance.now()/1000}
 function now(){return playing?clamp(origin+(clock()-started)*speed,0,dur()):pos}
@@ -599,20 +741,20 @@ function startClock(){
  if(track){source=ctx.createBufferSource();source.buffer=track;source.playbackRate.value=speed;source.connect(ctx.destination);source.start(0,pos);source.onended=()=>{if(playing){pause();jump(dur())}}}
 }
 function playIcon(){for(let k of ['play','bigPlay']){$(k).innerHTML=icon(playing?'pause':'play');$(k).title=playing?'ရပ်မယ် (Space)':'ဖွင့်မယ် (Space)';$(k).setAttribute('aria-label',$(k).title)}}
-function pause(){if(!playing)return;pos=now();playing=false;stopSource();cancelAnimationFrame(raf);playIcon();paint()}
+function pause(){if(!playing)return;pos=now();playing=false;stopSource();cancelAnimationFrame(raf);playIcon();paint();scheduleDraft()}
 async function toggle(){
  if(locked)return;if(playing){pause();return}
  try{if(track)await ctx.resume();if(playing||locked)return;
  if(pos>=dur()-.005)pos=0;playing=true;startClock();playIcon();tick()}catch(e){pause();toast('အသံဖွင့်မရပါ။ သီချင်းဖိုင် ပြန်ရွေးပေးပါ။')}
 }
 function tick(){if(!playing)return;pos=now();if(pos>=dur()){pause();return}paint();raf=requestAnimationFrame(tick)}
-function jump(v){pos=clamp(v,0,dur());if(playing){if(pos>=dur()){playing=false;stopSource();cancelAnimationFrame(raf);playIcon()}else startClock()}paint(true)}
+function jump(v){pos=clamp(v,0,dur());if(playing){if(pos>=dur()){playing=false;stopSource();cancelAnimationFrame(raf);playIcon()}else startClock()}paint(true);scheduleDraft()}
 on('play',toggle);on('bigPlay',toggle);on('back',()=>jump(now()-5));on('next',()=>jump(now()+5));
-$('rate').onchange=()=>{pos=now();speed=+$('rate').value;if(playing)startClock()};
+$('rate').onchange=()=>{pos=now();speed=+$('rate').value;if(playing)startClock();scheduleDraft()};
 function full(){const flag=$('stage').classList.toggle('large');$('expand').innerHTML=icon(flag?'shrink':'expand');$('expand').title=flag?'ပြန်ချုံ့ရန် (Esc)':'မျက်နှာပြင်အပြည့် (F)';canvas.width=flag?1080:720;canvas.height=flag?1920:1280;paint(true)}
 on('expand',full);
 window.addEventListener('keydown',e=>{
- if(modal.open||e.isComposing||e.target.matches('input:not([type=range]),textarea,select,[contenteditable]'))return;
+ if(resuming||leaving||modal.open||e.isComposing||e.target.matches('input:not([type=range]),textarea,select,[contenteditable]'))return;
  if(e.target.matches('input[type=range]')&&e.code!=='Space')return;
  if(e.ctrlKey||e.metaKey){
   let k=e.key.toLowerCase();if(['z','y','s'].includes(k)){e.preventDefault();if(k==='s')saveProject();else $(k==='y'||e.shiftKey?'redo':'undo').click()}return
@@ -839,7 +981,7 @@ function timeline(){
 }
 function zoomTo(x){
  const v=$('viewport');$('zoom').value=x;rangeProgress($('zoom'));$('timeline').style.width=100*+$('zoom').value+'%';ruler();
- v.scrollLeft=pos/dur()*v.scrollWidth-v.clientWidth*.4
+ v.scrollLeft=pos/dur()*v.scrollWidth-v.clientWidth*.4;scheduleDraft()
 }
 $('zoom').oninput=e=>zoomTo(+e.target.value);on('less',()=>zoomTo(+$('zoom').value-1));on('more',()=>zoomTo(+$('zoom').value+1));
 $('seek').oninput=e=>jump(+e.target.value);
@@ -937,19 +1079,20 @@ function download(blob,name){
 }
 function base(){return (project.name.trim()||'Lyric Story').replace(/[\\/:*?"<>|\u0000-\u001F]/g,'_').slice(0,68)}
 function fail(str){throw new Error(str)}
+let pendingRead;
 function bindFile(button,input,handle){
  const el=$(input),target=$(button);
- const open=async file=>{if(!file||locked||working)return;
- try{working++;await handle(file)}catch(e){toast(e.message||'ဖိုင်ဖတ်လို့မရပါ။')}finally{working--}};
+ const open=async file=>{if(!file||locked||working||resuming||leaving)return;
+ try{working++;pendingRead=Promise.resolve(handle(file));await pendingRead}catch(e){toast(e.message||'ဖိုင်ဖတ်လို့မရပါ။')}finally{working--}};
  if(button!==input)on(button,()=>el.click());el.onchange=()=>{open(el.files[0]);el.value=''};
  target.ondragover=e=>{e.preventDefault();target.classList.add('drag')};target.ondragleave=()=>target.classList.remove('drag');
  target.ondrop=e=>{e.stopPropagation();e.preventDefault();target.classList.remove('drag');open(e.dataTransfer.files[0])};return open
 }
 function audioContext(){if(!ctx){const Audio=window.AudioContext||window.webkitAudioContext;ctx=new Audio({sampleRate:48000})}return ctx}
-async function readMedia(key,file){
+async function readMedia(key,file,quiet=false){
  if(!file||!file.size)fail('ဖိုင်ထဲမှာ အချက်အလက်မရှိပါ။');
  if(key==='audio'){
-  toast('သီချင်းဖိုင်ကို ဖတ်နေပါတယ်…');
+  if(!quiet)toast('သီချင်းဖိုင်ကို ဖတ်နေပါတယ်…');
   try{
    const audio=audioContext(),buffer=await audio.decodeAudioData(await file.arrayBuffer());
    if(!buffer.duration)throw Error();return {file,buffer}
@@ -979,7 +1122,10 @@ function install(key,item){
   $('customOption')?.remove();customFace=item?.face||null;
   if(customFace){document.fonts.add(customFace);const opt=new Option(item.file.name,'Custom');opt.id='customOption';$('font').add(opt)}
  }
- if(item)media[key]=item;else delete media[key];metricsKey='';backgroundKey=''
+ if(item){
+  media[key]=item;assetIDs[key]=item.draftID||crypto.randomUUID?.()||Date.now()+'-'+Math.random()
+ }else{delete media[key];delete assetIDs[key]}
+ metricsKey='';backgroundKey=''
 }
 async function addFile(key,file){
  const data=await readMedia(key,file);
@@ -988,12 +1134,12 @@ async function addFile(key,file){
  if(key==='audio'){stopTap();pos=0;list()}
  if(key==='image'){Object.assign(project.style,{background:4,scale:100,panX:50,panY:50});gallery()}
  if(key==='font')project.style.font='Custom';
- styleUI();remember();toast('ထည့်ပြီးပါပြီ · '+file.name)
+ styleUI();remember();stash();toast('ထည့်ပြီးပါပြီ · '+file.name)
 }
 const addAudio=bindFile('dropAudio','audioInput',file=>addFile('audio',file));
 const addImg=bindFile('dropImage','bgInput',file=>addFile('image',file));
 const addFont=bindFile('dropFont','fontInput',file=>addFile('font',file));
-on('removeAudio',()=>{install('audio',null);stopTap();list()});
+on('removeAudio',()=>{install('audio',null);stopTap();list();stash()});
 on('noAudio',()=>$('audioInput').click());
 window.addEventListener('dragover',e=>e.preventDefault());
 window.addEventListener('drop',e=>{
@@ -1086,7 +1232,7 @@ function saveProject(){
 function restore(p,files={}){
  pause();stopTap();for(const k of ['audio','image','font'])install(k,files[k]||null);
  project=p;if(!media.image&&project.style.background===4)project.style.background=0;if(!customFace&&project.style.font==='Custom')project.style.font='WaTokeLay';
- past=[];future=[];last=snapshot();pos=0;group='';speed=1;$('rate').value=1;refresh();zoomTo(1);stash();$('cues').scrollTop=0;if(!track&&p.lyrics.length)goCue(0,false)
+ past=[];future=[];last=snapshot();pos=0;group='';speed=1;$('rate').value=1;refresh();zoomTo(1);$('cues').scrollTop=0;if(!track&&p.lyrics.length)goCue(0,false);if(!resuming)stash()
 }
 async function loadProject(f){
  let files={},obj;
@@ -1108,11 +1254,11 @@ async function loadProject(f){
 }
 const openProject=bindFile('projectInput','projectInput',loadProject);
 function projectMenu(){
- pause();let draft=null;try{draft=JSON.parse(localStorage.getItem(draftKey))}catch{}
- show('ပရောဂျက်','<label>ပရောဂျက်အမည်<input type="text" id="rename" maxlength="72"></label><div class="menu"><button id="saveProject" class="primary"><i data-icon="export"></i>မီဒီယာဖိုင်တွေနဲ့အတူ သိမ်းမယ် (.lyric)</button><button id="loadProject" class="soft"><i data-icon="folder"></i>ပရောဂျက် ဖွင့်မယ်</button>'+(draft?'<button class="soft" id="restore"><i data-icon="reset"></i>နောက်ဆုံးသိမ်းထားတဲ့ စာသားနဲ့ စတိုင်</button>':'')+'<button id="new" class="soft"><i data-icon="plus"></i>အလွတ်ကနေ စမယ်</button><button id="example" class="soft"><i data-icon="music"></i>မူရင်းစာသား ၂၁ ပိုဒ် ပြန်သုံးမယ်</button></div><small>ပြင်ထားတဲ့ စာသားနဲ့ စတိုင်ကို ဒီဘရောက်ဇာမှာ ယာယီမှတ်ထားပေးပါတယ်။ မီဒီယာပါ ပြန်ဖွင့်ဖို့ .lyric ဖိုင် သိမ်းထားပါ။</small><button class="link" id="manual">အသုံးပြုနည်း</button>');
+ pause();const draft=localDraft()
+ show('ပရောဂျက်','<label>ပရောဂျက်အမည်<input type="text" id="rename" maxlength="72"></label><div class="menu"><button id="saveProject" class="primary"><i data-icon="export"></i>မီဒီယာဖိုင်တွေနဲ့အတူ သိမ်းမယ် (.lyric)</button><button id="loadProject" class="soft"><i data-icon="folder"></i>ပရောဂျက် ဖွင့်မယ်</button>'+(draft?'<button class="soft" id="restore"><i data-icon="reset"></i>နောက်ဆုံးသိမ်းထားတဲ့ ပရောဂျက် ပြန်ဖွင့်မယ်</button>':'')+'<button id="new" class="soft"><i data-icon="plus"></i>အလွတ်ကနေ စမယ်</button><button id="example" class="soft"><i data-icon="music"></i>မူရင်းစာသား ၂၁ ပိုဒ် ပြန်သုံးမယ်</button></div><small>ဒီဘရောက်ဇာမှာ နောက်ဆုံးပရောဂျက်တစ်ခုကို မီဒီယာနဲ့အတူ အလိုအလျောက် သိမ်းပါတယ်။ အသစ်စရင် အဟောင်းကို အစားထိုးပါမယ်။ တခြားစက်မှာ ဆက်လုပ်ဖို့ .lyric ဖိုင် သိမ်းထားပါ။</small><button class="link" id="manual">အသုံးပြုနည်း</button>');
  $('rename').value=project.name;$('rename').oninput=()=>{$('projectName').value=$('rename').value;project.name=$('rename').value;remember('name')};
  on('saveProject',saveProject);on('loadProject',()=>$('projectInput').click());
- if(draft)on('restore',()=>{try{let d=cleanProject(draft);dismiss();restore(d)}catch{toast('ယာယီဖိုင် ဖတ်မရပါ။')}});
+ if(draft)on('restore',()=>{dismiss();resumeDraft()});
  on('manual',help);
  const reset=blank=>{
   show('လက်ရှိပရောဂျက်ကို အစားထိုးမှာလား။','<p>ပြင်ထားတာတွေ မပျောက်အောင် အရင်သိမ်းထားနိုင်ပါတယ်။</p><button class="soft" id="backup">လက်ရှိဖိုင်ကို အရင်သိမ်းမယ်</button><button class="primary" id="replace">အစားထိုးမယ်</button>');
@@ -1404,7 +1550,33 @@ $('projectName').oninput=e=>{project.name=e.target.value;remember('name')};
 $('projectName').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 refresh();playIcon();rangeProgress($('zoom'));
 Promise.allSettled([...images.map(im=>im.decode()),...['WaTokeLay','MyanmarUI','MyanmarSerif'].map(f=>document.fonts.load('94px '+f,'အချစ်'))]).then(()=>{backgroundKey=metricsKey='';paint(true)});
-window.addEventListener('pagehide',()=>{if(playing)pause();if(timer)stash()});
+const homeLink=document.querySelector('.mmvs-home');
+homeLink.addEventListener('click',async e=>{
+ if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();
+ if(resuming||leaving||locked)return;
+ leaving=true;pause();
+ $('studio').inert=true;
+ const wait=setTimeout(()=>toast('ပရောဂျက် သိမ်းနေပါတယ်…'),250);
+ try{
+  if(working)await pendingRead.catch(()=>{});
+  if(await stash()){location.assign(homeLink.href);return}
+  leaving=false;
+  show('ပရောဂျက် အပြည့်အစုံ သိမ်းမရပါ။','<p>မထွက်ခင် မီဒီယာနဲ့အတူ .lyric ဖိုင် သိမ်းထားပါ။</p><button class="primary" id="saveCopy">.lyric ဖိုင် သိမ်းမယ်</button><button class="soft" id="leaveNow">Home ကို ဆက်သွားမယ်</button>');
+  on('saveCopy',saveProject);on('leaveNow',()=>location.assign(homeLink.href))
+ }finally{clearTimeout(wait);$('studio').inert=false}
+});
+window.addEventListener('pagehide',()=>{
+ if(resuming||leaving)return;
+ pause();stash()
+});
+window.addEventListener('pageshow',e=>{
+ if(e.persisted){leaving=false;resumeDraft()}
+});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&!resuming&&!leaving)stash()
+});
+resumeDraft();
 
 </script>
 </body></html>
