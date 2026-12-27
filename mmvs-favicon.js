@@ -2,11 +2,15 @@
 // that only show the first frame of animated SVG or GIF favicons.
 (() => {
   "use strict";
-  const link = document.getElementById("appFavicon");
-  if (!link) return;
-  const studio = link.dataset.logo === "studio";
+  // Leave the permanent site icon in the document. Only animate a separate tab icon.
+  const source = document.currentScript?.dataset.logo || document.getElementById("appFavicon")?.dataset.logo;
+  if (!source) return;
+  const studio = source === "studio";
+  const link = document.createElement("link");
+  link.rel = "icon";
+  link.type = "image/png";
+  link.sizes = "32x32";
   const quiet = matchMedia("(prefers-reduced-motion: reduce)");
-  const still = link.href;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 32;
   const c = canvas.getContext("2d");
@@ -89,16 +93,13 @@
   function sync() {
     if (quiet.matches || document.hidden) {
       stop();
-      if (quiet.matches) {
-        link.type="image/svg+xml";
-        link.href=still;
-      }
+      if (quiet.matches) link.remove();
       return;
     }
     if (timer!==undefined) return;
     for (let i=frames.length;i<count;i++) frames.push(draw(i));
-    link.type="image/png";
     tick();
+    if (!link.isConnected) document.head.appendChild(link);
     timer=setInterval(tick,studio ? 100 : 115);
   }
   document.addEventListener("visibilitychange",sync);

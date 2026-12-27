@@ -7,15 +7,46 @@
 <link rel="apple-touch-icon" href="/mmvs-192.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>MM Video Saver</title>
+  <title>MM Video Saver | Video Downloader &amp; Lyric Studio</title>
+  <meta name="description" content="MM Video Saver နဲ့ ဗီဒီယိုနဲ့ သီချင်းတွေကို Telegram မှာ သိမ်းပါ။ သီချင်းရှာပြီး Lyric Studio မှာ စာသားဗီဒီယို ဖန်တီးနိုင်သလို ရုပ်ရှင်စာတန်းလည်း ထိုးနိုင်ပါတယ်။">
+  <meta name="application-name" content="MM Video Saver">
+  <link rel="canonical" href="https://mmvideosaver.online/">
+  <link rel="icon" type="image/png" sizes="100x100" href="https://mmvideosaver.online/mmvs-logo.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MM Video Saver">
+  <meta property="og:title" content="MM Video Saver | Video Downloader &amp; Lyric Studio">
+  <meta property="og:description" content="MM Video Saver နဲ့ ဗီဒီယိုနဲ့ သီချင်းတွေကို Telegram မှာ သိမ်းပါ။ သီချင်းရှာပြီး Lyric Studio မှာ စာသားဗီဒီယို ဖန်တီးနိုင်သလို ရုပ်ရှင်စာတန်းလည်း ထိုးနိုင်ပါတယ်။">
+  <meta property="og:url" content="https://mmvideosaver.online/">
+  <meta property="og:image" content="https://mmvideosaver.online/mmvs-logo.png">
+  <meta property="og:image:alt" content="MM Video Saver">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://mmvideosaver.online/#website",
+  "url": "https://mmvideosaver.online/",
+  "name": "MM Video Saver",
+  "inLanguage": [
+    "my",
+    "en"
+  ],
+  "description": "MM Video Saver နဲ့ ဗီဒီယိုနဲ့ သီချင်းတွေကို Telegram မှာ သိမ်းပါ။ သီချင်းရှာပြီး Lyric Studio မှာ စာသားဗီဒီယို ဖန်တီးနိုင်သလို ရုပ်ရှင်စာတန်းလည်း ထိုးနိုင်ပါတယ်။",
+  "alternateName": "MMVS",
+  "image": {
+    "@type": "ImageObject",
+    "url": "https://mmvideosaver.online/mmvs-logo.png",
+    "width": 100,
+    "height": 100
+  }
+}
+  </script>
+  <script defer src="/mmvs-favicon.js" data-logo="saver"></script>
   <meta name="theme-color" content="#040814" />
   <meta name="author" content="Ye Min Phoye" />
   <meta name="copyright" content="© 2026 Ye Min Phoye. All Rights Reserved." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&display=swap" />
-  <link id="appFavicon" rel="icon" type="image/svg+xml" data-logo="saver" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%236aefda%22%2F%3E%3Cpath%20d%3D%22M16%206v13m-6-6%206%206%206-6M8%2025h16%22%20fill%3D%22none%22%20stroke%3D%22%23092c3c%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
-  <script defer src="/mmvs-favicon.js"></script>
   <script>
     // Start the SDK in parallel. A slow telegram.org must not stop parsing the page.
     const mmLaunch=(()=>{
@@ -330,6 +361,7 @@
     }
 
     .brand-title {
+      margin: 0;
       font-size: 15.5px;
       font-weight: 700;
       letter-spacing: -0.02em;
@@ -3599,7 +3631,7 @@
     html.light .mm-home {background:linear-gradient(116deg,#e5f9f5,#f0f4ff 50%,#e9e7fc)}
     .mm-lead {display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:16px}
     .mm-art {flex:none;display:block;width:40%;max-width:335px;pointer-events:none;overflow:visible}
-    .mm-titles h1 {font-size:clamp(28px,4vw,39px);line-height:1.62;letter-spacing:-.3px;font-weight:750;margin:0}
+    .mm-titles h2 {font-size:clamp(28px,4vw,39px);line-height:1.62;letter-spacing:-.3px;font-weight:750;margin:0}
     .mm-titles em {color:var(--accent);font-style:normal}
     .mm-titles p {margin:9px 0 0;font-size:15px;line-height:1.85;color:var(--text-2)}
     #mainApp .input-card {border-radius:16px;gap:10px;padding:7px 8px 7px 16px;min-height:62px;box-shadow:none;background:var(--mm-field);border:1px solid var(--border-strong)}
@@ -3617,14 +3649,15 @@
     #webModeBanner {margin:10px 0 0;border:none;box-shadow:none;background:none;padding:0 3px;line-height:1.9;color:var(--text-2);font-size:13px;gap:10px}
     .web-banner-dot {background:var(--accent);box-shadow:none}
     #webBannerCloseBtn {width:37px!important;height:37px!important;border:none;background:none;box-shadow:none}
+    .mm-jump a {text-decoration:none;color:inherit;font:inherit;min-width:0}
     .mm-jump {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0 12px}
-    .mm-jump button {display:grid;grid-template-columns:auto 1fr;gap:1px 14px;text-align:left;background:var(--glass-bg-soft);border:1px solid var(--border);padding:17px;border-radius:18px;cursor:pointer;align-items:center;transition:border-color .15s}
-    .mm-jump button:hover {border-color:var(--accent)}
-    .mm-jump button span {display:grid;place-items:center;grid-row:span 2;width:43px;height:43px;border-radius:14px;color:var(--accent);background:#55debb1c}
-    .mm-jump button:nth-child(2) span {background:#9f77ec23;color:#bb9bff}
-    .mm-jump button:nth-child(3) span {background:#fb839e20;color:#ff9cac}
-    html.light .mm-jump button:nth-child(2) span {color:#6448b1}
-    html.light .mm-jump button:nth-child(3) span {color:#c53e63}
+    .mm-jump :is(button,a) {display:grid;grid-template-columns:auto 1fr;gap:1px 14px;text-align:left;background:var(--glass-bg-soft);border:1px solid var(--border);padding:17px;border-radius:18px;cursor:pointer;align-items:center;transition:border-color .15s}
+    .mm-jump :is(button,a):hover {border-color:var(--accent)}
+    .mm-jump :is(button,a) span {display:grid;place-items:center;grid-row:span 2;width:43px;height:43px;border-radius:14px;color:var(--accent);background:#55debb1c}
+    .mm-jump :is(button,a):nth-child(2) span {background:#9f77ec23;color:#bb9bff}
+    .mm-jump :is(button,a):nth-child(3) span {background:#fb839e20;color:#ff9cac}
+    html.light .mm-jump :is(button,a):nth-child(2) span {color:#6448b1}
+    html.light .mm-jump :is(button,a):nth-child(3) span {color:#c53e63}
     .mm-jump svg {width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     .mm-jump b {font-size:15px;line-height:1.9;font-weight:650}
     .mm-jump small {color:var(--text-3);font-size:12.5px}
@@ -3652,7 +3685,7 @@
       .mm-home {border-radius:22px;padding:18px 14px}
       .mm-lead {position:relative;display:block;min-height:0;margin:1px 0 14px}
       .mm-art {position:absolute;right:-6px;top:0;width:45%;max-height:110px}
-      .mm-titles h1 {font-size:clamp(20px,5.9vw,29px);line-height:1.78}
+      .mm-titles h2 {font-size:clamp(20px,5.9vw,29px);line-height:1.78}
       .mm-titles p {font-size:13px;line-height:2;margin-top:12px}
       #mainApp .input-card {padding:5px 5px 5px 10px;gap:6px;min-height:55px;border-radius:14px}
       #mainApp .input-card:has(.icon-btn:not(.hidden)) .input-icon {display:none}
@@ -3662,8 +3695,8 @@
 
       #webModeBanner {font-size:12px;margin-top:6px;gap:7px}
       .mm-jump {gap:8px;margin:14px 0 10px}
-      .mm-jump button {display:flex;flex-direction:column;text-align:center;gap:2px;justify-content:flex-start;padding:13px 2px;border-radius:16px}
-      .mm-jump button span {width:37px;height:37px;margin-bottom:4px;border-radius:12px}
+      .mm-jump :is(button,a) {display:flex;flex-direction:column;text-align:center;gap:2px;justify-content:flex-start;padding:13px 2px;border-radius:16px}
+      .mm-jump :is(button,a) span {width:37px;height:37px;margin-bottom:4px;border-radius:12px}
       .mm-jump svg {width:20px;height:20px}
       .mm-jump b {font-size:13px}
       .mm-jump small {font-size:11.5px}
@@ -3737,7 +3770,7 @@
     .mm-current {position:absolute;inset:0;opacity:.52;pointer-events:none}
     html.light .mm-current {opacity:.34}
     html #mainApp .mm-home,
-    html body .mm-jump button,
+    html body .mm-jump :is(button,a),
     #mainApp #webThemeBtn,#mainApp #webTgTopBtn,
     #mainApp .user-pill {
       background:var(--mm-glaze),var(--mm-veil);
@@ -3752,7 +3785,7 @@
         var(--mm-glaze),var(--mm-veil);
       box-shadow:var(--mm-depth),0 18px 52px #03082817;
     }
-    .mm-home::before,.mm-jump button::before {
+    .mm-home::before,.mm-jump :is(button,a)::before {
       content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
       background:radial-gradient(90% 25% at 40% -13%,#ffffff21,transparent 84%),
                  linear-gradient(132deg,#ffffff0d,transparent 22%,transparent 78%,#ebfaff07);
@@ -3778,16 +3811,16 @@
       box-shadow:inset 0 1px 2px #aefff7b0,0 3px 8px #00756920;
     }
     #mainApp .mm-art {filter:drop-shadow(0 10px 12px #070c281e)}
-    .mm-jump button {position:relative;isolation:isolate;overflow:hidden}
-    .mm-jump button span {border:1px solid #aefff923;box-shadow:inset 0 1px 0 #ffffff3d,inset 0 -1px 1px #e3ffff11}
-    .mm-jump button:nth-child(2) span {border-color:#d0b0ff36}
-    .mm-jump button:nth-child(3) span {border-color:#ffbfcd2a}
-    html.light .mm-jump button span {border-color:#ffffffbd}
-    #mainApp .mm-jump button:active {transform:scale(.98)}
+    .mm-jump :is(button,a) {position:relative;isolation:isolate;overflow:hidden}
+    .mm-jump :is(button,a) span {border:1px solid #aefff923;box-shadow:inset 0 1px 0 #ffffff3d,inset 0 -1px 1px #e3ffff11}
+    .mm-jump :is(button,a):nth-child(2) span {border-color:#d0b0ff36}
+    .mm-jump :is(button,a):nth-child(3) span {border-color:#ffbfcd2a}
+    html.light .mm-jump :is(button,a) span {border-color:#ffffffbd}
+    #mainApp .mm-jump :is(button,a):active {transform:scale(.98)}
     @media(hover:hover) and (pointer:fine) {
-      #mainApp .mm-jump button:hover {border-color:var(--accent);background:var(--mm-glaze),linear-gradient(var(--mm-reflect),var(--mm-reflect)),var(--mm-veil)}
-      .mm-jump button::before {transition:transform .4s ease}
-      .mm-jump button:hover::before {transform:translateX(10%)}
+      #mainApp .mm-jump :is(button,a):hover {border-color:var(--accent);background:var(--mm-glaze),linear-gradient(var(--mm-reflect),var(--mm-reflect)),var(--mm-veil)}
+      .mm-jump :is(button,a)::before {transition:transform .4s ease}
+      .mm-jump :is(button,a):hover::before {transform:translateX(10%)}
     }
     #mainApp .top-nav-inner,html #bottomNav .bottom-nav-inner {
       background:var(--mm-glaze),var(--mm-dock);
@@ -3807,7 +3840,7 @@
     #view-save:has(#previewCard:not(.hidden),#playlistPickerCard:not(.hidden)) .mm-home::before,
     #view-save:has(#previewCard:not(.hidden),#playlistPickerCard:not(.hidden)) .mm-home::after {display:none}
     @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-      #mainApp .mm-home, #mainApp .mm-jump button {
+      #mainApp .mm-home, #mainApp .mm-jump :is(button,a) {
         -webkit-backdrop-filter:blur(17px) saturate(128%);backdrop-filter:blur(17px) saturate(128%);
       }
       #mainApp .top-nav-inner,html #bottomNav .bottom-nav-inner {
@@ -3889,7 +3922,7 @@
         -webkit-backdrop-filter:blur(var(--mm-blur-body,17px)) saturate(128%);
         backdrop-filter:blur(var(--mm-blur-body,17px)) saturate(128%);
       }
-      #mainApp .mm-jump button {
+      #mainApp .mm-jump :is(button,a) {
         -webkit-backdrop-filter:blur(var(--mm-blur-small,17px)) saturate(128%);
         backdrop-filter:blur(var(--mm-blur-small,17px)) saturate(128%);
       }
@@ -3922,9 +3955,9 @@
       .credit-sig::after {display:none}
     }
     @media(prefers-reduced-transparency:reduce),(forced-colors:active) {
-      .mm-current,.mm-home::before,.mm-home::after,.mm-jump button::before {display:none}
+      .mm-current,.mm-home::before,.mm-home::after,.mm-jump :is(button,a)::before {display:none}
       html body #liquidBg {background:var(--bg)}
-      html #mainApp .mm-home,html #mainApp .mm-jump button,#mainApp .top-nav-inner,html #bottomNav .bottom-nav-inner {
+      html #mainApp .mm-home,html #mainApp .mm-jump :is(button,a),#mainApp .top-nav-inner,html #bottomNav .bottom-nav-inner {
         -webkit-backdrop-filter:none;backdrop-filter:none;background:var(--mm-panel);border-color:var(--border-strong);
       }
     }
@@ -4089,8 +4122,8 @@ html[lang=my] .history-toggle{line-height:1.6}
 @media(max-width:460px){#webTgTopBtn span{display:none}#webTgTopBtn{padding:0;width:38px;justify-content:center}.topbar-right{gap:5px}}
 @media(max-width:365px){.topbar .brand-sub{font-size:9.5px}.topbar .brand-title{font-size:13px}.topbar .brand{gap:6px}.topbar{gap:4px}}
 @media(max-width:410px){.topbar .mm-language{width:33px;padding:0}.topbar .mm-language:after{display:none}}
-html[lang=en] .mm-titles h1{line-height:1.25;margin-bottom:10px}
-html[lang=en] .mm-titles h1 em{font-weight:760}
+html[lang=en] .mm-titles h2{line-height:1.25;margin-bottom:10px}
+html[lang=en] .mm-titles h2 em{font-weight:760}
 html[lang=en] .mm-jump b{line-height:1.5}
 @media(max-width:400px){html[lang=en] .mm-titles p{max-width:63%;font-size:12px}}
 </style>
@@ -4146,6 +4179,13 @@ html[lang=en] .mm-jump b{line-height:1.5}
 </style>
 </head>
 <body>
+  <noscript>
+    <section class="app-shell">
+      <h1>MM Video Saver</h1>
+      <p>ဗီဒီယိုနဲ့ သီချင်း သိမ်းဖို့၊ သီချင်းရှာဖို့နဲ့ Lyric Studio သုံးဖို့ JavaScript ကို ဖွင့်ပေးပါ။</p>
+      <a href="https://t.me/mm_videosaver_bot">MM Video Saver · Telegram Bot</a>
+    </section>
+  </noscript>
   <div id="liquidBg" class="liquid-bg" aria-hidden="true">
     <svg class="mm-current" width="100%" height="100%" viewBox="0 0 1500 1000" preserveAspectRatio="none" focusable="false">
       <defs>
@@ -4237,7 +4277,7 @@ html[lang=en] .mm-jump b{line-height:1.5}
           </svg>
         </div>
         <div>
-          <div class="brand-title">MM Video Saver</div>
+          <h1 class="brand-title" translate="no">MM Video Saver</h1>
           <div class="brand-sub">mmvideosaver.online</div>
         </div>
       </div>
@@ -4321,7 +4361,7 @@ html[lang=en] .mm-jump b{line-height:1.5}
       <div class="mm-home">
         <div class="mm-lead">
           <div class="mm-titles">
-            <h1 translate="no"><span id="mmHeadline">ဗီဒီယိုနဲ့ သီချင်း</span><br><em id="mmHeadlineEnd">သိမ်းမယ်</em></h1>
+            <h2 translate="no"><span id="mmHeadline">ဗီဒီယိုနဲ့ သီချင်း</span><br><em id="mmHeadlineEnd">သိမ်းမယ်</em></h2>
             <p>လင့်ခ်ထည့်ပြီး ဖိုင်အမျိုးအစား ရွေးပါ။</p>
           </div>
           <svg viewBox="0 0 330 202" class="mm-art" aria-hidden="true">
@@ -4637,15 +4677,20 @@ html[lang=en] .mm-jump b{line-height:1.5}
           <span><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg></span>
           <b>သီချင်းရှာ</b><small>Search</small>
         </button>
-        <button type="button" data-jump="video">
+        <a href="/lyrics-studio">
           <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="4"/><path d="m10 8 5.5 4-5.5 4Z" fill="currentColor" stroke="none"/></svg></span>
           <b>စာသားဗီဒီယို</b><small>Lyric Studio</small>
-        </button>
+        </a>
         <button type="button" data-jump="library">
           <span><svg viewBox="0 0 24 24"><path d="M12 20S2 14 2 8c0-5 7-7 10-2 3-5 10-3 10 2 0 6-10 12-10 12Z"/></svg></span>
           <b>သိမ်းထားတာ</b><small>Library</small>
         </button>
       </div>
+      <details class="mm-tip">
+        <summary>MM Video Saver ကို ဘယ်လိုသုံးမလဲ</summary>
+        <p>ဗီဒီယိုလင့်ခ်ကို ကူးထည့်ပြီး MP4 ဒါမှမဟုတ် MP3 ရွေးပါ။ Telegram နဲ့ ချိတ်ထားရင် Bot က ဖိုင်ကို Chat ထဲ ပို့ပေးမယ်။</p>
+        <p>Lyric Studio မှာ သီချင်းနဲ့ စာသားကို ထည့်ပြီး အချိန်ညှိပါ။ ရုပ်ရှင်စာတန်းထိုးဖို့ ရုပ်ရှင်ဖိုင်နဲ့ SRT ဖိုင်ကို တွဲထည့်နိုင်ပါတယ်။</p>
+      </details>
       <details class="mm-tip">
         <summary>Telegram မှာ ဖိုင်ပြင်ချင်ရင်</summary>
         <p>Bot ရဲ့ Chat ထဲကို ဗီဒီယို ဒါမှမဟုတ် အသံဖိုင် ပို့ပါ။ အပိုင်းဖြတ်တာ၊ MP3 ပြောင်းတာ၊ Karaoke နဲ့ အသံပြင်တာတွေ ရွေးနိုင်ပါတယ်။</p>
@@ -5570,6 +5615,9 @@ const mmLocale=(()=>{
   ["သီချင်းရှာ","Find music"],
   ["စာသားဗီဒီယို","Lyric videos"],
   ["သိမ်းထားတာ","Saved tracks"],
+  ["MM Video Saver ကို ဘယ်လိုသုံးမလဲ", "How do I use MM Video Saver?"],
+  ["ဗီဒီယိုလင့်ခ်ကို ကူးထည့်ပြီး MP4 ဒါမှမဟုတ် MP3 ရွေးပါ။ Telegram နဲ့ ချိတ်ထားရင် Bot က ဖိုင်ကို Chat ထဲ ပို့ပေးမယ်။", "Paste a video link and choose MP4 or MP3. Once you connect Telegram, the bot sends the file to your chat."],
+  ["Lyric Studio မှာ သီချင်းနဲ့ စာသားကို ထည့်ပြီး အချိန်ညှိပါ။ ရုပ်ရှင်စာတန်းထိုးဖို့ ရုပ်ရှင်ဖိုင်နဲ့ SRT ဖိုင်ကို တွဲထည့်နိုင်ပါတယ်။", "In Lyric Studio, add a song and its lyrics to adjust the timing. To subtitle a movie, load the video and import an SRT file."],
   ["Telegram မှာ ဖိုင်ပြင်ချင်ရင်","Edit files in Telegram"],
   ["Bot ရဲ့ Chat ထဲကို ဗီဒီယို ဒါမှမဟုတ် အသံဖိုင် ပို့ပါ။ အပိုင်းဖြတ်တာ၊ MP3 ပြောင်းတာ၊ Karaoke နဲ့ အသံပြင်တာတွေ ရွေးနိုင်ပါတယ်။","Send the bot a video or audio file to trim it, convert it to MP3, make karaoke tracks or adjust the audio."],
   ["သီချင်းရှာမယ်","Search music"],
@@ -13986,7 +14034,7 @@ const mmLabel=mmLocale.label;
       function bindGlassLight() {
         if (!window.PointerEvent || !window.matchMedia) return;
         const quiet=window.matchMedia("(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active)");
-        for (const surface of document.querySelectorAll(".mm-home, .mm-jump button")) {
+        for (const surface of document.querySelectorAll(".mm-home, .mm-jump :is(button,a)")) {
           const mask=document.createElement("bdi");
           mask.className="mm-glint";
           mask.setAttribute("aria-hidden","true");
