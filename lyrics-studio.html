@@ -481,7 +481,7 @@ header .mm-language{border-radius:8px}
 #filmTools .line{gap:6px}#filmTools .line>*{flex:1}
 #filmTools .check{margin-top:0}
 #filmNotice{color:#ffce8c;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
-.filmMode #songSection,.filmMode #backdrops,.filmMode #autoSync,.filmMode #style section:has(#visualizer),.filmMode #style section:has(#templates),.filmMode .check:has(#zoomBG){display:none}
+.filmMode #songSection,.filmMode #backdrops,.filmMode #autoSync,.filmMode #wavePanel,.filmMode #style section:has(#templates),.filmMode .check:has(#zoomBG){display:none}
 .filmMode #stage:not(.large){background-color:#0b0c10}
 .filmMode #cues .cueTimes{font-size:11px;min-width:76px;letter-spacing:-.35px}
 .filmMode .cue{gap:8px}
@@ -526,6 +526,44 @@ header .mm-language{border-radius:8px}
 #stage #quality #aspectLabel{flex:none}
 #movieArea #openFilm{border-radius:10px}
 </style>
+<style>
+#openWaves{gap:6px}
+#openWaves svg,.waveBadge svg{color:var(--accent2)}
+#openWaves.active svg{color:var(--teal)}
+#wavePanel .heading{margin-bottom:11px}
+#wavePanel button svg{flex:none}
+#waveGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#waveGrid button{height:68px;display:flex;flex-direction:column;position:relative;gap:2px;background:linear-gradient(165deg,#242430,#16161e);box-shadow:inset 0 0 0 1px #ffffff19;color:#c8c6d7;padding:4px 2px 5px;font-size:11px;line-height:1.6;overflow:hidden;border-radius:9px}
+#waveGrid button:hover{box-shadow:inset 0 0 0 1px #9281be;background:#292737;color:white}
+#waveGrid button[aria-pressed=true]{background:linear-gradient(150deg,#403255,#242032);box-shadow:inset 0 0 0 1.5px #bca5ff;color:#f6edff}
+#waveGrid button[aria-pressed=true]::after{content:'';width:6px;height:6px;position:absolute;top:7px;right:7px;border-radius:50%;background:#d4bdff;box-shadow:0 0 7px #a585ff}
+#waveGrid canvas,#waveGrid .noWave{display:grid;place-items:center;width:100%;height:39px;object-fit:contain}
+#waveGrid .noWave svg{width:21px;height:21px;color:#9a96ad}
+#wavePanel .waveActions{margin-top:12px;gap:6px}
+#wavePanel .waveActions button{flex:1;gap:5px;padding:5px 6px;font-size:12px;color:var(--accent2)}
+.waveActions svg{height:15px;width:15px}
+#waveHint{display:block;font-size:11px;line-height:1.9;margin-top:7px}
+.waveTints{margin:11px 0 4px;display:flex;align-items:center;gap:6px}
+#wavePalettes{display:flex;gap:7px;flex:1;align-items:center;border-right:1px solid #42424e;padding-right:9px;margin-right:3px}
+#wavePalettes button{flex:1;min-width:0;padding:0;min-height:23px;border-radius:6px;box-shadow:inset 0 0 0 1px #fff2}
+#wavePalettes button[aria-pressed=true]{outline:1.5px solid var(--accent2);outline-offset:2px}
+.waveTints label{height:25px;width:25px;position:relative;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px #fff4}
+.waveTints label:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.waveTints label:before{content:'+';position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-shadow:0 1px 3px #000c;font-weight:700;font-size:15px}
+.waveTints input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#style #wavePanel .slider{margin-top:11px;gap:10px;font-size:12px}
+#style #wavePanel .slider>span{min-width:85px}
+#waveMore{margin-top:13px;border-top:1px solid var(--stroke);padding-top:10px}
+#waveMore summary{font-size:12px;color:var(--accent2);font-weight:600}
+#wave{background:#17272c}
+#timeline:has(#wave:not([hidden])):after{content:'';position:absolute;bottom:5px;height:var(--track);background:#10142259;left:var(--played,0%);right:0;pointer-events:none;border-radius:0 5px 5px 0}
+@media(max-width:680px){#timeline:has(#wave:not([hidden])):after{height:24px}}
+@media(max-width:365px){#waveGrid button{height:62px}#waveGrid canvas,#waveGrid .noWave{height:32px}#wavePanel .waveActions button{font-size:11px}}
+#waveFocus{font-size:12px;margin-top:12px}
+#waveBands{display:flex;padding:3px;gap:2px;border-radius:9px;background:#111116;margin-top:5px}
+#waveBands button{flex:1;min-width:0;padding:3px 1px;font-size:11px;min-height:30px;color:var(--muted)}
+#waveBands button[aria-pressed=true]{background:#393248;color:var(--accent2)}
+</style>
 </head>
 <body>
 <div id="studio">
@@ -563,7 +601,7 @@ header .mm-language{border-radius:8px}
    </div>
   </section>
   <section id="songSection">
-   <div class="heading"><i data-icon="music"></i>သီချင်း<span class="grow"></span><button id="removeAudio" hidden class="ico" data-icon="trash" title="သီချင်းဖယ်ရန်"></button></div>
+   <div class="heading"><i data-icon="music"></i>သီချင်း<span class="grow"></span><button class="link" id="openWaves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 10v4m4-8v12M10 3v18m4-13v8m4-11v14m4-9v4"/></svg>Visualizer</button><button id="removeAudio" hidden class="ico" data-icon="trash" title="သီချင်းဖယ်ရန်"></button></div>
    <button class="upload" id="dropAudio"><span class="round"><i data-icon="upload"></i></span><span class="filecopy"><b id="audioTitle">သီချင်းဖိုင်ထည့်မယ်</b><small id="audioDetail">MP3 · WAV · M4A · OGG</small></span></button>
   </section>
   <section id="backdrops">
@@ -602,7 +640,29 @@ header .mm-language{border-radius:8px}
     <label class="check" id="karaokeSettings">ဖြည့်မယ့်အရောင် <input type="color" id="highlight"></label>
     <label class="check">နောက်ခံပုံ ဖြည်းဖြည်းချင်း ချဲ့မယ်<input type="checkbox" id="zoomBG"></label>
    </section>
-   <section><div class="heading">Music visualizer</div><select id="visualizer" aria-label="Music visualizer"><option value="off">No visualizer</option><option value="bars">Equalizer bars</option><option value="wave">Waveform</option></select></section>
+   <section id="wavePanel">
+    <div class="heading"><i class="waveBadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M2 10v4m4-8v12M10 3v18m4-13v8m4-11v14m4-9v4"/></svg></i>Music visualizer<span class="grow"></span><button class="link" id="resetWave"><i data-icon="reset"></i>Reset look</button></div>
+    <div id="waveGrid" role="group" aria-label="Music visualizer"></div>
+    <div id="waveTools" hidden>
+     <div class="line waveActions">
+      <button class="soft" id="hearWave"></button>
+      <button class="soft" id="waveAudio"><i data-icon="upload"></i>Add audio</button>
+     </div>
+     <small id="waveHint"></small>
+     <div class="waveTints">
+      <div id="wavePalettes" role="group" aria-label="Gradient"></div>
+      <label><input type="color" id="waveA" title="Start color" aria-label="Start color"></label>
+      <label><input type="color" id="waveB" title="End color" aria-label="End color"></label>
+     </div>
+     <div id="waveMain"></div>
+     <details id="waveMore"><summary>Fine tuning</summary>
+      <div id="waveFocus"><div class="muted">Audio response</div>
+       <div id="waveBands" role="group" aria-label="Audio response">
+        <button data-band="all">All bands</button><button data-band="bass">Bass</button><button data-band="mid">Mids</button><button data-band="high">Treble</button>
+       </div>
+      </div><div id="waveExtra"></div></details>
+    </div>
+   </section>
    <section><div class="heading">Templates</div><div id="templates"></div></section>
    <section><div class="heading">စာသားစတိုင်</div><div id="presets"></div></section>
    <section id="position"></section>
@@ -645,6 +705,46 @@ const mmLocale=(()=>{
  const key='mmvs_language_v1';
  const selector=document.getElementById('mmLanguage');
  const phrases=[
+["Audio response", "လိုက်လှုပ်မယ့်အသံ"],
+["All bands", "အားလုံး"],
+["Bass", "ဘေ့စ်သံ"],
+["Mids", "အလယ်သံ"],
+["Treble", "အမြင့်သံ"],
+["Visualizer", "အသံလှိုင်း"],
+["Reset look", "မူလအတိုင်း"],
+["Start color", "အစရောင်"],
+["End color", "အဆုံးရောင်"],
+["Gradient", "အရောင်စပ်"],
+["Fine tuning", "အသေးစိတ်ညှိမယ်"],
+["Off", "မပြပါ"],
+["Aurora", "ရောင်စဉ်"],
+["Spectrum", "အသံတန်း"],
+["Orbit", "ပတ်လမ်း"],
+["Fireflies", "ပိုးစုန်းကြူး"],
+["Bloom", "ပန်းပွင့်"],
+["Neon wave", "နီယွန်လှိုင်း"],
+["Pulse", "ခုန်နှုန်း"],
+["Twilight", "ဆည်းဆာ"],
+["Lagoon", "ပင်လယ်ပြာ"],
+["Sunset", "နေဝင်ချိန်"],
+["Starlight", "ကြယ်ရောင်"],
+["Orchid", "သစ်ခွရောင်"],
+["Frost", "နှင်းဖြူ"],
+["Preview motion", "နမူနာကြည့်မယ်"],
+["Pause audio", "ခဏရပ်မယ်"],
+["Play audio", "သီချင်းဖွင့်မယ်"],
+["Drag the visualizer on the preview to move it.", "နေရာပြောင်းဖို့ ပုံပေါ်က အသံလှိုင်းကို ဆွဲရွှေ့ပါ။"],
+["Silent demo only. Add audio for the video.", "နမူနာမှာ အသံမပါပါ။ ဗီဒီယိုမှာ လှိုင်းပေါ်ဖို့ သီချင်းထည့်ပါ။"],
+["Intensity", "လှုပ်အား"],
+["Wave size", "လှိုင်းအရွယ်"],
+["Vertical", "အပေါ် / အောက်"],
+["Horizontal", "ဘယ် / ညာ"],
+["Glow", "အလင်းဖြာမှု"],
+["Smoothing", "ချောမွေ့မှု"],
+["Weight", "အထူ"],
+["Opacity", "အရောင်အား"],
+["Motion is on. Every frame will be rendered.", "အသံလှိုင်းပါလို့ ပုံတိုင်းကို ဆွဲထုတ်ပါမယ်။"],
+["Add audio", "သီချင်းထည့်မယ်"],
 ["Canvas size", "ဗီဒီယိုအရွယ်အစား"],
 ["Movie", "ရုပ်ရှင်"],
 ["Movie subtitles", "ရုပ်ရှင်စာတန်းထိုးမယ်"],
@@ -1035,7 +1135,8 @@ function show(title,html){note.hidden=true;document.body.append(note);$('dialogT
 function dismiss(){if(!locked){note.hidden=true;document.body.append(note);modal.close()}}
 on('close',dismiss);modal.oncancel=e=>{e.preventDefault();if(locked){if(job)job.abort=true}else dismiss()};
 modal.onclick=e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss()}};
-const fresh=()=>({frame:'9:16',fit:'cover',customW:1280,customH:720,nativePixels:false,plate:false,name:'အချစ်',lyrics:example.map(c=>({...c})),offset:0,style:{...STYLE_PRESETS.crisp_sky,fontSize:94,outlineWidth:2,outlineOpacity:45,shadowBlur:10,bgDim:8,vignette:16,posY:46,animation:'fade_rise',slowZoom:false,visualizer:'off',font:'WaTokeLay',background:0,highlight:'#ffdf83',panX:50,panY:50,scale:100},quality:'1080p_ultra',fps:30});
+const waveDefaults=Object.freeze({waveBand:'all',waveTint:'auto',waveA:'#7af5ff',waveB:'#f5a1ff',waveSize:76,waveX:50,waveY:84,waveGain:105,waveSmooth:48,waveWeight:100,waveGlow:65,waveOpacity:100});
+const fresh=()=>({frame:'9:16',fit:'cover',customW:1280,customH:720,nativePixels:false,plate:false,name:'အချစ်',lyrics:example.map(c=>({...c})),offset:0,style:{...STYLE_PRESETS.crisp_sky,fontSize:94,outlineWidth:2,outlineOpacity:45,shadowBlur:10,bgDim:8,vignette:16,posY:46,animation:'fade_rise',slowZoom:false,visualizer:'off',...waveDefaults,font:'WaTokeLay',background:0,highlight:'#ffdf83',panX:50,panY:50,scale:100},quality:'1080p_ultra',fps:30});
 let project=fresh(),pos=2,media={},customFace=null,track=null,ctx=null,playing=false,source=null,origin=0,started=0,speed=1,raf=0,active=-1,tapIndex=-1,job=null;
 const dur=()=>project.movie?project.movie.duration:track?track.duration:Math.max(1,Math.ceil(project.lyrics.reduce((v,c)=>Math.max(v,c.end+project.offset),0))||108);
 const snapshot=()=>JSON.stringify(project),draftKey='lyric-studio.draft.v2:/lyrics-studio';
@@ -1189,7 +1290,7 @@ function remember(key=''){
  if(!key||key!==group||Date.now()-savedAt>750){past.push(last);if(past.length>65)past.shift()}
  last=curr;group=key;savedAt=Date.now();future=[];historyUI();scheduleDraft();
 }
-function step(from,to){if(!from.length||locked)return;pause();stopTap();to.push(last);last=from.pop();project=JSON.parse(last);group='';refresh();stash()}
+function step(from,to){if(!from.length||locked)return;pause();stopTap();to.push(last);last=from.pop();project=JSON.parse(last);project.style={...waveDefaults,...project.style};group='';refresh();stash()}
 on('undo',()=>step(past,future));on('redo',()=>step(future,past));
 function section(which){
  $('main').dataset.side=which;
@@ -1208,7 +1309,7 @@ function startClock(){
  stopSource();origin=pos;started=clock();if(film()){playFilm();return}
  if(track){source=ctx.createBufferSource();source.buffer=track;source.playbackRate.value=speed;source.connect(ctx.destination);source.start(0,pos);source.onended=()=>{if(playing){pause();jump(dur())}}}
 }
-function playIcon(){for(let k of ['play','bigPlay']){$(k).innerHTML=icon(playing?'pause':'play');$(k).title=playing?mmLabel("ရပ်မယ် (Space)"):mmLabel("ဖွင့်မယ် (Space)");$(k).setAttribute('aria-label',$(k).title)}}
+function playIcon(){wavePlayer();for(let k of ['play','bigPlay']){$(k).innerHTML=icon(playing?'pause':'play');$(k).title=playing?mmLabel("ရပ်မယ် (Space)"):mmLabel("ဖွင့်မယ် (Space)");$(k).setAttribute('aria-label',$(k).title)}}
 function pause(){if(!playing)return;pos=now();playing=false;film()?.pause();stopSource();cancelAnimationFrame(raf);playIcon();paint();scheduleDraft()}
 async function toggle(){
  if(locked)return;if(playing){pause();return}
@@ -1223,7 +1324,7 @@ $('rate').onchange=()=>{pos=now();speed=+$('rate').value;if(playing)startClock()
 function full(){const flag=$('stage').classList.toggle('large');$('expand').innerHTML=icon(flag?'shrink':'expand');$('expand').title=flag?mmLabel("ပြန်ချုံ့ရန် (Esc)"):mmLabel("မျက်နှာပြင်အပြည့် (F)");resizePreview();paint(true)}
 on('expand',full);
 window.addEventListener('keydown',e=>{
- if(resuming||leaving||modal.open||e.isComposing||e.target.matches('input:not([type=range]),textarea,select,[contenteditable]'))return;
+ if(resuming||leaving||modal.open||e.isComposing||(e.code==='Space'&&e.target.closest('#wavePanel button,#wavePanel summary,#openWaves'))||e.target.matches('input:not([type=range]),textarea,select,[contenteditable]'))return;
  if(e.target.matches('input[type=range]')&&e.code!=='Space')return;
  if(e.ctrlKey||e.metaKey){
   let k=e.key.toLowerCase();if(['z','y','s'].includes(k)){e.preventDefault();if(k==='s')saveProject();else $(k==='y'||e.shiftKey?'redo':'undo').click()}return
@@ -1424,16 +1525,49 @@ function paint(force=false){
   }
  }
  const d=dur(),frac=clamp(pos/d,0,1);
+ if(track)$('timeline').style.setProperty('--played',100*frac+'%');
  $('seek').value=pos;$('time').textContent=time(pos);$('pointer').style.left='clamp(0px, '+100*frac+'%, 100% - 2px)';
  const vp=$('viewport'),x=vp.scrollWidth*frac;if(playing&&(x>vp.scrollLeft+vp.clientWidth-2||x<vp.scrollLeft))vp.scrollLeft=Math.max(0,x-25)
 }
 let gesture=null;
-canvas.onpointerdown=e=>{if(e.button!==0)return;gesture={y:e.clientY,pos:project.style.posY};canvas.setPointerCapture(e.pointerId)};
-canvas.onpointermove=e=>{if(!gesture)return;const delta=e.clientY-gesture.y;if(Math.abs(delta)<3&&!gesture.moved)return;
- gesture.moved=true;project.style.posY=clamp(Math.round(gesture.pos+delta/canvas.clientHeight*100),8,92);updateSlider('posY');paint(true)};
-canvas.onlostpointercapture=()=>{if(gesture?.moved)remember();gesture=null};
+function waveHit(e){
+ const s=project.style;
+ if(!track||project.movie||s.visualizer==='off')return false;
+ const {x,y,width,half,ring}=waveBox(canvas.width,canvas.height,s);
+ const rect=canvas.getBoundingClientRect(),px=(e.clientX-rect.left)*canvas.width/rect.width-x,py=(e.clientY-rect.top)*canvas.height/rect.height-y;
+ const edge=6*canvas.height/rect.height;
+ if(ring)return Math.abs(Math.hypot(px,py)-half*.7)<half*.31+edge;
+ return Math.abs(px)<width/2+edge&&Math.abs(py)<half*.75+edge
+}
+canvas.onpointerdown=e=>{
+ if(e.button!==0||gesture)return;
+ const s=project.style,box=waveBox(canvas.width,canvas.height,s);
+ gesture={id:e.pointerId,x:e.clientX,y:e.clientY,pos:s.posY,wave:waveHit(e),box};
+ canvas.setPointerCapture(e.pointerId)
+};
+canvas.onpointermove=e=>{
+ if(!gesture){canvas.style.cursor=waveHit(e)?'move':'ns-resize';return}
+ if(e.pointerId!==gesture.id)return;
+ const delta=e.clientY-gesture.y,dx=e.clientX-gesture.x;
+ if(Math.max(Math.abs(delta),gesture.wave?Math.abs(dx):0)<3&&!gesture.moved)return;
+ gesture.moved=true;
+ if(gesture.wave){
+  const b=gesture.box;
+  for(const [key,mid,limit,value] of [['waveX',b.x/canvas.width,b.dx/canvas.width,dx/canvas.clientWidth],['waveY',b.y/canvas.height,b.dy/canvas.height,delta/canvas.clientHeight]]){
+   project.style[key]=Math.round(100*clamp(mid+value,.5-limit,.5+limit));updateSlider(key)
+  }
+ }else{
+  project.style.posY=clamp(Math.round(gesture.pos+delta/canvas.clientHeight*100),8,92);updateSlider('posY')
+ }
+ paint(true)
+};
+canvas.onlostpointercapture=e=>{if(gesture?.id!==e.pointerId)return;if(gesture.moved)remember();gesture=null};
 canvas.ondblclick=full;
 const controls={
+ waveSize:['waveMain',mmLabel('Wave size'),22,96,1,'%'],waveY:['waveMain',mmLabel('Vertical'),0,100,1,'%'],
+ waveGain:['waveMain',mmLabel('Intensity'),10,220,1,'%'],waveGlow:['waveMain',mmLabel('Glow'),0,100,1,'%'],
+ waveX:['waveExtra',mmLabel('Horizontal'),0,100,1,'%'],waveWeight:['waveExtra',mmLabel('Weight'),40,175,1,'%'],
+ waveSmooth:['waveExtra',mmLabel('Smoothing'),0,100,1,'%'],waveOpacity:['waveExtra',mmLabel('Opacity'),5,100,1,'%'],
  bgDim:['bgSliders',mmLabel("အမှောင်"),0,90,1,'%'],fontSize:['typeSliders',mmLabel("အရွယ်အစား"),36,165,1,' px'],
  posY:['position',mmLabel("အပေါ် / အောက်"),8,92,1,'%'],lineHeight:['position',mmLabel("စာကြောင်းအကွာ"),1.15,2.5,.05,'×'],
  scale:['position',mmLabel("နောက်ခံအရွယ်"),100,250,1,'%'],panX:['position',mmLabel("ပုံ ဘယ် / ညာ"),0,100,1,'%'],panY:['position',mmLabel("ပုံ အပေါ် / အောက်"),0,100,1,'%'],
@@ -1470,17 +1604,17 @@ function styleUI(){
  $('font').value=s.font;$('color').value=s.textColor;$('animation').value=s.animation;$('zoomBG').checked=s.slowZoom;$('highlight').value=s.highlight;
  videoPanel();$('karaokeSettings').hidden=!['karaoke','words'].includes(s.animation);paint(true)
 }
-for(let [id,k] of Object.entries({font:'font',color:'textColor',animation:'animation',zoomBG:'slowZoom',highlight:'highlight',visualizer:'visualizer'})){
+for(let [id,k] of Object.entries({font:'font',color:'textColor',animation:'animation',zoomBG:'slowZoom',highlight:'highlight'})){
  $(id).oninput=()=>{project.style[k]=id==='zoomBG'?$(id).checked:$(id).value;styleUI();remember(id);
  if(id==='animation'&&!playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches)tryEffect()}
 }
 
 let peaks=null;
 function waveData(audio){
- const data=audio.getChannelData(0),n=Math.min(12500,data.length),factor=data.length/n;
+ const data=audio.getChannelData(0),right=audio.numberOfChannels>1?audio.getChannelData(1):data,n=Math.min(24000,data.length),factor=data.length/n;
  peaks=new Float32Array(n);let high=.02;
  for(let i=0;i<n;i++){
-  let m=0;for(let j=Math.floor(i*factor);j<(i+1)*factor&&j<data.length;j+=Math.max(1,Math.floor(factor/150)))m=Math.max(m,Math.abs(data[j]));
+  let m=0;for(let j=Math.floor(i*factor);j<(i+1)*factor&&j<data.length;j+=Math.max(1,Math.floor(factor/150)))m=Math.max(m,Math.abs(data[j]),Math.abs(right[j]));
   peaks[i]=m;high=Math.max(high,m)
  }
  for(let i=0;i<n;i++)peaks[i]/=high;
@@ -1493,9 +1627,15 @@ function drawWave(){
  }
  if($('noAudio').disabled){$('noAudio').disabled=false;$('noAudio').innerHTML=icon('plus')+mmLabel('သီချင်းဖိုင်ထည့်မယ်')}
  wav.hidden=!track;$('noAudio').hidden=!!track;if(!track||!wav.clientWidth)return;
- const n=Math.min(16000,wav.clientWidth*2);wav.width=n;wav.height=90;const c=wav.getContext('2d');c.fillStyle='#6fd5c1';
- for(let i=0;i<n;i+=5){let v=0;for(let j=Math.floor(i/n*peaks.length);j<Math.min(peaks.length,(i+5)/n*peaks.length);j++)v=Math.max(v,peaks[j]);
- const h=1+Math.sqrt(v)*39;c.fillRect(i,45-h,3,h*2)}
+ const n=Math.min(16000,wav.clientWidth*2);wav.width=n;wav.height=90;
+ const c=wav.getContext('2d'),grad=c.createLinearGradient(0,0,0,90);
+ ['#c4afff','#57e2df','#9cffdf','#50cfcf','#9482e5'].forEach((v,i)=>grad.addColorStop(i/4,v));
+ c.strokeStyle=grad;c.lineWidth=3;c.lineCap='round';c.beginPath();
+ for(let i=2;i<n;i+=5){
+  let v=0;for(let j=Math.floor((i-2)/n*peaks.length);j<Math.min(peaks.length,(i+3)/n*peaks.length);j++)v=Math.max(v,peaks[j]);
+  const h=.5+Math.pow(v,.76)*40;c.moveTo(i,45-h);c.lineTo(i,45+h)
+ }
+ c.stroke()
 }
 function ruler(){
  const root=$('ruler'),d=dur(),w=$('timeline').clientWidth||500;
@@ -1666,7 +1806,7 @@ async function readMedia(key,file,quiet=false){
 function install(key,item){
  if(key==='audio'){
   pause();track=item?.buffer||null;peaks=null;
-  if(track)waveData(track);
+  waveMeter.reset();wavePlayer();if(track)waveData(track);
   $('removeAudio').hidden=!track;$('dropAudio').classList.toggle('loaded',!!track);
   $('audioTitle').toggleAttribute('data-file',!!track);$('audioTitle').textContent=item?.file.name||mmLabel("သီချင်းဖိုင်ထည့်မယ်");$('audioDetail').textContent=track?time(track.duration)+'  ·  '+(item.file.size/1048576).toFixed(1)+' MB':'MP3 · WAV · M4A · OGG';
   $('dropAudio').title=item?.file.name||mmLabel("သီချင်းထည့်ရန် ဖိုင်ကို ဆွဲထည့်နိုင်ပါတယ်");
@@ -1772,10 +1912,12 @@ function cleanProject(obj){
  readFrame(obj,p);
  const s=obj.style,t=p.style;
  for(const [k,[,,a,b]]of Object.entries(controls))if(Number.isFinite(s[k]))t[k]=clamp(s[k],a,b);
- for(let k of ['textColor','highlight'])if(typeof s[k]==='string'&&/^#[0-9a-f]{6}$/i.test(s[k]))t[k]=s[k];
+ for(let k of ['textColor','highlight','waveA','waveB'])if(typeof s[k]==='string'&&/^#[0-9a-f]{6}$/i.test(s[k]))t[k]=s[k];
  if(['WaTokeLay','MyanmarUI','MyanmarSerif','Custom','system'].includes(s.font))t.font=s.font;
  if([...$('animation').options].some(o=>o.value===s.animation))t.animation=s.animation;
- if(['off','bars','wave'].includes(s.visualizer))t.visualizer=s.visualizer;
+ if(waveModes.some(([key])=>key===s.visualizer))t.visualizer=s.visualizer;
+ if(['all','bass','mid','high'].includes(s.waveBand))t.waveBand=s.waveBand;
+ if(Number.isInteger(s.waveTint)&&s.waveTint>=0&&s.waveTint<wavePalettes.length||s.waveTint==='custom')t.waveTint=s.waveTint;
  if([0,1,2,3,4,5].includes(s.background))t.background=s.background;t.slowZoom=!!s.slowZoom;
  return p
 }
@@ -1910,7 +2052,7 @@ function exportDialog(){
   $('bounds').hidden=mode!=='custom';project.quality=$('res').value;project.fps=+$('fps').value;
   $('fastRow').hidden=pref.format==='webm';
   pref.fast=$('fastMP4').checked;
-  $('fastHint').textContent=!pref.fast?(mmLabel("တစ်လျှောက်လုံး")+" ")+project.fps+(" "+mmLabel("FPS နဲ့ ထုတ်မယ်။")):(project.style.slowZoom||videoBG()||project.style.visualizer&&project.style.visualizer!=='off')?mmLabel("နောက်ခံပုံ လှုပ်နေချိန်မှာ အမြန်နှုန်း သိပ်မကွာပါဘူး။"):(mmLabel("ပုံငြိမ်ချိန်မှာ ထပ်နေတဲ့ပုံတွေကို ကျော်ပြီး လှုပ်ရှားချိန်မှာ")+" ")+project.fps+(" "+mmLabel("FPS သုံးမယ်။"));
+  $('fastHint').textContent=!pref.fast?(mmLabel("တစ်လျှောက်လုံး")+" ")+project.fps+(" "+mmLabel("FPS နဲ့ ထုတ်မယ်။")):(track&&project.style.visualizer&&project.style.visualizer!=='off')?mmLabel('Motion is on. Every frame will be rendered.'):(project.style.slowZoom||videoBG())?mmLabel("နောက်ခံပုံ လှုပ်နေချိန်မှာ အမြန်နှုန်း သိပ်မကွာပါဘူး။"):(mmLabel("ပုံငြိမ်ချိန်မှာ ထပ်နေတဲ့ပုံတွေကို ကျော်ပြီး လှုပ်ရှားချိန်မှာ")+" ")+project.fps+(" "+mmLabel("FPS သုံးမယ်။"));
   $('lighter').hidden=project.quality==='720p_fast'&&project.fps===24;
   const q=sizeFor();resizePreview();paint(true);$('frameButton').querySelector('b').textContent=frameName()+' · '+q.w+' × '+q.h;remember('quality');
   pref.from=+$('from').value;pref.to=+$('to').value;
@@ -2206,7 +2348,7 @@ function videoPanel(){
  $('videoSlot').hidden=!media.video;
  $('useVideo').textContent=media.video?.file.name||'';
  $('useVideo').setAttribute('aria-pressed',!!videoBG());
- $('visualizer').value=project.style.visualizer||'off'
+ waveUI()
 }
 on('useVideo',()=>{if(media.video){project.style.background=5;styleUI();remember()}});
 on('removeVideo',()=>{if(videoBG())project.style.background=0;install('video',null);styleUI();remember();stash()});
@@ -2251,30 +2393,349 @@ async function seekBackdrop(t){
   v.pausedAt=null;v.currentTime=point
  })
 }
-function visual(c,w,h,t,s){
- const mode=s.visualizer;if(!track||!mode||mode==='off')return;
- const count=mode==='bars'?52:152, step=w*.76/count;
- const span=Math.round(track.sampleRate*(mode==='bars'?.19:.07));
- const data=track.getChannelData(0),other=track.numberOfChannels>1?track.getChannelData(1):data;
- const at=Math.round(track.sampleRate*t-span/2);
- c.save();c.translate(w*.12,h*.866);c.globalAlpha=.85;
- const grad=c.createLinearGradient(0,0,w*.76,0);grad.addColorStop(0,s.textColor);grad.addColorStop(.5,s.highlight);grad.addColorStop(1,s.textColor);
- c.strokeStyle=grad;c.lineWidth=Math.max(1.6,mode==='bars'?step*.53:w*.0038);c.lineCap='round';c.lineJoin='round';c.beginPath();
- for(let i=0;i<count;i++){
-  const x=step*(i+.5),j=at+Math.floor(i*span/count);
-  if(mode==='bars'){
-   let energy=0;
-   const n=Math.floor(span/count);
-   for(let k=j;k<j+n;k+=3)energy+=(data[k]||0)**2+(other[k]||0)**2;
-   const y=h*(.001+.042*Math.tanh(3*Math.sqrt(energy*1.5/n)));
-   c.moveTo(x,-y);c.lineTo(x,y)
+// A small rolling FFT cache, indexed by source time, not display frame count.
+// Left and right share one complex transform. Pairing bins retains stereo
+// energy even for hard pans and phase-inverted audio.
+function createWaveMeter(){
+ const N=2048,B=56,Hz=30;
+ const win=new Float32Array(N),rev=new Uint16Array(N),cos=new Float32Array(N/2),sin=new Float32Array(N/2);
+ for(let i=0;i<N;i++){
+  rev[i]=(rev[i>>1]>>1)|((i&1)*(N>>1));
+  win[i]=.5-.5*Math.cos(i*2*Math.PI/(N-1));
+  if(i<N/2){cos[i]=Math.cos(i*2*Math.PI/N);sin[i]=-Math.sin(i*2*Math.PI/N)}
+ }
+ const re=new Float32Array(N),im=new Float32Array(N),edges=new Uint16Array(B+1);
+ const frames=new Map();
+ let audio=null,rate=0,l,r;
+ function reset(){
+  frames.clear();audio=track;l=r=null;
+  if(!audio)return;
+  rate=audio.sampleRate;l=audio.getChannelData(0);r=audio.numberOfChannels>1?audio.getChannelData(1):l;
+  const ceiling=Math.min(N/2-1,Math.round(16000*N/rate));
+  for(let b=0;b<=B;b++)edges[b]=Math.min(N/2,Math.round(1+2*(Math.pow((ceiling+1)/2,b/B)-1)))
+ }
+ function frame(k){
+  if(frames.has(k))return frames.get(k);
+  const start=Math.round(k*rate/Hz)-N/2;
+  let rms=0;
+  for(let i=0;i<N;i++){
+   const j=rev[i],a=(l[start+i]||0)*win[i],d=(r[start+i]||0)*win[i];
+   re[j]=a;im[j]=d;rms+=a*a+d*d
+  }
+  for(let half=1;half<N;half*=2){
+   const stride=N/(2*half);
+   for(let start=0;start<N;start+=2*half){
+    for(let i=start,u=0;i<start+half;i++,u+=stride){
+     const j=i+half,x=cos[u]*re[j]-sin[u]*im[j],y=sin[u]*re[j]+cos[u]*im[j];
+     re[j]=re[i]-x;im[j]=im[i]-y;re[i]+=x;im[i]+=y
+    }
+   }
+  }
+  const vals=new Float32Array(B+1);
+  for(let i=0;i<B;i++){
+   const a=edges[i],end=Math.max(a+1,edges[i+1]);
+   let power=0;
+   for(let j=a;j<end;j++)power+=re[j]**2+im[j]**2+re[N-j]**2+im[N-j]**2;
+   const mag=Math.sqrt(power/(end-a))/N;
+   vals[i]=Math.min(1,Math.log1p(650*mag*(.7+i/B*1.5))/4.2)
+  }
+  vals[B]=Math.tanh(Math.sqrt(rms/(.75*N))*5);
+  if(frames.size>=90)frames.delete(frames.keys().next().value);
+  frames.set(k,vals);return vals
+ }
+ function read(t,s){
+  if(audio!==track||!l?.length||!r?.length)reset();
+  const time=t*Hz,idx=Math.floor(time),part=time-idx;
+  const lag=s.waveSmooth/100,decay=lag*.86,rows=1+Math.round(lag*7);
+  const values=new Float32Array(B+1);
+  let weight=1,total=0,cur=frame(idx+1);
+  for(let i=0;i<rows;i++){
+   const prev=frame(idx-i);
+   for(let j=0;j<=B;j++)values[j]+=weight*(prev[j]+(cur[j]-prev[j])*part);
+   cur=prev;total+=weight;weight*=decay
+  }
+  let low=0;
+  const gain=s.waveGain/100/total;
+  for(let j=0;j<=B;j++){
+   values[j]=Math.min(1,values[j]*gain);
+   if(j<14)low+=values[j]/14
+  }
+  // Restrict the response to the chosen band without filtering playback.
+  // The time-domain trace always shows the original PCM.
+  if(s.visualizer!=='wave'&&s.waveBand!=='all'){
+   const bounds={bass:[25,250],mid:[250,4000],high:[4000,16000]}[s.waveBand];
+   const start=Math.max(0,edges.findIndex(bin=>bin*rate/N>=bounds[0]));
+   const until=edges.findIndex(bin=>bin*rate/N>=bounds[1]);
+   const sel=values.slice(start,Math.max(start+1,until<0?B:until));
+   let peak=0,sum=0;
+   for(const v of sel){sum+=v;peak=Math.max(peak,v)}
+   const level=peak*.52+.48*sum/sel.length;
+   return {values:sel,level,low:level}
+  }
+  return {values:values.subarray(0,B),level:values[B],low}
+ }
+ return {read,reset}
+}
+const waveMeter=createWaveMeter();
+// Synthetic meter readings for the miniature buttons and the silent demo only.
+function exampleMeter(t,s){
+ const g=s.waveGain/100;
+ const values=Float32Array.from({length:56},(_,i)=>{
+  const x=i/56;
+  return Math.min(1,g*(.09+.18*Math.cos(i*1.2+t)**2+.67*Math.sin(i*.24-t*2)**4+.14*Math.sin(i*.9+t))*(1-x*.55))
+ });
+ return {values,level:Math.min(1,g*(.65+.28*Math.sin(t*6))),low:Math.min(1,g*(.48+.32*Math.cos(t*5)))}
+}
+// Use the same geometry for canvas dragging, thumbnails, preview and export.
+function waveBox(w,h,s,mini=false){
+ const ring=['orbit','bloom'].includes(s.visualizer),short=Math.min(w,h),ratio=s.waveSize/100;
+ const width=ring?short*ratio*(mini?1.16:.48):w*ratio;
+ const half=ring?width/2:Math.min(h*.235,Math.max(short*.075,Math.min(width*.136,short*.16)))*(mini?1.7:1);
+ const pad=Math.min(short*.025,5*short/720+short*.01);
+ const dx=Math.max(0,w*.5-width/2-pad),dy=Math.max(0,h*.5-half-pad);
+ return {x:clamp(s.waveX*w/100,w/2-dx,w/2+dx),y:clamp(s.waveY*h/100,h/2-dy,h/2+dy),width,half,ring,short,dx,dy}
+}
+function paintMeter(c,w,h,t,s,reading,mini=false,demo=false){
+ const mode=s.visualizer,{x,y,width,half,ring,short}=waveBox(w,h,s,mini);
+ const {values,level,low}=reading,pi=Math.PI,tau=pi*2;
+ const [left,right]=waveColors(s);
+ const thick=s.waveWeight/100,glow=s.waveGlow/100;
+ const base=Math.max(.75,short*(mini?.036:.0058))*thick;
+ // Build the gradient in local coordinates after translation.
+ c.save();c.translate(x,y);c.globalAlpha=s.waveOpacity/100;
+ const alpha=c.globalAlpha;
+ const grad=c.createLinearGradient(-width/2,0,width/2,0);
+ grad.addColorStop(0,left);grad.addColorStop(1,right);
+ c.strokeStyle=c.fillStyle=grad;c.lineCap='round';c.lineJoin='round';
+ function band(u){
+  const end=values.length-1,f=clamp(u,0,1)*end,i=Math.floor(f);
+  return values[i]+(values[Math.min(i+1,end)]-values[i])*(f-i)
+ }
+ // Layered outlines keep the glow local, even on 4K frames.
+ function light(line=base,f=1,bloom=glow){
+  if(bloom>.01){
+   c.globalAlpha=alpha*f*.105*bloom;c.lineWidth=line+base*6*bloom;c.stroke();
+   c.globalAlpha=alpha*f*.21*bloom;c.lineWidth=line+base*2.55*bloom;c.stroke()
+  }
+  c.globalAlpha=alpha*f;c.lineWidth=line;c.stroke();c.globalAlpha=alpha
+ }
+ function curve(fn,n=88){
+  let prev=fn(0);c.beginPath();c.moveTo(-width/2,prev);
+  for(let i=1;i<=n;i++){
+   const next=fn(i/n);
+   c.quadraticCurveTo(width*((i-1)/n-.5),prev,width*((i-.5)/n-.5),(prev+next)/2);
+   prev=next
+  }
+  c.lineTo(width/2,prev)
+ }
+ function dot(px,py,r){c.moveTo(px+r,py);c.arc(px,py,r,0,tau)}
+ if(mode==='bars'||mode==='spectrum'){
+  const n=mini?25:mode==='bars'?55:73,step=width/n;
+  const line=Math.max(.6,step*Math.min(.84,(mode==='bars'?.57:.54)*thick));
+  const bars=mode==='bars';
+  function sticks(reflect){
+   c.beginPath();
+   for(let i=0;i<n;i++){
+    const u=i/(n-1),v=bars?band(u):band(Math.abs(u-.5)*2);
+    const px=(i+.5)*step-width*.5;
+    const a=Math.max(.4,v*half*(bars?.87:1.22));
+    const bottom=bars?a:half*.48;
+    c.moveTo(px,bottom+(reflect?line*1.5:0));c.lineTo(px,bars?-a:bottom+(reflect?a*.29+line*1.5:-a))
+   }
+  }
+  if(!bars){sticks(true);light(line,.31,0)}
+  sticks(false);light(line)
+ }else if(ring){
+  const r=half*(.52+.08*low),n=mini?48:112;
+  const angle=i=>tau*i/n-pi/2;
+  c.beginPath();c.arc(0,0,r*.93,0,tau);light(base*.8,.8);
+  if(mode==='orbit'){
+   c.beginPath();
+   for(let i=0;i<n;i++){
+    const a=angle(i),v=band(Math.abs(2*i/n-1)),out=r+half*(.025+.34*v);
+    c.moveTo(Math.cos(a)*r,Math.sin(a)*r);c.lineTo(Math.cos(a)*out,Math.sin(a)*out)
+   }
+   light(Math.min(base*1.05,3.6*r/n),1,glow*.75);
+   c.beginPath();
+   for(let i=0;i<6;i++){
+    const a=i*tau/6+t*.6,d=r*(.78-.1*level);
+    dot(Math.cos(a)*d,Math.sin(a)*d,base*(i===0?1.16:.55))
+   }
+   light(.6,.78,.2)
   }else{
-   const y=h*.048*Math.tanh(((data[j]||0)+(other[j]||0))*1.5);
-   if(i)c.lineTo(x,y);else c.moveTo(x,y)
+   for(let k=0;k<4;k++){
+    c.beginPath();
+    for(let i=0;i<=n;i++){
+     const a=angle(i),v=band((1-Math.cos(a*2))*.5);
+     const radius=r+half*(.13+level*.13*Math.cos(a*4+t*1.75+k*.78)+v*.11*Math.sin(a*7-t*2+k*.5));
+     const px=Math.cos(a)*radius,py=Math.sin(a)*radius;
+     if(i)c.lineTo(px,py);else c.moveTo(px,py)
+    }
+    c.closePath();light(base*(k===0?1:.63),1-k*.18,k===0?glow:0)
+   }
+  }
+ }else if(mode==='wave'){
+  // Average short windows of the more energetic channel around a rising edge.
+  let data,at,span;
+  if(!demo){
+   span=Math.max(160,Math.round(track.sampleRate*.017));
+   at=Math.round(track.sampleRate*t)-Math.floor(span/2);
+   const l=track.getChannelData(0),r=track.getChannelData(track.numberOfChannels>1?1:0);
+   let a=0,b=0;
+   for(let i=at;i<at+span;i+=4){a+=(l[i]||0)**2;b+=(r[i]||0)**2}
+   data=a>b?l:r;
+   for(let i=at;i<at+span*.23;i++)if(data[i]<=0&&data[i+1]>0){at=i;break}
+  }
+  curve(u=>{
+   let v=0;
+   if(demo)v=(.65*Math.sin(u*30+t*5)+.35*Math.cos(u*67-t*7)+.22*Math.sin(u*139+t*2))*level;
+   else{
+    const i=at+Math.round(span*u),n=1+Math.round(s.waveSmooth*.1);
+    for(let j=-n;j<=n;j++)v+=data[i+j]||0;
+    v=Math.tanh(v*3.6*s.waveGain/(100*(n*2+1)))
+   }
+   return half*.9*v*Math.sin(pi*u)**.52
+  },mini?64:155);
+  light(base*1.1)
+ }else if(mode==='pulse'){
+  for(let k of [-1,1]){
+   curve(u=>{
+    const f=.5*band(u)+.25*(band(u-.035)+band(u+.035));
+    return k*half*f*Math.sin(pi*u)**.55
+   },64);
+   c.globalAlpha=alpha*.18;c.fill();light(base*.92)
+  }
+  c.beginPath();c.moveTo(-width/2,0);c.lineTo(width/2,0);light(base*.65,.65,0)
+ }else if(mode==='fireflies'){
+  const n=mini?36:82;
+  for(let k=2;k>=0;k--){
+   c.beginPath();
+   for(let i=0;i<n;i++){
+    const u=i/(n-1),v=band(u),envelope=Math.sin(pi*u)**.65;
+    const py=half*envelope*(.62*Math.sin(u*10+k*.85+t*2)*level+.32*Math.sin(i*47+t*(1+k))*v);
+    dot(width*(u-.5),py,Math.max(.42,Math.min(width/n*.37,base*(.63+.68*v)))*(1-.2*k))
+   }
+   c.globalAlpha=alpha*(1-k*.32);c.fill();if(!k)light(.6,.8,glow)
+  }
+ }else if(mode==='aurora'){
+  for(let k=6;k>=0;k--){
+   const z=k/6;
+   curve(u=>{
+    const v=(band(u)+band(u+.03)+band(u-.03))/3;
+    const arc=(.52*level+.31*low+.17*v)*Math.sin(u*10.5-t*2.55+z*1.6);
+    const fold=.34*v*Math.sin(u*23+t*2.2-z*3);
+    return half*Math.sin(pi*u)**.78*(.84*arc+fold+(.5-z)*.19*level)
+   },64);
+   if(k===6||k===0){c.globalAlpha=alpha*.11;c.fill()}
+   light(base*(k===0?1.06:.53),k===0?1:k===6?.76:.37,k===0?glow:0)
   }
  }
- c.stroke();c.restore()
+ c.restore()
 }
+function visual(c,w,h,t,s){
+ if(!s.visualizer||s.visualizer==='off'||!track)return;
+ paintMeter(c,w,h,t,s,waveMeter.read(t,s))
+}
+const waveModes=[
+ ['off','Off',0],['aurora','Aurora',0],['spectrum','Spectrum',1],
+ ['orbit','Orbit',2],['fireflies','Fireflies',3],['bloom','Bloom',4],
+ ['wave','Neon wave',1],['bars','Equalizer bars',5],['pulse','Pulse',2]
+];
+const wavePalettes=[
+ ['Twilight','#7af5ff','#f5a1ff'],['Lagoon','#60ffd4','#65baff'],
+ ['Sunset','#ff87b3','#ffe096'],['Starlight','#fff9d8','#ffd480'],
+ ['Orchid','#b5a3ff','#ff77c8'],['Frost','#ffffff','#ffffff']
+];
+function waveColors(s){
+ if(s.waveTint==='custom')return [s.waveA,s.waveB];
+ const i=s.waveTint==='auto'?waveModes.find(row=>row[0]===s.visualizer)?.[2]||0:s.waveTint;
+ return wavePalettes[i].slice(1)
+}
+function paintSwatches(){
+ const s=project.style,[start,end]=waveColors(s);
+ for(let [id,color] of [['waveA',start],['waveB',end]]){
+  $(id).value=color;$(id).parentElement.style.background=color
+ }
+ Array.from($('wavePalettes').children).forEach((b,i)=>{
+  const [name,a,d]=wavePalettes[i];
+  b.title=mmLabel(name);b.setAttribute('aria-label',b.title);
+  b.setAttribute('aria-pressed',a===start&&d===end)
+ });
+ for(let button of $('waveGrid').children){
+  const mode=button.dataset.mode,sel=mode===s.visualizer;
+  button.setAttribute('aria-pressed',sel);
+  if(mode==='off')continue;
+  const tile=button.firstElementChild,c=tile.getContext('2d');
+  const style={...waveDefaults,visualizer:mode,waveX:50,waveY:50,waveSize:85,waveWeight:128};
+  if(sel)Object.assign(style,{waveTint:'custom',waveA:start,waveB:end});
+  c.clearRect(0,0,tile.width,tile.height);
+  paintMeter(c,tile.width,tile.height,.93,style,exampleMeter(.93,style),true,true)
+ }
+}
+function wavePlayer(){
+ const b=$('hearWave');
+ const name=!track?'Preview motion':playing?'Pause audio':'Play audio';
+ b.innerHTML=icon(track&&playing?'pause':'play')+mmLabel(name);
+ $('waveAudio').hidden=!!track;
+ $('waveHint').textContent=mmLabel(track?'Drag the visualizer on the preview to move it.':'Silent demo only. Add audio for the video.')
+}
+function waveUI(){
+ const enabled=project.style.visualizer!=='off';
+ $('waveTools').hidden=!enabled;$('resetWave').hidden=!enabled;
+ $('openWaves').classList.toggle('active',enabled);
+ $('waveFocus').hidden=project.style.visualizer==='wave';
+ for(const button of $('waveBands').children)button.setAttribute('aria-pressed',button.dataset.band===project.style.waveBand);
+ wavePlayer();paintSwatches()
+}
+function silentDemo(){
+ if(playing||locked||track||project.movie||project.style.visualizer==='off'||resuming)return;
+ cancelAnimationFrame(effectFrame);
+ const begin=performance.now(),s=project.style;
+ function step(now){
+  const t=(now-begin)/1000;
+  if(t>=3.5||playing||locked||track||modal.open||document.hidden||$('style').hidden){paint(true);return}
+  render(preview,pos);paintMeter(preview,canvas.width,canvas.height,t,s,exampleMeter(t,s),false,true);
+  effectFrame=requestAnimationFrame(step)
+ }
+ effectFrame=requestAnimationFrame(step)
+}
+for(const [mode,name] of waveModes){
+ const b=document.createElement('button');
+ b.dataset.mode=mode;
+ if(mode==='off')b.innerHTML='<span class="noWave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span>';
+ else{
+  const tile=document.createElement('canvas');tile.width=240;tile.height=110;tile.setAttribute('aria-hidden','true');b.append(tile)
+ }
+ b.append(mmLabel(name));
+ b.onclick=()=>{
+  project.style.visualizer=mode;styleUI();remember();
+  if(!track&&!matchMedia('(prefers-reduced-motion: reduce)').matches)silentDemo()
+ };
+ $('waveGrid').append(b)
+}
+wavePalettes.forEach(([name,a,b],i)=>{
+ const button=document.createElement('button');
+ button.style.background='linear-gradient(115deg,'+a+','+b+')';
+ button.onclick=()=>{project.style.waveTint=i;paintSwatches();paint(true);remember()};
+ $('wavePalettes').append(button)
+});
+for(let id of ['waveA','waveB'])$(id).oninput=()=>{
+ Object.assign(project.style,{waveTint:'custom',waveA:$('waveA').value,waveB:$('waveB').value});
+ paintSwatches();paint(true);remember(id)
+};
+for(const b of $('waveBands').children)b.onclick=()=>{
+ project.style.waveBand=b.dataset.band;waveUI();paint(true);remember()
+};
+on('resetWave',()=>{Object.assign(project.style,waveDefaults);styleUI();remember()});
+on('waveAudio',()=>$('audioInput').click());
+on('hearWave',()=>{if(track)toggle();else{pause();silentDemo()}});
+on('openWaves',()=>{
+ section('style');
+ const box=$('style'),pane=$('wavePanel');
+ box.scrollTop+=pane.getBoundingClientRect().top-box.getBoundingClientRect().top;
+ pane.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});scheduleDraft()
+});
+window.addEventListener('mm-language',waveUI);
 // Use word boundaries for the mask only. Always draw the complete shaped line.
 function wordMask(m,c,t,cue){
  if(!m.stops){
