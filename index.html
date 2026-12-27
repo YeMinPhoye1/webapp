@@ -3,6 +3,8 @@
 <!-- MM Video Saver · Full Edition (Player FX, Synced Lyrics, Studio Pro, Clip, Playlist, Folders, Sync, Owner Dashboard) -->
 <html lang="my">
 <head>
+<link rel="manifest" href="/mmvs.webmanifest">
+<link rel="apple-touch-icon" href="/mmvs-192.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>MM Video Saver</title>
@@ -4092,6 +4094,56 @@ html[lang=en] .mm-titles h1 em{font-weight:760}
 html[lang=en] .mm-jump b{line-height:1.5}
 @media(max-width:400px){html[lang=en] .mm-titles p{max-width:63%;font-size:12px}}
 </style>
+<style>
+#resumeTrack,.libraryTools,.listeningRow,.listeningRow>button:first-child,.waitingRow,.managerTop{display:flex;align-items:center;gap:10px;min-width:0}
+#resumeTrack{width:100%;padding:11px 16px;margin:13px auto 6px;cursor:pointer;text-align:left;border:1px solid var(--border);color:var(--accent);font-size:12.5px;border-radius:16px;background:var(--glass-bg-soft)}
+#resumeTrack span,.listeningInfo b,.listeningInfo small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#resumeTrack span{flex:1;color:var(--text)}
+#resumeTrack time,.eqBand output,.waitingRow small{font-variant-numeric:tabular-nums}
+.libraryTools{flex-wrap:wrap;gap:7px;margin-bottom:13px}
+.libraryTools button{min-height:34px;font-size:12px}
+#managerOpen svg,#installApp svg{width:15px;height:15px;flex-shrink:0}
+#installHint{color:var(--text-2);font-size:13px;line-height:1.8;margin:0 0 14px}
+#listening{padding:0 14px;background:var(--glass-bg-soft);border:1px solid var(--border);border-radius:17px;margin:0 0 14px}
+#listening summary{cursor:pointer;line-height:1.85;font-size:13px;font-weight:700;padding:11px 0;color:var(--text)}
+#listening summary::marker{color:var(--accent)}
+#playedList,#managerRows{font-size:13px;color:var(--text-2);line-height:1.8}
+#playedList{max-height:340px;overflow:auto}
+.listeningRow{border-top:1px solid var(--border);padding:9px 0}
+.listeningRow>button:first-child{flex:1;background:transparent;cursor:pointer;text-align:left;color:var(--text);border:0;padding:0}
+.listeningInfo{min-width:0;flex:1;font-size:13px;line-height:1.75}
+.listeningInfo small{color:var(--text-2);font-size:11.5px}
+.playDisk{display:grid;place-items:center;flex:none;border-radius:50%;width:33px;height:33px;color:var(--accent);background:#38cab51c;border:1px solid #45cab339}
+#resumeTrack:hover,.listeningRow>button:hover .playDisk{border-color:var(--accent)}
+#playedButtons{display:flex;justify-content:flex-end;gap:8px;margin-bottom:11px}
+#dlListBtn{flex-shrink:0;color:var(--accent)}
+#downloadManager{margin:auto;border-radius:22px;border:1px solid var(--border-strong);background:var(--mm-panel);color:var(--text);width:min(445px,94vw);max-height:84dvh;overflow:auto;padding:0;box-shadow:0 22px 90px #0006}
+#downloadManager::backdrop{background:#040918ac;backdrop-filter:blur(6px)}
+.managerTop{justify-content:space-between;padding:13px 18px;font-size:15px;border-bottom:1px solid var(--border)}
+#managerClose{font-size:21px}
+#managerRows{padding:18px}
+#managerRows b{display:block;color:var(--text);overflow-wrap:anywhere;font-size:14px}
+#managerRows small{font-size:12px;color:var(--accent)}
+#managerRows strong{display:block;padding:18px 0 7px}
+.dlCurrent{padding:12px 15px;border-radius:14px;background:#4ed9bc0e;border:1px solid #44debe33}
+.dlCurrent progress{display:block;width:100%;height:7px;accent-color:var(--accent);margin:7px 0}
+.waitingRow{padding:10px 2px;border-top:1px solid var(--border)}
+.waitingRow b{flex:1;min-width:0}
+.waitingRow small:last-child{max-width:35%;text-align:right;overflow-wrap:anywhere}
+#mpFxPanel{max-height:38dvh;overflow:auto;overscroll-behavior:contain}
+.eqBand{display:grid;grid-template-columns:60px minmax(44px,1fr) 46px;align-items:center;gap:8px;color:var(--text-2);font-size:11.5px;min-height:23px}
+.eqBand input{width:100%;min-width:0;margin:0;cursor:pointer;accent-color:var(--accent)}
+.eqBand output{color:var(--accent);text-align:right}
+#eqHeading{border-top:1px solid var(--border);padding-top:8px}
+#eqHeading b{font-size:12px}
+@media(max-width:500px){#resumeTrack{gap:7px;padding:10px;font-size:11px}#listening{padding:0 10px}.libraryTools button{padding:7px 9px;font-size:11px}}
+.eqBand input{height:24px;background:linear-gradient(90deg,var(--accent) 0 var(--eqFill),var(--border-strong) var(--eqFill) 100%) center/100% 4px no-repeat}
+.eqBand input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;border-radius:50%;height:14px;width:14px;background:var(--accent);box-shadow:0 1px 4px #0003}
+.eqBand input::-moz-range-thumb{border:0;border-radius:50%;height:14px;width:14px;background:var(--accent)}
+.eqBand input:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
+#fxServerNote{order:-1;border-top:none;padding:3px 0 6px;border-bottom:1px solid var(--border)}
+#eqHeading b{color:var(--text)}
+</style>
 </head>
 <body>
   <div id="liquidBg" class="liquid-bg" aria-hidden="true">
@@ -4240,6 +4292,10 @@ html[lang=en] .mm-jump b{line-height:1.5}
     </section>
 
     <!-- Live Active Download Banner (Visible across ALL tabs) -->
+    <dialog id="downloadManager" aria-labelledby="managerTitle"><div>
+      <div class="managerTop"><b id="managerTitle">Download manager</b><button type="button" class="icon-btn" id="managerClose" aria-label="Close manager">×</button></div>
+      <div id="managerRows"></div>
+    </div></dialog>
     <div id="dlBanner" class="dl-banner hidden">
       <div class="dl-banner-top">
         <div id="dlBannerIcon" class="dl-banner-icon"><span class="spinner"></span></div>
@@ -4250,6 +4306,7 @@ html[lang=en] .mm-jump b{line-height:1.5}
           </div>
           <div id="dlBannerStage" aria-live="polite" class="dl-banner-stage">Server နှင့် ချိတ်ဆက်နေပါတယ်...</div>
         </div>
+        <button id="dlListBtn" class="icon-btn" type="button" aria-label="View queue" title="View queue"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h9m-9 6h6m9-7v9m-3-3 3 3 3-3"/></svg></button>
         <button id="dlBannerCloseBtn" class="icon-btn hidden" type="button" style="width:28px;height:28px;" title="Dismiss">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
@@ -4398,6 +4455,7 @@ html[lang=en] .mm-jump b{line-height:1.5}
       </button>
     </div>
 
+      <button type="button" id="resumeTrack" class="hidden"></button>
       <div id="recentLinksWrap" class="history-strip hidden"></div>
 
       <div id="playlistDetectBar" class="playlist-detect-bar hidden">
@@ -4721,6 +4779,16 @@ html[lang=en] .mm-jump b{line-height:1.5}
     <!-- TAB 4: LIBRARY (FAVORITES & ACCOUNT) -->
     <section id="view-library" class="view">
       <h2 class="mm-heading">သိမ်းထားတာတွေ</h2>
+      <div class="libraryTools">
+        <button id="managerOpen" type="button" class="chip-btn"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h9m-9 6h6m9-7v9m-3-3 3 3 3-3"/></svg><span>Download manager</span><span id="dlCount"></span></button>
+        <button id="installApp" type="button" class="chip-btn hidden"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-4-4 4 4 4-4M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Install app</button>
+      </div>
+      <p id="installHint" hidden></p>
+      <details id="listening">
+       <summary>Recently played</summary>
+       <div id="playedList"></div>
+       <div id="playedButtons"><button type="button" id="playedMore" class="chip-btn hidden"></button><button type="button" id="playedClear" class="chip-btn hidden">Clear history</button></div>
+      </details>
       <div class="meta-stat-grid">
         <div class="stat-tile">
           <div id="statDownloads" class="stat-num">0</div>
@@ -4900,8 +4968,12 @@ html[lang=en] .mm-jump b{line-height:1.5}
           <input id="fxBassRange" class="mp-range" type="range" min="2" max="14" step="1" value="8" style="max-width:160px;" />
           <span id="fxBassVal" class="mp-fx-lbl" style="font-variant-numeric:tabular-nums;">+8dB</span>
         </div>
+        <div class="mp-fx-row" id="eqHeading"><b>Equalizer</b><button id="eqReset" type="button" class="mp-pill-btn">Reset EQ</button></div>
+        <label class="eqBand"><span>Bass</span><input type="range" id="eqBass" min="-12" max="12" step="1" value="0" aria-label="Bass"><output id="eqBassValue" for="eqBass">0 dB</output></label>
+        <label class="eqBand"><span>Vocal</span><input type="range" id="eqVocal" min="-12" max="12" step="1" value="0" aria-label="Vocal"><output id="eqVocalValue" for="eqVocal">0 dB</output></label>
+        <label class="eqBand"><span>Treble</span><input type="range" id="eqTreble" min="-12" max="12" step="1" value="0" aria-label="Treble"><output id="eqTrebleValue" for="eqTreble">0 dB</output></label>
         <div id="fxServerNote" class="mp-fx-note hidden">
-          <span>တီးလုံးအစစ်လိုက် Live Beat + Bass/Reverb FX ဖွင့်ရန်</span>
+          <span>အသံညှိရန် Server အသံကို ဖွင့်ပါ။</span>
           <button id="fxSwitchVpsBtn" class="mp-pill-btn active" type="button" style="flex-shrink:0;">Live Beat / FX</button>
         </div>
       </div>
@@ -5394,7 +5466,22 @@ window.addEventListener('mm-language',e=>{
 const mmLocale=(()=>{
  const key='mmvs_language_v1';
  const selector=document.getElementById('mmLanguage');
- const phrases=[
+ const phrases=[["အသံညှိရန် Server အသံကို ဖွင့်ပါ။","Use server audio for EQ and live effects."],
+["Continue listening", "ဆက်နားထောင်မယ်"],
+["Recently played", "မကြာသေးခင်က နားထောင်ထားတာတွေ"],
+["Download manager", "ဒေါင်းလုဒ်စာရင်း"],
+["Install app", "အက်ပ်ထည့်မယ်"],
+["Queued", "တန်းစီထားတာတွေ"],
+["Playback history", "နားထောင်ထားတဲ့စာရင်း"],
+["Clear history", "မှတ်တမ်းရှင်းမယ်"],
+["Equalizer", "အသံညှိမယ်"],
+["Bass", "ဘေ့စ်သံ"],
+["Vocal", "အဆိုသံ"],
+["Treble", "အမြင့်သံ"],
+["Reset EQ", "မူလအသံ"],
+["View queue", "တန်းစီထားတာတွေကြည့်မယ်"],
+["Close manager", "စာရင်းပိတ်မယ်"],
+
   ["သီချင်းစာသား","Lyrics"],
   ["သိမ်းမယ်","Save"],
   ["ချိတ်ဆက်နေပါတယ်…","Connecting…"],
@@ -6582,6 +6669,7 @@ const mmLabel=mmLocale.label;
       }
 
       function destroyCurrentMediaElement() {
+        checkpoint(true);nowListening=null;
         clearStreamWatchdog();
         clearYtPoll();
         detachWebAudioNodes();
@@ -6809,6 +6897,7 @@ const mmLabel=mmLocale.label;
           clearStreamWatchdog();
           applyPlaybackRateToCurrent();
           attachWebAudioIfEligible(mediaEl);
+          beginListening();
           const ch = state.streamItem && (state.streamItem.channel || state.streamItem.author);
           $("miniPlayerSub").textContent = (ch ? ch + " · " : "") + modeLabel;
           updatePlayButtonVisual(true);
@@ -6816,11 +6905,13 @@ const mmLabel=mmLocale.label;
 
         mediaEl.addEventListener("pause", () => {
           if (state.streamReqSeq !== reqId) return;
+          checkpoint(true);
           updatePlayButtonVisual(false);
         });
 
         mediaEl.addEventListener("timeupdate", () => {
           if (state.streamReqSeq !== reqId || state.seeking) return;
+          checkpoint();
           const ct = mediaEl.currentTime || 0;
           const du = mediaEl.duration || 0;
           curEl.textContent = fmtSec(ct);
@@ -7020,6 +7111,7 @@ const mmLabel=mmLocale.label;
               state.ytPollTimer = setInterval(() => {
                 if (state.streamReqSeq !== reqId || !state.ytPlayer || state.seeking) return;
                 try {
+                  checkpoint();
                   const ct = Number(state.ytPlayer.getCurrentTime()) || 0;
                   const du = Number(state.ytPlayer.getDuration()) || 0;
                   curEl.textContent = fmtSec(ct);
@@ -7044,6 +7136,7 @@ const mmLabel=mmLocale.label;
               const YTS = window.YT && window.YT.PlayerState;
               if (!YTS) return;
               if (ev.data === YTS.PLAYING) {
+                beginListening();
                 readyFired = true;
                 clearStreamWatchdog();
                 applyYtVisualMode(state.streamMode);
@@ -7051,6 +7144,7 @@ const mmLabel=mmLocale.label;
                 updateFxAvailabilityUi();
                 updatePlayButtonVisual(true);
               } else if (ev.data === YTS.PAUSED) {
+                checkpoint(true);
                 updatePlayButtonVisual(false);
               } else if (ev.data === YTS.ENDED) {
                 updatePlayButtonVisual(false);
@@ -7335,6 +7429,7 @@ const mmLabel=mmLocale.label;
 
       async function playTrackPreview(item, btnEl, preferredMode, resumeAtSec, manual=false, clipUntil=0) {
         if (!item) return;
+        if(clipUntil>0){checkpoint(true);nowListening=null}
         state.clipPreviewEnd=clipUntil;
         const mode = preferredMode === "video" ? "video" : "audio";
         let ytId = extractYoutubeId(item.url || "");
@@ -7469,6 +7564,7 @@ const mmLabel=mmLocale.label;
           return;
         }
         state.currentTab = tab || "save";
+        if(tab==="library")drawPlays();
         haptic("light");
         if (
           window.innerWidth < 960 &&
@@ -7650,6 +7746,7 @@ const mmLabel=mmLocale.label;
       }
 
       function renderJobBanner(job) {
+        trackDelivery(job);
         const banner = $("dlBanner");
         if (!job) {
           banner.classList.add("hidden");
@@ -7752,7 +7849,7 @@ const mmLabel=mmLocale.label;
             }
           } catch (_) {
             if (version!==pollVersion) return;
-            pollFailures++;
+            pollFailures++;drawDownloads();
             if (pollFailures>1) $("dlBannerStage").textContent=mmLabel("ချိတ်ဆက်မှု ပြန်စစ်နေပါတယ်။ ဖိုင်ကို ထပ်ပို့စရာ မလိုပါ။");
           } finally {
             clearTimeout(timer);
@@ -8097,6 +8194,7 @@ const mmLabel=mmLocale.label;
             const data=await deliveryRequest("download",payload,ctrl.signal,receiver);
             if (isWebMode && receiver!==peer.account) return;
             if (data.ok) {
+              confirmLabels(data,payload);
               if (data.job) renderJobBanner(data.job);
               if (data.added===0) showToast(mmLabel("ဒီဖိုင် တန်းစီထားပြီးပါပြီ။"));
               else if(data.added>1) showToast(data.added+(" "+mmLabel("ပုဒ် တန်းစီထားပါပြီ။")));
@@ -9572,7 +9670,7 @@ const mmLabel=mmLocale.label;
           return;
         }
 
-        state.me = data;
+        state.me = data;drawPlays();drawDownloads();
         peer.ready=syncPeer();
         state.channelUrl = data.channel_url || state.channelUrl;
         $("userPillText").textContent = data.first_name || mmLabel("Connected");
@@ -10360,6 +10458,7 @@ const mmLabel=mmLocale.label;
       }
 
       function handleTrackEnded() {
+        checkpoint(true,true);
         if (state.repeatMode === "one") {
           if (state.ytPlayer) {
             try { state.ytPlayer.seekTo(0, true); state.ytPlayer.playVideo(); return; } catch (_) {}
@@ -11430,7 +11529,7 @@ const mmLabel=mmLocale.label;
       function isSameOriginStreamEl(el) {
         if (!el) return false;
         const s = el.currentSrc || el.src || "";
-        return s.includes("/api/stream/");
+        try{const u=new URL(s,location.href);return u.origin===location.origin&&u.pathname.startsWith("/api/stream/")}catch{return false}
       }
 
       function detachWebAudioNodes() {
@@ -11461,7 +11560,13 @@ const mmLabel=mmLocale.label;
             _wa.dryGain.gain.value = 1.0;
             _wa.wetGain.gain.value = 0.0;
 
-            _wa.bassFilter.connect(_wa.analyser);
+            _wa.vocalFilter=_wa.ctx.createBiquadFilter();
+            _wa.vocalFilter.type='peaking';_wa.vocalFilter.frequency.value=2100;_wa.vocalFilter.Q.value=.85;
+            _wa.trebleFilter=_wa.ctx.createBiquadFilter();
+            _wa.trebleFilter.type='highshelf';_wa.trebleFilter.frequency.value=7200;
+            _wa.bassFilter.connect(_wa.vocalFilter);
+            _wa.vocalFilter.connect(_wa.trebleFilter);
+            _wa.trebleFilter.connect(_wa.analyser);
             _wa.analyser.connect(_wa.dryGain);
             _wa.dryGain.connect(_wa.ctx.destination);
             _wa.analyser.connect(_wa.convolver);
@@ -11489,7 +11594,9 @@ const mmLabel=mmLocale.label;
       function syncWebAudioParams() {
         if (_wa.ctx && _wa.bassFilter && _wa.wetGain && _wa.dryGain) {
           const now = _wa.ctx.currentTime;
-          _wa.bassFilter.gain.setTargetAtTime(state.fxBassOn ? state.fxBassDb : 0, now, 0.04);
+          _wa.bassFilter.gain.setTargetAtTime(Math.min(14,eq.Bass+(state.fxBassOn?state.fxBassDb:0)),now,.04);
+          _wa.vocalFilter.gain.setTargetAtTime(eq.Vocal,now,.04);
+          _wa.trebleFilter.gain.setTargetAtTime(eq.Treble,now,.04);
           _wa.wetGain.gain.setTargetAtTime(state.fxReverbOn ? 0.38 : 0.0, now, 0.06);
           _wa.dryGain.gain.setTargetAtTime(state.fxReverbOn ? 0.86 : 1.0, now, 0.06);
         }
@@ -11504,10 +11611,10 @@ const mmLabel=mmLocale.label;
       function applyPlaybackRateToCurrent() {
         const rate = Number(state.playbackRate) || 1.0;
         if ($("mpFxLbl")) {
-          $("mpFxLbl").textContent = (rate === 1 ? "1.0x" : `${rate}x`) + ((state.fxBassOn || state.fxReverbOn) ? " •" : "");
+          $("mpFxLbl").textContent = (rate === 1 ? "1.0x" : `${rate}x`) + ((hasEq() || state.fxBassOn || state.fxReverbOn) ? " •" : "");
         }
         if ($("mpFxBtn")) {
-          $("mpFxBtn").classList.toggle("active", rate !== 1 || state.fxBassOn || state.fxReverbOn || state.fxPitchShift);
+          $("mpFxBtn").classList.toggle("active", rate !== 1 || hasEq() || state.fxBassOn || state.fxReverbOn || state.fxPitchShift);
         }
         if (state.previewMediaEl) {
           try { state.previewMediaEl.playbackRate = rate; } catch (_) {}
@@ -13256,7 +13363,7 @@ const mmLabel=mmLocale.label;
         $("previewFavBtn").classList.remove("active-heart");
         $("cloudAccountSheet").classList.remove("open");
         if (!isWebMode) $("webCloudCard").classList.add("hidden");
-        pairUi();updateCloudCardUi();loadFavorites();
+        pairUi();updateCloudCardUi();loadFavorites();drawPlays();drawDownloads();
       }
       function installPeer(res,verifiedLink=null) {
         if (!res?.ok||!res.linked||!res.account||!Array.isArray(res.data?.favorites)||!Array.isArray(res.data?.folders)) return false;
@@ -13264,6 +13371,7 @@ const mmLabel=mmLocale.label;
         if(isWebMode&&!peer.account){peer.epoch++;forgetLink();}
         if(peer.account!==res.account) state.activeFolderId="all";
         Object.assign(peer,{account:res.account,name:res.name,handle:res.handle||"",rev:res.rev,data:res.data,dirty:false,status:"",conflict:false});
+        if(recentKey!==playsKey()){drawPlays();drawDownloads()}
         peer.base=JSON.parse(JSON.stringify(res.data));
         if(res.job?.active && !creatingDownload)renderJobBanner(res.job);
         state.folders=res.data.folders;
@@ -13917,6 +14025,204 @@ const mmLabel=mmLocale.label;
         }
       }
       bindGlassLight();
+
+      // Device playback history is isolated by Library account. Only public source links
+      // can be resumed. Do not serialize stream tickets, covers with tokens or init data.
+      const playerText=(my,en)=>mmLocale.language==='en'?en:my;
+      const deviceProfile=()=>peer.account||state.me?.user_id||tg?.initDataUnsafe?.user?.id||(isWebMode?'device':'mini');
+      const playsKey=()=>'mmvs_plays_1:'+deviceProfile();
+      const sourceForHistory=value=>{
+        try{
+          const id=extractYoutubeId(value);if(id)return ytWatch(id);
+          const u=new URL(value);
+          if(!/^https?:$/.test(u.protocol)||u.username||u.password||u.port||!/(^|\.)(tiktok\.com|instagram\.com|facebook\.com|fb\.watch|pinterest\.com|pin\.it|twitter\.com|x\.com|soundcloud\.com|vimeo\.com|spotify\.com|music\.apple\.com|dailymotion\.com)$/i.test(u.hostname))return '';
+          const v=u.searchParams.get('v');
+          return u.origin+u.pathname+(u.hostname.endsWith('facebook.com')&&v&&/^\d+$/.test(v)?'?v='+v:'')
+        }catch{return ''}
+      };
+      let recentKey='',listened=[],nowListening=null,morePlays=false,lastPlayWrite=0;
+      function readPlays(){
+        const key=playsKey();if(key===recentKey)return;
+        nowListening=null;morePlays=false;recentKey=key;listened=[];
+        try{
+          const entries=JSON.parse(localStorage.getItem(key)||'[]');
+          if(Array.isArray(entries))listened=entries.filter(t=>t?.url&&typeof t.url==='string'&&sourceForHistory(t.url)===t.url&&typeof t.title==='string'&&Number.isFinite(t.at)&&t.at>=0).slice(0,30)
+        }catch{}
+      }
+      function storePlays(){
+        if(recentKey!==playsKey())return;
+        try{localStorage.setItem(recentKey,JSON.stringify(listened))}catch{}
+      }
+      function beginListening(){
+        const t=state.streamItem;if(!t||state.clipPreviewEnd>0)return;
+        readPlays();
+        const url=sourceForHistory(t.url);if(!url)return;
+        const title=String(t.title||'').trim();
+        const entry={url,title:(!title||/^https?:/i.test(title)?new URL(url).hostname:title).slice(0,180),
+          channel:String(t.channel||t.author||'').slice(0,80),sourceKind:'confirmed',mode:state.streamMode,at:0};
+        listened=[entry,...listened.filter(row=>row.url!==url)].slice(0,30);
+        nowListening=entry;checkpoint(true)
+      }
+      function checkpoint(force=false,ended=false){
+        if(!nowListening||recentKey!==playsKey()||state.clipPreviewEnd>0)return;
+        if(!force&&performance.now()-lastPlayWrite<3000)return;
+        const sec=getCurrentPlaybackSec(),duration=getCurrentPlaybackDuration();
+        if(!Number.isFinite(sec))return;
+        lastPlayWrite=performance.now();
+        nowListening.at=ended||sec<2||(duration>0&&duration-sec<Math.min(5,duration*.05))?0:Math.floor(sec);
+        nowListening.duration=duration>0&&isFinite(duration)?duration:0;
+        nowListening.mode=state.streamMode;storePlays();if(ended)nowListening=null;
+        if(force)drawPlays();
+        else{
+          drawResume();
+          const top=$('playedList').querySelector('.listeningInfo small');
+          if(top&&nowListening===listened[0])top.lastChild.nodeValue=(nowListening.channel?' · ':'')+(nowListening.at?mmLabel('Continue listening')+' '+fmtSec(nowListening.at):nowListening.mode==='video'?'Video':'Audio')
+        }
+      }
+      function playRecent(t,fromStart=false){
+        const sec=fromStart?0:t.at;
+        if(state.streamItem&&sourceForHistory(state.streamItem.url)===t.url&&(state.ytPlayer||state.previewMediaEl)&&!state.clipPreviewEnd){
+          if(fromStart)seekCurrentPlayback(0);
+          else if(!isTrackActuallyPlaying())seekCurrentPlayback(getCurrentPlaybackSec()||sec);
+          else if(state.mpCollapsed)setMiniPlayerCollapsed(false);
+          return
+        }
+        state.playQueue=[];state.queueIndex=-1;updateQueueNavButtons();
+        playTrackPreview({...t},null,t.mode,sec)
+      }
+      function drawResume(){
+        const resume=$('resumeTrack'),last=listened.find(t=>t.at>0);
+        resume.classList.toggle('hidden',!last);
+        if(!last){resume.replaceChildren();resume.onclick=null;return}
+        resume.innerHTML=PLAY_ICON_SVG+'<b>'+mmLabel('Continue listening')+'</b><span translate="no">'+escHtml(last.title)+'</span><time>'+fmtSec(last.at)+'</time>';
+        resume.onclick=()=>playRecent(last)
+      }
+      function drawPlays(){
+        readPlays();drawResume();
+        const box=$('playedList');box.replaceChildren();
+        $('playedClear').classList.toggle('hidden',!listened.length);
+        $('playedMore').classList.toggle('hidden',listened.length<=5);
+        $('playedMore').textContent=morePlays?playerText('လျှော့ပြမယ်','Show less'):playerText('ထပ်ကြည့်မယ်','See more');
+        if(!listened.length){box.textContent=playerText('နားထောင်ထားတဲ့ သီချင်းတွေ ဒီမှာပေါ်လာပါမယ်။','Songs you play will appear here.');return}
+        for(const t of listened.slice(0,morePlays?30:5)){
+          const row=document.createElement('div');row.className='listeningRow';
+          const play=document.createElement('button');play.type='button';
+          play.innerHTML='<span class="playDisk">'+PLAY_ICON_SVG+'</span><span class="listeningInfo"><b translate="no">'+escHtml(t.title)+'</b><small><span translate="no">'+escHtml(t.channel)+'</span>'+(t.channel?' · ':'')+(t.at?mmLabel('Continue listening')+' '+fmtSec(t.at):t.mode==='video'?'Video':'Audio')+'</small></span>';
+          play.onclick=()=>playRecent(t);row.append(play);
+          if(t.at){
+            const start=document.createElement('button');start.className='chip-btn';start.textContent=playerText('အစကဖွင့်','Restart');
+            start.onclick=()=>playRecent(t,true);row.append(start)
+          }
+          box.append(row)
+        }
+      }
+      $('playedClear').onclick=()=>{nowListening=null;listened=[];morePlays=false;storePlays();drawPlays()};
+      $('playedMore').onclick=()=>{morePlays=!morePlays;drawPlays()};
+      window.addEventListener('pagehide',()=>checkpoint(true));
+      document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint(true)});
+      window.addEventListener('storage',e=>{if(e.key===recentKey){recentKey='';drawPlays()}});
+      // Keep progress and order from the delivery service. Never submit a second
+      // download from this panel. Remember confirmed queue labels for this tab.
+      const queueKey=()=>'mmvs_queue_1:'+deviceProfile();
+      let queueOwner='',waitingLabels=[],visibleJob=null;
+      function queueProfile(){
+        if(queueOwner===queueKey())return;
+        visibleJob=null;queueOwner=queueKey();waitingLabels=[];
+        try{
+          const saved=JSON.parse(sessionStorage.getItem(queueOwner));
+          if(saved?.expires>Date.now()&&Array.isArray(saved.waiting))waitingLabels=saved.waiting.slice(-100)
+        }catch{}
+      }
+      function confirmLabels(data,file){
+        queueProfile();
+        if(!data.added||!data.job?.active)return;
+        const count=Math.max(0,Number(data.position||1)-2);
+        const existing=waitingLabels.slice(-count);if(!count)existing.length=0;
+        const rows=file.mode==='batch'?file.items:[file];
+        const kind=file.mode==='batch'?'M4A':file.mode==='clip'?'Clip · '+file.quality:modeLabelText(file.mode,file.quality).split(' · ')[0];
+        const labels=rows.map(t=>({title:t.title&&!/^https?:/i.test(t.title)?String(t.title).slice(0,100):'Media',kind}));
+        const accepted=labels.length===data.added?labels:Array(data.added).fill(null);
+        if(data.position===1)accepted.shift();
+        waitingLabels=[...Array(Math.max(0,count-existing.length)).fill(null),...existing,...accepted]
+      }
+      function trackDelivery(job){
+        queueProfile();visibleJob=job;
+        const count=job?.active?Math.min(100,Math.max(0,Number(job.waiting)||0)):0;
+        if(Array.isArray(job?.queue))waitingLabels=job.queue;
+        if(waitingLabels.length>count)waitingLabels=waitingLabels.slice(waitingLabels.length-count);
+        while(waitingLabels.length<count)waitingLabels.push(null);
+        try{
+          if(count)sessionStorage.setItem(queueOwner,JSON.stringify({waiting:waitingLabels,expires:Date.now()+86400000}));
+          else sessionStorage.removeItem(queueOwner)
+        }catch{}
+        drawDownloads()
+      }
+      function drawDownloads(){
+        queueProfile();
+        const job=visibleJob,area=$('managerRows'),count=job?.active?waitingLabels.length+1:0;
+        $('dlCount').textContent=count?' · '+count:'';
+        area.replaceChildren();
+        if(!job){area.textContent=playerText('လက်ရှိ ဒေါင်းနေတဲ့ဖိုင် မရှိပါ။','No active downloads.');return}
+        const status=job.active?(job.status==='queued'?mmLabel('Queued'):playerText('လုပ်ဆောင်နေပါတယ်','In progress')):job.status==='done'?playerText('ပြီးပါပြီ','Completed'):playerText('မအောင်မြင်ပါ','Failed');
+        const pct=Math.max(0,Math.min(100,+job.progress||0));
+        const head=document.createElement('div');head.className='dlCurrent';
+        head.innerHTML='<small>'+escHtml(status)+' · '+escHtml(job.label||'Media')+(job.active&&pct?' · '+pct+'%':'')+'</small><b translate="no">'+escHtml(job.title||'Media')+'</b>';
+        if(job.active){
+          const meter=document.createElement('progress');meter.max=100;
+          if(pct)meter.value=pct;head.append(meter)
+        }
+        const info=document.createElement('span');
+        info.textContent=pollFailures>1?playerText('ချိတ်ဆက်မှု ပြန်စစ်နေပါတယ်…','Reconnecting…'):mmLocale.language==='en'&&/[က-႟]/.test(job.stage_text||'')?'':job.stage_text||'';
+        head.append(info);area.append(head);
+        if(waitingLabels.length){
+          const label=document.createElement('strong');label.textContent=mmLabel('Queued')+' · '+waitingLabels.length;area.append(label);
+          waitingLabels.forEach((row,i)=>{
+            const div=document.createElement('div');div.className='waitingRow';
+            div.innerHTML='<small>'+String(i+1).padStart(2,'0')+'</small><b translate="no">'+escHtml(row?.title||playerText('တန်းစီထားတဲ့ဖိုင်','Queued file'))+'</b><small>'+escHtml(row?.kind||'')+'</small>';area.append(div)
+          })
+        }
+      }
+      const manager=$('downloadManager');
+      function openManager(){drawDownloads();if(!manager.open)manager.showModal()}
+      $('managerOpen').onclick=$('dlListBtn').onclick=openManager;
+      $('managerClose').onclick=()=>manager.close();
+      manager.addEventListener('click',e=>{if(e.target===manager)manager.close()});
+      // Three independent bands follow the existing native-stream FX path.
+      const eqBands=['Bass','Vocal','Treble'],eq={Bass:0,Vocal:0,Treble:0};
+      try{
+        const settings=JSON.parse(localStorage.getItem('mmvs_eq_1')||'{}');
+        for(const band of eqBands)if(Number.isFinite(settings[band]))eq[band]=Math.max(-12,Math.min(12,settings[band]))
+      }catch{}
+      function hasEq(){return eqBands.some(k=>eq[k]!==0)}
+      function syncEq(save=false){
+        for(const band of eqBands){
+          $('eq'+band).style.setProperty('--eqFill',((eq[band]+12)/24*100)+'%');
+          $('eq'+band).value=eq[band];$('eq'+band+'Value').textContent=(eq[band]>0?'+':'')+eq[band]+' dB'
+        }
+        if(save){
+          try{localStorage.setItem('mmvs_eq_1',JSON.stringify(eq))}catch{}
+          syncWebAudioParams();applyPlaybackRateToCurrent()
+        }
+      }
+      for(const band of eqBands)$('eq'+band).oninput=e=>{eq[band]=Number(e.currentTarget.value);syncEq(true)};
+      $('eqReset').onclick=()=>{for(const band of eqBands)eq[band]=0;state.fxBassOn=false;updateFxAvailabilityUi();syncEq(true)};
+      syncEq();
+      // A supported browser can offer the native prompt. Other browsers get a menu hint.
+      let installEvent=null;
+      const installButton=$('installApp');
+      installButton.classList.toggle('hidden',!isWebMode||matchMedia('(display-mode: standalone)').matches||!!navigator.standalone);
+      window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installEvent=event});
+      window.addEventListener('appinstalled',()=>{installEvent=null;installButton.classList.add('hidden');$('installHint').hidden=true});
+      installButton.onclick=async()=>{
+        const prompt=installEvent;installEvent=null;
+        if(prompt){
+          try{await prompt.prompt();await prompt.userChoice;return}catch{}
+        }
+        $('installHint').textContent=playerText('ဘရောက်ဇာမီနူးမှာ Install app ဒါမှမဟုတ် Share → Add to Home Screen ကို ရွေးပါ။ အွန်လိုင်းလုပ်ဆောင်ချက်အတွက် အင်တာနက် လိုပါတယ်။','Use the browser menu → Install app or Share → Add to Home Screen, if available. Online features require internet.');
+        $('installHint').hidden=!$('installHint').hidden
+      };
+      window.addEventListener('mm-language',()=>{drawPlays();drawDownloads();$('installHint').hidden=true});
+      drawPlays();drawDownloads();
 
       boot();
     })();

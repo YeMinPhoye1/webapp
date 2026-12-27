@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="my">
 <head>
+<link rel="manifest" href="/mmvs.webmanifest">
+<link rel="apple-touch-icon" href="/mmvs-192.png">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17171c">
   <link id="appFavicon" rel="icon" type="image/svg+xml" data-logo="studio" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%232a1b4e%22%2F%3E%3Cpath%20d%3D%22M5%2014v6m5-10v14m6-18v22m6-16v10m5-7v4%22%20stroke%3D%22%23ccb4ff%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m25%202%201.5%203.5L30%207l-3.5%201.5L25%2012l-1.5-3.5L20%207l3.5-1.5Z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
@@ -437,6 +439,25 @@ header .mm-language{border-radius:8px}
 @media(max-width:385px){header .brand{font-size:0;gap:0}header .brand svg{width:25px}}
 @media(max-width:335px){header .mm-language,header .ico,header #projects{width:25px}header{gap:3px}}
 </style>
+<style>
+#lyTools{padding-bottom:7px}
+#autoSync{margin:0 14px 6px;min-height:32px;flex:none;color:var(--accent2);background:#b397ff14;border:1px solid #b397ff44;gap:6px;font-size:12px}
+#lyrics:has(#tapping:not([hidden])) #autoSync{display:none}
+#templates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#templates button{padding:0 8px 0 0;display:flex;justify-content:start;font-size:12px;overflow:hidden;gap:9px;background:#27272f;border:1px solid var(--stroke);min-width:0;line-height:1.65}
+#templates img{width:35%;height:55px;object-fit:cover}
+#templates button:hover,#useVideo[aria-pressed=true]{color:var(--accent2);border-color:var(--acc)}
+#videoSlot{margin-top:7px}
+#useVideo{display:block;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dropVideo{width:100%;margin-top:9px;min-height:33px;font-size:12px}
+#snapshotList{font-size:13px;color:var(--muted)}
+.projectFile{padding:12px 0;border-top:1px solid var(--stroke)}
+.projectFile b{display:block;overflow-wrap:anywhere;color:#fff}
+.projectFile .line{margin-top:7px;flex-wrap:wrap;gap:5px}
+.projectFile .line button{font-size:12px;padding:5px 9px;min-height:32px}
+#remaining{color:var(--accent2);font-size:13px;font-variant-numeric:tabular-nums}
+@media(max-height:740px){#autoSync{min-height:29px;margin-bottom:2px}}
+</style>
 </head>
 <body>
 <div id="studio">
@@ -469,6 +490,8 @@ header .mm-language{border-radius:8px}
   <section id="backdrops">
    <div class="heading"><i data-icon="photo"></i>နောက်ခံပုံ<span class="grow"></span><button class="link" id="dropImage"><i data-icon="plus"></i>ပုံထည့်မယ်</button></div>
    <div id="gallery"></div>
+   <button id="dropVideo" class="soft"><i data-icon="plus"></i>Video background</button>
+   <div id="videoSlot" class="line" hidden><button class="soft" id="useVideo" translate="no"></button><button class="ico" id="removeVideo" title="Remove video" data-icon="trash"></button></div>
    <div id="bgSliders"></div>
   </section>
   <section>
@@ -487,17 +510,20 @@ header .mm-language{border-radius:8px}
   <div id="tabs"><button class="sel" data-side="lyrics"><i data-icon="captions"></i>စာသား<span id="count">21</span></button><button data-side="style"><i data-icon="sliders"></i>စတိုင်</button></div>
   <div id="lyrics" class="pane">
    <div id="lyTools"><button class="soft" id="import"><i data-icon="import"></i>စာသားထည့်ရန်</button><button id="sync" class="soft"><i data-icon="tap"></i>အချိန်မှတ်ရန်</button><button class="soft ico" id="add" title="စာတစ်ပိုဒ် ထပ်ထည့်ရန်" data-icon="plus"></button></div>
+   <button id="autoSync" class="soft"><i data-icon="clock"></i>Auto sync</button>
    <div hidden id="tapping"><div class="line"><b id="tapTitle"></b><span class="grow"></span><button class="ico" id="endTap" data-icon="close" title="အချိန်မှတ်ခြင်း ရပ်ရန်"></button></div><div id="tapText"></div><button class="primary" id="tap">စချိန်မှတ်မယ် <kbd>Space</kbd></button></div>
    <div class="scroll" id="cues"></div>
    <div class="offset"><div class="line"><i data-icon="clock"></i>အားလုံး အချိန်ရွှေ့ရန်<span class="grow"></span><button class="link" id="reset" title="အချိန်ရွှေ့ထားမှု ဖျက်ရန်"><i data-icon="reset"></i><output id="offset"></output></button></div><div class="line"><button data-delta="-.5">−0.5s</button><button data-delta="-.1">−0.1s</button><button data-delta=".1">+0.1s</button><button data-delta=".5">+0.5s</button></div></div>
   </div>
   <div id="style" class="pane scroll" hidden>
    <section><div class="heading">စာသားလှုပ်ရှားမှု</div>
-    <select aria-label="စာသားလှုပ်ရှားမှု" id="animation"><option value="fade_rise">အပေါ်ကို ဖြည်းဖြည်းတက်မယ်</option><option value="pure_fade">တဖြည်းဖြည်း ပေါ်လာမယ်</option><option value="subtle_scale">တဖြည်းဖြည်း ကြီးလာမယ်</option><option value="slide">ဘေးတိုက်ရွေ့မယ်</option><option value="pop">ခုန်ထွက်မယ်</option><option value="wipe">ဘယ်မှညာ ပေါ်လာမယ်</option><option value="flip">လှန်ဖွင့်မယ်</option><option value="karaoke">သီချင်းလိုက်ဆိုရန် · Karaoke</option><option value="none">အငြိမ်</option></select>
+    <select aria-label="စာသားလှုပ်ရှားမှု" id="animation"><option value="fade_rise">အပေါ်ကို ဖြည်းဖြည်းတက်မယ်</option><option value="pure_fade">တဖြည်းဖြည်း ပေါ်လာမယ်</option><option value="subtle_scale">တဖြည်းဖြည်း ကြီးလာမယ်</option><option value="slide">ဘေးတိုက်ရွေ့မယ်</option><option value="pop">ခုန်ထွက်မယ်</option><option value="wipe">ဘယ်မှညာ ပေါ်လာမယ်</option><option value="flip">လှန်ဖွင့်မယ်</option><option value="words">Word by word</option><option value="karaoke">သီချင်းလိုက်ဆိုရန် · Karaoke</option><option value="none">အငြိမ်</option></select>
     <button class="soft" id="previewEffect"><i data-icon="play"></i>လှုပ်ရှားမှု စမ်းကြည့်မယ်</button>
     <label class="check" id="karaokeSettings">ဖြည့်မယ့်အရောင် <input type="color" id="highlight"></label>
     <label class="check">နောက်ခံပုံ ဖြည်းဖြည်းချင်း ချဲ့မယ်<input type="checkbox" id="zoomBG"></label>
    </section>
+   <section><div class="heading">Music visualizer</div><select id="visualizer" aria-label="Music visualizer"><option value="off">No visualizer</option><option value="bars">Equalizer bars</option><option value="wave">Waveform</option></select></section>
+   <section><div class="heading">Templates</div><div id="templates"></div></section>
    <section><div class="heading">စာသားစတိုင်</div><div id="presets"></div></section>
    <section id="position"></section>
    <section id="effects"><div class="heading">အနားသတ်နဲ့ အရိပ်</div></section>
@@ -524,6 +550,7 @@ header .mm-language{border-radius:8px}
 </footer>
 </div>
 <input type="file" hidden id="audioInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac">
+<input type="file" hidden id="videoInput" accept="video/*">
 <input type="file" hidden id="bgInput" accept="image/*">
 <input type="file" hidden id="fontInput" accept=".ttf,.otf,.woff,.woff2">
 <input type="file" hidden id="subInput" accept=".srt,.lrc,.txt,.vtt,.ass">
@@ -537,6 +564,17 @@ const mmLocale=(()=>{
  const key='mmvs_language_v1';
  const selector=document.getElementById('mmLanguage');
  const phrases=[
+["Auto sync", "အလိုအလျောက် အချိန်ညှိမယ်"],
+["My projects", "သိမ်းထားတဲ့ ပရောဂျက်များ"],
+["Templates", "အသင့်သုံး ပုံစံများ"],
+["Video background", "နောက်ခံဗီဒီယို ထည့်မယ်"],
+["Remove video", "ဗီဒီယိုဖယ်မယ်"],
+["Word by word", "စကားလုံးအလိုက် အရောင်ပြောင်းမယ်"],
+["Music visualizer", "သီချင်းအသံလှိုင်း"],
+["Equalizer bars", "လှိုင်းတန်းများ"],
+["Waveform", "လှိုင်းမျဉ်း"],
+["No visualizer", "အသံလှိုင်း မပြပါ"],
+
   ["MM Video Saver သို့ ပြန်သွားမယ်","Back to MM Video Saver"],
   ["ပရောဂျက်အမည်","Project name"],
   ["နောက်ပြန်ဆုတ်ရန် (Ctrl+Z)","Undo (Ctrl+Z)"],
@@ -899,7 +937,7 @@ function show(title,html){note.hidden=true;document.body.append(note);$('dialogT
 function dismiss(){if(!locked){note.hidden=true;document.body.append(note);modal.close()}}
 on('close',dismiss);modal.oncancel=e=>{e.preventDefault();if(locked){if(job)job.abort=true}else dismiss()};
 modal.onclick=e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss()}};
-const fresh=()=>({name:'အချစ်',lyrics:example.map(c=>({...c})),offset:0,style:{...STYLE_PRESETS.crisp_sky,fontSize:94,outlineWidth:2,outlineOpacity:45,shadowBlur:10,bgDim:8,vignette:16,posY:46,animation:'fade_rise',slowZoom:false,font:'WaTokeLay',background:0,highlight:'#ffdf83',panX:50,panY:50,scale:100},quality:'1080p_ultra',fps:30});
+const fresh=()=>({name:'အချစ်',lyrics:example.map(c=>({...c})),offset:0,style:{...STYLE_PRESETS.crisp_sky,fontSize:94,outlineWidth:2,outlineOpacity:45,shadowBlur:10,bgDim:8,vignette:16,posY:46,animation:'fade_rise',slowZoom:false,visualizer:'off',font:'WaTokeLay',background:0,highlight:'#ffdf83',panX:50,panY:50,scale:100},quality:'1080p_ultra',fps:30});
 let project=fresh(),pos=2,media={},customFace=null,track=null,ctx=null,playing=false,source=null,origin=0,started=0,speed=1,raf=0,active=-1,tapIndex=-1,job=null;
 const dur=()=>track?track.duration:Math.max(1,Math.ceil(project.lyrics.reduce((v,c)=>Math.max(v,c.end+project.offset),0))||108);
 const snapshot=()=>JSON.stringify(project),draftKey='lyric-studio.draft.v2:/lyrics-studio';
@@ -907,7 +945,7 @@ let past=[],future=[],last=snapshot(),group='',savedAt=0,timer;
 function historyUI(){$('undo').disabled=!past.length;$('redo').disabled=!future.length}
 // One local draft. Persist the original files, never AudioBuffers or blob URLs.
 // Store the small timeline checkpoint synchronously as well, for pagehide.
-const assetKeys=['audio','image','font'];
+const assetKeys=['audio','image','font','video'];
 let assetIDs={},resuming=true,leaving=false,saveWarning=false,dbPromise,baseline;
 function openDraftDB(){
  if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
@@ -1157,14 +1195,15 @@ function layout(text,s){
 function background(c,w,h,t,s,still){
  const n=s.background;
  const image=n===4?media.image?.element:images[n];
- const img=image&&image.naturalWidth?image:images[0];
+ const v=n===5?videoBG():null,img=v||(image&&image.naturalWidth?image:images[0]);
+ const iw=img?.videoWidth||img?.naturalWidth,ih=img?.videoHeight||img?.naturalHeight;
  const key=[w,h,n,img?.naturalWidth,s.scale,s.panX,s.panY,s.bgDim,s.vignette,s.posY].join(',');
- if(key!==backgroundKey){
-  const b=cachedBG;b.width=w;b.height=h;
+ if(v||key!==backgroundKey){
+  const b=cachedBG;if(b.width!==w)b.width=w;if(b.height!==h)b.height=h;
   const g=b.getContext('2d',{alpha:false});g.imageSmoothingQuality='high';
   g.fillStyle='#181522';g.fillRect(0,0,w,h);
-  if(img?.naturalWidth){
-   const z=Math.max(w/img.naturalWidth,h/img.naturalHeight)*s.scale/100,dw=img.naturalWidth*z,dh=img.naturalHeight*z;
+  if(iw&&ih){
+   const z=Math.max(w/iw,h/ih)*s.scale/100,dw=iw*z,dh=ih*z;
    g.drawImage(img,(w-dw)*s.panX/100,(h-dh)*s.panY/100,dw,dh);
   }
   g.fillStyle='rgba(0,0,0,'+s.bgDim/100+')';g.fillRect(0,0,w,h);
@@ -1180,7 +1219,7 @@ function findCue(t){const at=t-project.offset;
 const transitions=new Set(['slide','pop','wipe','flip']);
 function render(c,t,idx=findCue(t),plain=false,demo=null){
  const w=c.canvas.width,h=c.canvas.height,s=project.style;
- background(c,w,h,t,s,plain);if(plain||(idx<0&&!demo))return;
+ background(c,w,h,t,s,plain);if(!plain)visual(c,w,h,t,s);if(plain||(idx<0&&!demo))return;
  const cue=demo||project.lyrics[idx],length=cue.end-cue.start,elapsed=demo?demo.at:t-project.offset-cue.start;
  let alpha=1,move=0,x=0,z=1,sy=1,wipe=1;
  if(s.animation!=='none'){
@@ -1202,7 +1241,8 @@ function render(c,t,idx=findCue(t),plain=false,demo=null){
  const m=layout(cue.text,s);
  c.save();c.scale(w/1080,w/1080);c.translate(540+x,m.cy+move);c.scale(z*m.factor,sy*z*m.factor);c.globalAlpha=alpha;
  c.font=m.size+'px '+typeface(s);c.textBaseline='alphabetic';c.textAlign='center';c.lineJoin='round';c.lineWidth=s.outlineWidth*2;
- const karaoke=s.animation==='karaoke',progress=elapsed/length*m.lines.length;
+ const stops=s.animation==='words'?wordMask(m,c,elapsed/length,demo?null:cue):null;
+ const karaoke=stops||s.animation==='karaoke',progress=elapsed/length*m.lines.length;
  m.lines.forEach((line,i)=>{
   const y=m.baseline+i*m.lh;
   c.save();
@@ -1215,7 +1255,7 @@ function render(c,t,idx=findCue(t),plain=false,demo=null){
   if(s.shadowOpacity){c.shadowColor='rgba(0,0,0,'+s.shadowOpacity/100+')';c.shadowBlur=s.shadowBlur*w/1080;c.shadowOffsetY=3*w/1080}
   c.fillStyle=s.textColor;
   if(karaoke){
-   let q=clamp(progress-i,0,1),width=c.measureText(line).width;
+   let q=stops?stops[i]:clamp(progress-i,0,1),width=c.measureText(line).width;
    if(width>0){const g=c.createLinearGradient(-width/2,0,width/2,0);g.addColorStop(0,s.highlight);g.addColorStop(q,s.highlight);g.addColorStop(q,s.textColor);g.addColorStop(1,s.textColor);c.fillStyle=g}
   }
   c.fillText(line,0,y);c.restore()
@@ -1225,10 +1265,10 @@ function render(c,t,idx=findCue(t),plain=false,demo=null){
 // Keep the preview and export on the same conservative animation windows.
 function movingAt(t,index){
  const s=project.style,clip=project.lyrics[index];
- if(s.slowZoom)return true;
+ if(s.slowZoom||videoBG()||(track&&s.visualizer&&s.visualizer!=='off'))return true;
  if(!clip||s.animation==='none')return false;
  const transition=transitions.has(s.animation);
- return s.animation==='karaoke'||t-project.offset-clip.start<(transition ? .53:.23)||clip.end+project.offset-t<(transition ? .31:.20)
+ return s.animation==='words'||s.animation==='karaoke'||t-project.offset-clip.start<(transition ? .53:.23)||clip.end+project.offset-t<(transition ? .31:.20)
 }
 let effectFrame=0;
 function tryEffect(){
@@ -1248,6 +1288,7 @@ function tryEffect(){
 }
 on('previewEffect',()=>{pause();tryEffect()});
 function paint(force=false){
+ if(!locked)followVideo(pos,playing,speed);
  if(effectFrame){cancelAnimationFrame(effectFrame);effectFrame=0;force=true}
  const index=findCue(pos),moving=movingAt(pos,index);
  const key=index+'_'+(moving?pos:'still');
@@ -1304,9 +1345,9 @@ function styleUI(){
  let found=false;for(let b of $('colors').children){const ok=b.title===s.textColor.toLowerCase();b.classList.toggle('sel',ok);found||=ok}
  $('color').parentElement.classList.toggle('sel',!found);
  $('font').value=s.font;$('color').value=s.textColor;$('animation').value=s.animation;$('zoomBG').checked=s.slowZoom;$('highlight').value=s.highlight;
- $('karaokeSettings').hidden=s.animation!=='karaoke';$('qualityLabel').textContent=QUALITY_MAP[project.quality].w+'p';paint(true)
+ videoPanel();$('karaokeSettings').hidden=!['karaoke','words'].includes(s.animation);$('qualityLabel').textContent=QUALITY_MAP[project.quality].w+'p';paint(true)
 }
-for(let [id,k] of Object.entries({font:'font',color:'textColor',animation:'animation',zoomBG:'slowZoom',highlight:'highlight'})){
+for(let [id,k] of Object.entries({font:'font',color:'textColor',animation:'animation',zoomBG:'slowZoom',highlight:'highlight',visualizer:'visualizer'})){
  $(id).oninput=()=>{project.style[k]=id==='zoomBG'?$(id).checked:$(id).value;styleUI();remember(id);
  if(id==='animation'&&!playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches)tryEffect()}
 }
@@ -1472,6 +1513,7 @@ async function readMedia(key,file,quiet=false){
    if(!buffer.duration)throw Error();return {file,buffer}
   }catch{fail(mmLabel("သီချင်းဖိုင် ဖတ်မရပါ။ MP3 သို့မဟုတ် WAV ဖိုင်နဲ့ စမ်းကြည့်ပါ။"))}
  }
+ if(key==='video')return openBackdrop(file);
  if(key==='image'){
   const element=new Image(),url=URL.createObjectURL(file);
   try{element.src=url;await element.decode();if(!element.naturalWidth)throw Error();return {file,url,element}}
@@ -1490,6 +1532,7 @@ function install(key,item){
   $('dropAudio').title=item?.file.name||mmLabel("သီချင်းထည့်ရန် ဖိုင်ကို ဆွဲထည့်နိုင်ပါတယ်");
   $('dropAudio').querySelector('.round').innerHTML=icon(track?'music':'upload')
  }
+ if(key==='video'&&media.video){const v=media.video.element;v.onseeked=null;v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(media.video.url)}
  if(key==='image'&&media.image)URL.revokeObjectURL(media.image.url);
  if(key==='font'){
   if(customFace)document.fonts.delete(customFace);
@@ -1506,11 +1549,12 @@ async function addFile(key,file){
  if(locked){if(data.url)URL.revokeObjectURL(data.url);return}
  install(key,data);
  if(key==='audio'){stopTap();pos=modal.open&&$('pickAudio')?Math.min(pos,dur()):0;list()}
- if(key==='image'){Object.assign(project.style,{background:4,scale:100,panX:50,panY:50});gallery()}
+ if(key==='image'||key==='video'){Object.assign(project.style,{background:key==='video'?5:4,scale:100,panX:50,panY:50});gallery()}
  if(key==='font')project.style.font='Custom';
  styleUI();remember();stash();toast((mmLabel("ထည့်ပြီးပါပြီ ·")+" ")+file.name)
 }
 const addAudio=bindFile('dropAudio','audioInput',file=>addFile('audio',file));
+const addVideo=bindFile('dropVideo','videoInput',file=>addFile('video',file));
 const addImg=bindFile('dropImage','bgInput',file=>addFile('image',file));
 const addFont=bindFile('dropFont','fontInput',file=>addFile('font',file));
 on('removeAudio',()=>{install('audio',null);stopTap();list();stash()});
@@ -1521,7 +1565,7 @@ window.addEventListener('drop',e=>{
  if(/\.(lrc|srt|txt|vtt|ass)$/i.test(f.name)){importDialog();subFile(f)}
  else if(/\.(ttf|woff2?|otf)$/i.test(f.name))addFont(f);
  else if(/\.lyric$/i.test(f.name))openProject(f);
- else if(f.type.startsWith('image/'))addImg(f);else addAudio(f)
+ else if(f.type.startsWith('video/'))addVideo(f);else if(f.type.startsWith('image/'))addImg(f);else addAudio(f)
 });
 function timestamp(v){
  const a=v.trim().replace(',','.').split(':').map(Number);return a.reduce((n,x)=>60*n+x,0)
@@ -1589,22 +1633,24 @@ function cleanProject(obj){
  for(let k of ['textColor','highlight'])if(typeof s[k]==='string'&&/^#[0-9a-f]{6}$/i.test(s[k]))t[k]=s[k];
  if(['WaTokeLay','MyanmarUI','MyanmarSerif','Custom','system'].includes(s.font))t.font=s.font;
  if([...$('animation').options].some(o=>o.value===s.animation))t.animation=s.animation;
- if([0,1,2,3,4].includes(s.background))t.background=s.background;t.slowZoom=!!s.slowZoom;
+ if(['off','bars','wave'].includes(s.visualizer))t.visualizer=s.visualizer;
+ if([0,1,2,3,4,5].includes(s.background))t.background=s.background;t.slowZoom=!!s.slowZoom;
  return p
 }
 // Portable edit file: little-endian JSON size, UTF-8 metadata, then raw media bytes.
-function saveProject(){
+function saveProject(){download(projectBlob(),base()+'.lyric')}
+function projectBlob(value=project){
  const list=[],blobs=[];
- for(const key of ['audio','image','font']){
+ for(const key of ['audio','image','font','video']){
   const f=media[key]?.file;if(!f)continue;
   list.push({key,name:f.name,size:f.size,type:f.type});blobs.push(f)
  }
- const meta=new TextEncoder().encode(JSON.stringify({format:'LyricStudio/1',project,list}));
+ const meta=new TextEncoder().encode(JSON.stringify({format:'LyricStudio/1',project:value,list}));
  const header=new DataView(new ArrayBuffer(4));header.setUint32(0,meta.length,true);
- download(new Blob([header,meta,...blobs],{type:'application/octet-stream'}),base()+'.lyric')
+ return new Blob([header,meta,...blobs],{type:'application/octet-stream'})
 }
 function restore(p,files={}){
- pause();stopTap();for(const k of ['audio','image','font'])install(k,files[k]||null);
+ pause();stopTap();for(const k of ['audio','image','font','video'])install(k,files[k]||null);
  project=p;if(!media.image&&project.style.background===4)project.style.background=0;if(!customFace&&project.style.font==='Custom')project.style.font='WaTokeLay';
  past=[];future=[];last=snapshot();pos=0;group='';speed=1;$('rate').value=1;refresh();zoomTo(1);$('cues').scrollTop=0;if(!track&&p.lyrics.length)goCue(0,false);if(!resuming)stash()
 }
@@ -1615,22 +1661,24 @@ async function loadProject(f){
   else{
    const n=new DataView(await f.slice(0,4).arrayBuffer()).getUint32(0,true);
    if(!n||n>20000000||n+4>f.size)throw Error();
-   let i=n+4;const doc=JSON.parse(await f.slice(4,i).text());if(doc.format!=='LyricStudio/1'||!Array.isArray(doc.list)||doc.list.length>3)throw Error();
+   let i=n+4;const doc=JSON.parse(await f.slice(4,i).text());if(doc.format!=='LyricStudio/1'||!Array.isArray(doc.list)||doc.list.length>4)throw Error();
    obj=cleanProject(doc.project);
    for(let part of doc.list){
-    if(!['audio','font','image'].includes(part.key)||files[part.key]||!Number.isSafeInteger(part.size)||part.size<1||part.size+i>f.size)throw Error();
+    if(!assetKeys.includes(part.key)||files[part.key]||!Number.isSafeInteger(part.size)||part.size<1||part.size+i>f.size)throw Error();
     const file=new File([f.slice(i,i+part.size)],part.name,{type:part.type});i+=part.size;
     files[part.key]=await readMedia(part.key,file)
    }
   }
   const p=cleanProject(obj);dismiss();restore(p,files);toast(mmLabel("ပရောဂျက် ဖွင့်ပြီးပါပြီ။"))
- }catch{if(files.image)URL.revokeObjectURL(files.image.url);fail(mmLabel("ပရောဂျက် ဖိုင်မမှန်ပါ သို့မဟုတ် မီဒီယာဖိုင် ဖတ်မရပါ။"))}
+ }catch{if(files.video)URL.revokeObjectURL(files.video.url);if(files.image)URL.revokeObjectURL(files.image.url);fail(mmLabel("ပရောဂျက် ဖိုင်မမှန်ပါ သို့မဟုတ် မီဒီယာဖိုင် ဖတ်မရပါ။"))}
 }
 const openProject=bindFile('projectInput','projectInput',loadProject);
 function projectMenu(){
  pause();const draft=localDraft()
  show(mmLabel("ပရောဂျက်"),("<label>"+mmLabel("ပရောဂျက်အမည်")+"<input type=\"text\" id=\"rename\" maxlength=\"72\"></label><div class=\"menu\"><button id=\"saveProject\" class=\"primary\"><i data-icon=\"export\"></i>"+mmLabel("မီဒီယာဖိုင်တွေနဲ့အတူ သိမ်းမယ် (.lyric)")+"</button><button id=\"loadProject\" class=\"soft\"><i data-icon=\"folder\"></i>"+mmLabel("ပရောဂျက် ဖွင့်မယ်")+"</button>")+(draft?("<button class=\"soft\" id=\"restore\"><i data-icon=\"reset\"></i>"+mmLabel("နောက်ဆုံးသိမ်းထားတဲ့ ပရောဂျက် ပြန်ဖွင့်မယ်")+"</button>"):'')+("<button id=\"new\" class=\"soft\"><i data-icon=\"plus\"></i>"+mmLabel("အလွတ်ကနေ စမယ်")+"</button><button id=\"example\" class=\"soft\"><i data-icon=\"music\"></i>"+mmLabel("မူရင်းစာသား ၂၁ ပိုဒ် ပြန်သုံးမယ်")+"</button></div><small>"+mmLabel("ဒီဘရောက်ဇာမှာ နောက်ဆုံးပရောဂျက်တစ်ခုကို မီဒီယာနဲ့အတူ အလိုအလျောက် သိမ်းပါတယ်။ အသစ်စရင် အဟောင်းကို အစားထိုးပါမယ်။ တခြားစက်မှာ ဆက်လုပ်ဖို့ .lyric ဖိုင် သိမ်းထားပါ။")+"</small><button class=\"link\" id=\"manual\">"+mmLabel("အသုံးပြုနည်း")+"</button>"));
  $('rename').value=project.name;$('rename').oninput=()=>{$('projectName').value=$('rename').value;project.name=$('rename').value;remember('name')};
+ $('saveProject').insertAdjacentHTML('beforebegin','<button id="manageProjects" class="soft">'+icon('folder')+mmLabel('My projects')+'</button>');
+ on('manageProjects',projectShelf);
  on('saveProject',saveProject);on('loadProject',()=>$('projectInput').click());
  if(draft)on('restore',()=>{dismiss();resumeDraft()});
  on('manual',help);
@@ -1714,7 +1762,7 @@ function exportDialog(){
   $('bounds').hidden=mode!=='custom';project.quality=$('res').value;project.fps=+$('fps').value;
   $('fastRow').hidden=pref.format==='webm';
   pref.fast=$('fastMP4').checked;
-  $('fastHint').textContent=!pref.fast?(mmLabel("တစ်လျှောက်လုံး")+" ")+project.fps+(" "+mmLabel("FPS နဲ့ ထုတ်မယ်။")):project.style.slowZoom?mmLabel("နောက်ခံပုံ လှုပ်နေချိန်မှာ အမြန်နှုန်း သိပ်မကွာပါဘူး။"):(mmLabel("ပုံငြိမ်ချိန်မှာ ထပ်နေတဲ့ပုံတွေကို ကျော်ပြီး လှုပ်ရှားချိန်မှာ")+" ")+project.fps+(" "+mmLabel("FPS သုံးမယ်။"));
+  $('fastHint').textContent=!pref.fast?(mmLabel("တစ်လျှောက်လုံး")+" ")+project.fps+(" "+mmLabel("FPS နဲ့ ထုတ်မယ်။")):(project.style.slowZoom||videoBG()||project.style.visualizer&&project.style.visualizer!=='off')?mmLabel("နောက်ခံပုံ လှုပ်နေချိန်မှာ အမြန်နှုန်း သိပ်မကွာပါဘူး။"):(mmLabel("ပုံငြိမ်ချိန်မှာ ထပ်နေတဲ့ပုံတွေကို ကျော်ပြီး လှုပ်ရှားချိန်မှာ")+" ")+project.fps+(" "+mmLabel("FPS သုံးမယ်။"));
   $('lighter').hidden=project.quality==='720p_fast'&&project.fps===24;
   const q=QUALITY_MAP[project.quality];$('qualityLabel').textContent=q.w+'p';remember('quality');
   pref.from=+$('from').value;pref.to=+$('to').value;
@@ -1752,12 +1800,13 @@ function exportDialog(){
 on('export',exportDialog);on('quality',exportDialog);
 function statusText(s){$('engine').textContent=s}
 function progress(task,n){
- const len=task.to-task.from;n=Math.min(len,n);$('done').value=n/len;$('percent').textContent=Math.floor(n/len*100)+'%';$('elapsed').textContent=time(n)+' / '+time(len);$('partial').disabled=n<.2||task.partial
+ const len=task.to-task.from;n=Math.min(len,n);remainingTime(task,n,len);$('done').value=n/len;$('percent').textContent=Math.floor(n/len*100)+'%';$('elapsed').textContent=time(n)+' / '+time(len);$('partial').disabled=n<.2||task.partial
 }
 async function realtime(task,forceWebm){
  const {q,fps,from,to}=task;
  if(!window.MediaRecorder||!canvas.captureStream)throw Error('MediaRecorder');
  const out=document.createElement('canvas');out.width=q.w;out.height=q.h;
+ if(videoBG())await seekBackdrop(from);
  const c=out.getContext('2d',{alpha:false});render(c,from);
  let dest,src,rec,loop,stream,failure,start;
  try{
@@ -1784,7 +1833,7 @@ async function realtime(task,forceWebm){
      if(document.hidden&&!task.partial)task.abort=true;
      if(rec.state!=='inactive')rec.stop();return
     }
-    render(c,from+length);loop=setTimeout(run,Math.max(3,Math.round(1000/fps-(clock()-start-length)*1e3)))
+    followVideo(from+length,true);render(c,from+length);loop=setTimeout(run,Math.max(3,Math.round(1000/fps-(clock()-start-length)*1e3)))
    }catch(e){failure=e;if(rec.state!=='inactive')rec.stop()}
   }
   run();await stopped;if(failure)throw failure;
@@ -1792,7 +1841,7 @@ async function realtime(task,forceWebm){
   const ext=mime.includes('mp4')?'mp4':'webm';
   return {blob:new Blob(chunks,{type:'video/'+ext}),ext,desc:mime.split(';')[0],duration:length}
  }finally{
-  clearTimeout(loop);if(src){try{src.stop()}catch{}src.disconnect()}
+  media.video?.element.pause();clearTimeout(loop);if(src){try{src.stop()}catch{}src.disconnect()}
   if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(t=>t.stop());out.width=out.height=1
  }
 }
@@ -1801,7 +1850,7 @@ async function startExport(from,to){
  if(!track){exportDialog();$('pickAudio').focus();return}
  locked=true;
  const task=job={from,to,q:QUALITY_MAP[project.quality],fps:project.fps,fast:pref.fast!==false,abort:false,partial:false};
- show(mmLabel("ဗီဒီယိုထုတ်နေပါတယ်"),("<div class=\"line\"><b id=\"percent\" class=\"fixed\">0%</b><span class=\"grow\"></span><small id=\"elapsed\"></small></div><progress id=\"done\" max=\"1\" value=\"0\"></progress><p id=\"engine\">"+mmLabel("ဗီဒီယို ပြင်ဆင်နေပါတယ်…")+"</p><div class=\"line\"><button id=\"cancelExport\" class=\"soft\">"+mmLabel("ပယ်ဖျက်မယ်")+"</button><button id=\"partial\" class=\"soft\" disabled>"+mmLabel("ဒီအထိ သိမ်းမယ်")+"</button></div>"));
+ show(mmLabel("ဗီဒီယိုထုတ်နေပါတယ်"),("<div class=\"line\"><b id=\"percent\" class=\"fixed\">0%</b><span class=\"grow\"></span><small id=\"elapsed\"></small></div><progress id=\"done\" max=\"1\" value=\"0\"></progress><output id=\"remaining\"></output><p id=\"engine\">"+mmLabel("ဗီဒီယို ပြင်ဆင်နေပါတယ်…")+"</p><div class=\"line\"><button id=\"cancelExport\" class=\"soft\">"+mmLabel("ပယ်ဖျက်မယ်")+"</button><button id=\"partial\" class=\"soft\" disabled>"+mmLabel("ဒီအထိ သိမ်းမယ်")+"</button></div>"));
  progress(task,0);on('cancelExport',()=>{task.abort=true;statusText(mmLabel("ရပ်နေပါတယ်…"))});
  on('partial',()=>{task.partial=true;$('partial').disabled=true});
  let result,wake;
@@ -1814,7 +1863,7 @@ async function startExport(from,to){
     if(cfg?.audio&&!task.abort){statusText('MP4 · H.264'+(cfg.audio?cfg.audio.codec==='opus'?' + Opus':' + AAC':'')+' · '+task.q.label);result=await offlineMP4(task,cfg)}
    }catch(e){if(!task.abort)console.warn('MP4',e.message);if(task.partial)throw e}
   }
-  if(!result&&!task.abort)result=await realtime(task,pref.format==='webm');
+  if(!result&&!task.abort){progress(task,0);result=await realtime(task,pref.format==='webm')}
  }catch(e){if(!task.abort)console.warn('export',e.message)}
  finally{locked=false;job=null;$('close').disabled=false;wake?.release().catch(()=>{});paint(true)}
  if(task.abort){dismiss();toast(mmLabel("ဗီဒီယိုထုတ်တာ ပယ်ဖျက်ပြီးပါပြီ။"));return}
@@ -1947,6 +1996,7 @@ async function offlineMP4(task,config){
      end++
     }
    }
+   if(videoBG()){await seekBackdrop(t);check()}
    if(moving||stillIndex!==idx)render(c,t,idx);
    stillIndex=moving?null:idx;
    const stop=Math.min(maxTicks,end*stride),ts=Math.round(i*1e6/fps);
@@ -1980,7 +2030,269 @@ async function offlineMP4(task,config){
  }finally{if(ve&&ve.state!=='closed')ve.close();if(ae&&ae.state!=='closed')ae.close();target.width=1;target.height=1}
 }
 
+// All analysis stays in the editor. Use the decoded audio clock for both encoders.
+const studioText=(my,en)=>mmLocale.language==='en'?en:my;
+const templates=[
+ ['Sad','လွမ်းဆွေး',1,'soft_cinema','pure_fade','#d6eaff','#94c8ff',27,55],
+ ['Romantic','အချစ်',0,'clean_minimal','words','#fff6f7','#ff99be',19,47],
+ ['Cinematic','ရုပ်ရှင်',3,'soft_cinema','slide','#fff2d9','#ffcf81',32,65],
+ ['Anime','အန်နီမေး',2,'bold_outline','pop','#ffffff','#91ebff',13,44]
+];
+function makeTemplates(){
+ $('templates').replaceChildren();
+ for(const [en,my,bg,preset,animation,textColor,highlight,bgDim,posY] of templates){
+  const b=document.createElement('button'),pic=new Image();
+  pic.alt='';pic.src=photos[bg];b.append(pic,studioText(my,en));b.title=en;
+  b.onclick=()=>{
+   Object.assign(project.style,STYLE_PRESETS[preset],{background:bg,animation,textColor,highlight,bgDim,posY,scale:100,panX:50,panY:50,slowZoom:false});
+   styleUI();remember();if(!playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches)tryEffect()
+  };
+  $('templates').append(b)
+ }
+}
+makeTemplates();window.addEventListener('mm-language',makeTemplates);
+function videoBG(){return project.style.background===5?media.video?.element:null}
+function videoPanel(){
+ $('videoSlot').hidden=!media.video;
+ $('useVideo').textContent=media.video?.file.name||'';
+ $('useVideo').setAttribute('aria-pressed',!!videoBG());
+ $('visualizer').value=project.style.visualizer||'off'
+}
+on('useVideo',()=>{if(media.video){project.style.background=5;styleUI();remember()}});
+on('removeVideo',()=>{if(videoBG())project.style.background=0;install('video',null);styleUI();remember();stash()});
+async function openBackdrop(file){
+ const element=document.createElement('video'),url=URL.createObjectURL(file);
+ element.muted=element.defaultMuted=element.loop=element.playsInline=true; element.preload='auto';
+ try{
+  await new Promise((ok,bad)=>{
+   const timer=setTimeout(()=>finish(bad),20000);
+   function finish(cb){clearTimeout(timer);element.onloadeddata=element.onerror=null;cb()}
+   element.onloadeddata=()=>finish(ok);element.onerror=()=>finish(bad);element.src=url
+  });
+  if(!element.videoWidth||!(element.duration>0&&isFinite(element.duration)))throw Error();
+  element.onseeked=()=>{if(!playing&&!locked&&videoBG()===element)paint(true)};
+  return {element,url,file}
+ }catch{URL.revokeObjectURL(url);fail(studioText('နောက်ခံဗီဒီယို ဖွင့်မရပါ။ MP4 သို့မဟုတ် WebM ဖိုင်နဲ့ စမ်းပါ။','Cannot read this video. Try MP4 or WebM.'))}
+}
+function followVideo(t,run,rate=1){
+ const v=media.video?.element;if(!v)return;
+ if(!videoBG()||!run)v.pause();
+ if(!videoBG())return;
+ const point=t%v.duration;
+ if(!v.seeking&&Math.abs(v.currentTime-point)>(run?.16:.002)&&(run||v.pausedAt!==point)){
+  v.pausedAt=run?null:point;v.currentTime=point
+ }
+ if(run)v.pausedAt=null;
+ if(run){if(v.playbackRate!==rate)v.playbackRate=rate;if(v.paused)v.play().catch(()=>{})}
+}
+async function seekBackdrop(t){
+ const v=videoBG();if(!v)return;v.pause();
+ const point=t%v.duration;
+ if(!v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-point)<.001)return;
+ await new Promise((resolve,reject)=>{
+  function ready(){if(!v.seeking&&v.readyState>=2)finish(true)}
+  function failed(){finish(false)}
+  function finish(ok){
+   clearTimeout(timer);v.removeEventListener('seeked',ready);v.removeEventListener('loadeddata',ready);v.removeEventListener('error',failed);
+   ok?resolve():reject(Error('Video frame unavailable'))
+  }
+  const timer=setTimeout(failed,6000);
+  v.addEventListener('seeked',ready);v.addEventListener('loadeddata',ready);v.addEventListener('error',failed);
+  v.pausedAt=null;v.currentTime=point
+ })
+}
+function visual(c,w,h,t,s){
+ const mode=s.visualizer;if(!track||!mode||mode==='off')return;
+ const count=mode==='bars'?52:152, step=w*.76/count;
+ const span=Math.round(track.sampleRate*(mode==='bars'?.19:.07));
+ const data=track.getChannelData(0),other=track.numberOfChannels>1?track.getChannelData(1):data;
+ const at=Math.round(track.sampleRate*t-span/2);
+ c.save();c.translate(w*.12,h*.866);c.globalAlpha=.85;
+ const grad=c.createLinearGradient(0,0,w*.76,0);grad.addColorStop(0,s.textColor);grad.addColorStop(.5,s.highlight);grad.addColorStop(1,s.textColor);
+ c.strokeStyle=grad;c.lineWidth=Math.max(1.6,mode==='bars'?step*.53:w*.0038);c.lineCap='round';c.lineJoin='round';c.beginPath();
+ for(let i=0;i<count;i++){
+  const x=step*(i+.5),j=at+Math.floor(i*span/count);
+  if(mode==='bars'){
+   let energy=0;
+   const n=Math.floor(span/count);
+   for(let k=j;k<j+n;k+=3)energy+=(data[k]||0)**2+(other[k]||0)**2;
+   const y=h*(.001+.042*Math.tanh(3*Math.sqrt(energy*1.5/n)));
+   c.moveTo(x,-y);c.lineTo(x,y)
+  }else{
+   const y=h*.048*Math.tanh(((data[j]||0)+(other[j]||0))*1.5);
+   if(i)c.lineTo(x,y);else c.moveTo(x,y)
+  }
+ }
+ c.stroke();c.restore()
+}
+// Use word boundaries for the mask only. Always draw the complete shaped line.
+function wordMask(m,c,t,cue){
+ if(!m.stops){
+  let total=0;
+  m.stops=m.lines.map(line=>{
+   const stops=[],width=c.measureText(line).width;
+   let prefix='';
+   for(const part of words?splitText(line,words):line.split(/(\s+)/)){
+    prefix+=part;
+    if(!part.trim()||!width)continue;
+    const end=clamp(c.measureText(prefix).width/width,0,1);
+    if(!/[\p{L}\p{N}]/u.test(part)&&stops.length){stops.at(-1).end=end;continue}
+    stops.push({at:total,end});total+=Math.sqrt(splitText(part,clusters).length)
+   }
+   return stops
+  });m.wordWeight=total
+ }
+ // Snap word steps to nearby attacks, keeping order and line edits intact.
+ const start=cue?cue.start+project.offset:0,span=cue?cue.end-cue.start:0;
+ if(m.audio!==track||m.start!==start||m.span!==span){
+  m.audio=track;m.start=start;m.span=span;
+  const stops=m.stops.flat(),samples=track?.getChannelData(0),rate=track?.sampleRate||0;
+  for(let i=0;i<stops.length;i++){
+   const stop=stops[i],fraction=stop.at/m.wordWeight;
+   stop.when=fraction;
+   if(!samples||!span||!i)continue;
+   const gap=Math.min(stop.at-stops[i-1].at,(stops[i+1]?.at??m.wordWeight)-stop.at)/m.wordWeight;
+   const center=start+fraction*span,range=Math.min(.16,.4*gap*span);
+   let peak=.005;
+   for(let delta=-range;delta<=range;delta+=.01){
+    const k=Math.round((center+delta)*rate),n=Math.floor(rate*.025);
+    if(k<n||k+n>=samples.length)continue;
+    let rise=0;
+    for(let j=0;j<n;j+=10)rise+=Math.abs(samples[k+j])-Math.abs(samples[k-j]);
+    const score=rise*10/n-.04*(delta/range)**2;
+    if(score>peak){peak=score;stop.when=fraction+delta/span}
+   }
+  }
+ }
+ return m.stops.map(stops=>{let q=0;for(const v of stops){if(t<v.when)break;q=v.end}return q})
+}
+// Find active audio and snap weighted line boundaries to quiet passages and attacks.
+function syncLines(audio,cues,lo,hi){
+ const stride=Math.max(1,Math.round(audio.sampleRate*.025)),step=stride/audio.sampleRate;
+ const start=Math.floor(lo*audio.sampleRate),n=Math.ceil((hi-lo)/step);
+ if(!cues.length||n<4*cues.length)fail(studioText('စာကြောင်းတွေအတွက် အချိန်ပိုရွေးပေးပါ။','Select a longer range for these lines.'));
+ const a=audio.getChannelData(0),b=audio.numberOfChannels>1?audio.getChannelData(1):a;
+ const energy=new Float32Array(n);let peak=0;
+ for(let i=0;i<n;i++){
+  let sum=0;const p=start+i*stride,end=Math.min(p+stride,Math.floor(hi*audio.sampleRate),a.length);
+  for(let j=p;j<end;j+=6)sum+=a[j]*a[j]+b[j]*b[j];
+  energy[i]=Math.sqrt(sum*3/stride);peak=Math.max(peak,energy[i])
+ }
+ if(peak<.0001)fail(studioText('ရွေးထားတဲ့အပိုင်းမှာ အသံမတွေ့ပါ။','No sound found in this range.'));
+ const gate=peak*.052;
+ let first=energy.findIndex(x=>x>=gate),last=n;
+ while(last>first&&energy[last-1]<gate)last--;
+ if(last-first<4*cues.length){first=0;last=n}
+ const weights=cues.map(v=>Math.sqrt(2+splitText(v.text.trim(),clusters).length));
+ const total=weights.reduce((a,b)=>a+b,0),avg=(last-first)/cues.length;
+ const edges=[first];let weight=0;
+ for(let i=1;i<cues.length;i++){
+  weight+=weights[i-1];const target=first+(last-first)*weight/total;
+  const min=edges[i-1]+4,max=last-4*(cues.length-i),center=clamp(target,min,max);
+  const win=Math.max(2,Math.min(avg*.48,120));
+  let best=Math.round(center),score=-Infinity;
+  for(let j=Math.max(min,Math.ceil(center-win));j<=Math.min(max,center+win);j++){
+   const before=(energy[j-1]+energy[j-2]+energy[j-3])/3;
+   const after=(energy[j]+energy[j+1]+energy[j+2])/3;
+   const rank=(after-before)*1.7/peak-before/peak-.9*((j-center)/win)**2;
+   if(rank>score){score=rank;best=j}
+  }
+  edges.push(best)
+ }
+ edges.push(last);
+ return cues.map((cue,i)=>({...cue,start:round(lo+step*edges[i]),end:round(Math.min(hi,lo+step*edges[i+1]))}))
+}
+on('autoSync',()=>{
+ if(working||locked)return;
+ if(!track){toast(studioText('အရင်ဆုံး သီချင်းဖိုင်ထည့်ပါ။','Add an audio file first.'));return}
+ if(!project.lyrics.length){importDialog();return}
+ pause();stopTap();
+ show(mmLabel('Auto sync'),'<p>'+studioText('သီချင်းသံ၊ ခဏနားတဲ့နေရာနဲ့ စာကြောင်းအရှည်အရ အချိန်ကို ခန့်မှန်းပေးမယ်။ စာသားစဆိုတဲ့အချိန်နဲ့ ပြီးချိန်ကို စက္ကန့်နဲ့ ရွေးပါ။ လက်ရှိအချိန်တွေကို အစားထိုးမယ်။ Undo နဲ့ ပြန်ယူနိုင်ပါတယ်။','Estimate line timing from sound, pauses and line length. Set the first and last vocal times in seconds. This replaces current timings and can be undone.')+'</p><div class="line"><label>'+studioText('အစ (စက္ကန့်)','Start (s)')+'<input type="number" min="0" step=".01" id="vocalFrom" value="0"></label><label>'+studioText('အဆုံး (စက္ကန့်)','End (s)')+'<input type="number" min="0" step=".01" id="vocalTo" value="'+dur().toFixed(3)+'"></label></div><button class="primary" id="alignNow">'+mmLabel('Auto sync')+' · '+project.lyrics.length+'</button>');
+ on('alignNow',()=>{
+  try{
+   const a=$('vocalFrom').valueAsNumber,b=Math.min(dur(),$('vocalTo').valueAsNumber);
+   if(!(a>=0&&b>a))fail(studioText('အချိန် ပြန်စစ်ပေးပါ။','Check the time range.'));
+   const lines=syncLines(track,project.lyrics,a,b);checkLyrics(lines);
+   project.lyrics=lines;project.offset=0;dismiss();changed();jump(lines[0].start);$('cues').scrollTop=0;
+   toast(studioText('အချိန်ညှိပြီးပါပြီ။ နားထောင်ပြီး လိုသလို ပြန်ညှိနိုင်ပါတယ်။','Timing estimated. Play to review and fine-tune.'))
+  }catch(e){toast(e.message)}
+ })
+});
+function remainingTime(task,n,len){
+ const output=$('remaining');if(!output)return;
+ const now=performance.now();
+ if(!task.eta||n<task.eta.prev||!n)task.eta={start:now,prev:0};
+ task.eta.prev=n;
+ if(n>=len||task.partial){output.textContent=studioText('အသံနဲ့ ဗီဒီယို ပေါင်းနေပါတယ်…','Finishing audio and video…');return}
+ const seconds=(now-task.eta.start)/1000;
+ output.textContent=seconds<.35||n<.03?studioText('ကြာချိန် တွက်နေပါတယ်…','Estimating time…'):studioText('ခန့်မှန်းကျန်ချိန် ','Estimated time left ')+time(Math.ceil(seconds*(len-n)/n),0)
+}
+// Named snapshots use their own database so the small auto-resume draft stays independent.
+async function shelf(action,key,value){
+ const db=await new Promise((ok,bad)=>{
+  const request=indexedDB.open('mmvs-studio-projects',1);
+  request.onupgradeneeded=()=>request.result.createObjectStore('projects',{keyPath:'id'});
+  request.onerror=()=>bad(request.error);request.onsuccess=()=>ok(request.result)
+ });
+ try{
+  return await new Promise((ok,bad)=>{
+   const tx=db.transaction('projects',action==='list'?'readonly':'readwrite'),items=tx.objectStore('projects');
+   const req=action==='list'?items.getAll():action==='save'?items.put(value):items.delete(key);
+   tx.oncomplete=()=>ok(req.result);tx.onabort=()=>bad(tx.error)
+  })
+ }finally{db.close()}
+}
+function shelfError(){toast(studioText('ဒီစက်မှာ သိမ်းမရပါ။ နေရာလွတ်စစ်ပြီး .lyric ဖိုင်အဖြစ် သိမ်းပါ။','Storage unavailable or full. Save a .lyric backup instead.'))}
+async function projectShelf(){
+ if(working||resuming||locked)return;
+ pause();stopTap();
+ show(mmLabel('My projects'),'<p>'+studioText('ဒီဘရောက်ဇာမှာပဲ သိမ်းမယ်။ အရေးကြီးတဲ့ ပရောဂျက်တွေကို .lyric ဖိုင်ပါ သိမ်းထားပါ။','Saved in this browser. Download a .lyric backup for important work.')+'</p><label>'+studioText('ပရောဂျက်အမည်','Project name')+'<input id="shelfName" maxlength="72" type="text"></label><button id="newSnapshot" class="primary">'+icon('plus')+studioText('အသစ်သိမ်းမယ်','Save a new copy')+'</button><div id="snapshotList"></div>');
+ const list=$('snapshotList'),name=$('shelfName');
+ name.value=project.name;
+ async function save(id){
+  const text=name.value.trim()||'Lyric Story';
+  if(working)return;
+  try{
+   working++;
+   const row={id:id||crypto.randomUUID?.()||String(Date.now())+Math.random(),name:text,at:Date.now(),position:pos,duration:dur(),blob:projectBlob({...project,name:text})};
+   pendingRead=shelf('save',row.id,row);await pendingRead;
+   $('projectName').value=project.name=text;remember();stash();
+  }catch{shelfError();return}finally{working--}
+  if(list.isConnected&&modal.open)await projectShelf();
+  toast(studioText('ပရောဂျက် သိမ်းပြီးပါပြီ။','Project saved.'))
+ }
+ on('newSnapshot',()=>save());
+ try{
+  const rows=await shelf('list');
+  if(!list.isConnected)return;
+  if(!rows.length)list.textContent=studioText('သိမ်းထားတဲ့ ပရောဂျက် မရှိသေးပါ။','No saved projects yet.');
+  for(const row of rows.sort((a,b)=>b.at-a.at)){
+   const box=document.createElement('div');box.className='projectFile';
+   box.innerHTML='<b translate="no">'+esc(row.name)+'</b><small>'+new Date(row.at).toLocaleString()+' · '+time(row.duration,0)+' · '+(row.blob.size/1048576).toFixed(1)+' MB</small><div class="line"></div>';
+   const add=(label,callback)=>{
+    const button=document.createElement('button');button.className='soft';button.textContent=label;
+    button.onclick=()=>{if(!working)callback()};box.lastElementChild.append(button)
+   };
+   add(studioText('ဖွင့်','Open'),async()=>{
+    if(!confirm(studioText('လက်ရှိအလုပ်ကို အစားထိုးမှာပါ။ သိမ်းပြီးပြီဆိုရင် ဆက်ဖွင့်ပါ။','Replace the current draft? Save any changes first.')))return;
+    try{
+     working++;pendingRead=loadProject(new File([row.blob],'studio.lyric'));await pendingRead;
+     jump(row.position||0)
+    }catch(e){toast(e.message)}finally{working--}
+   });
+   add(studioText('အစားထိုး','Replace'),()=>{if(confirm(studioText('ဒီပရောဂျက်နေရာမှာ လက်ရှိအလုပ်ကို သိမ်းမလား။','Overwrite this copy with the current project?')+'\n'+row.name))save(row.id)});
+   add('.lyric',()=>download(row.blob,row.name+'.lyric'));
+   add(studioText('ဖျက်','Delete'),async()=>{
+    if(!confirm(studioText('ဒီပရောဂျက်ကို ဖျက်မလား။','Delete this saved copy?')+'\n'+row.name))return;
+    try{await shelf('delete',row.id);if(list.isConnected)projectShelf()}catch{shelfError()}
+   });
+   list.append(box)
+  }
+ }catch{shelfError()}
+}
+
 function refresh(){
+ if(project.style.background===5&&!media.video)project.style.background=0;
  if(project.style.background===4&&!media.image)project.style.background=0;
  if(project.style.font==='Custom'&&!customFace)project.style.font='WaTokeLay';
  $('projectName').value=project.name;gallery();list();styleUI();historyUI()
