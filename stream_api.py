@@ -113,6 +113,11 @@ async def _sweeper(app):
     finally:
         task.cancel()
         await asyncio.gather(task,return_exceptions=True)
+        pending = list(_STREAM_JOBS.values())
+        for lookup in pending:
+            lookup.cancel()
+        await asyncio.gather(*pending, return_exceptions=True)
+        _STREAM_TICKETS.clear()
         _LOOKUPS.close()
 
 
@@ -210,7 +215,7 @@ def _cleanup_expired(force=False):
     for ip, times in list(_IP_RATE.items()):
         if not times or times[-1] < now - 60:
             _IP_RATE.pop(ip,None)
-    for store in (_STREAM_TOKENS, _EXTRACT_CACHE, _SEARCH_CACHE, _INSPECT_CACHE, _PLAYLIST_CACHE, _LYRICS_CACHE):
+    for store in (_STREAM_TICKETS, _STREAM_TOKENS, _EXTRACT_CACHE, _SEARCH_CACHE, _INSPECT_CACHE, _PLAYLIST_CACHE, _LYRICS_CACHE):
         for k in [k for k, v in store.items() if v["exp"] <= now]:
             store.pop(k, None)
     for key,ticket in list(_CLIP_TICKETS.items()):
@@ -897,78 +902,148 @@ def _extract_stream_sync(url: str, mode: str) -> dict:
     }
 
 
+# Short answers for mobile connections. A slow extractor stays in the bounded
+# worker pool and writes the cache even when the first HTTP request goes away.
+_STREAM_JOBS = {}
+_STREAM_TICKETS = {}
+_STREAM_WAIT = 0.65
+_STREAM_DEADLINE = 45.0
+
+
+async def _resolve_media(key):
+    url, mode = key
+    try:
+        value = await _LOOKUPS.run(("media", url, mode), _extract_stream_sync, key, _STREAM_DEADLINE)
+        value["exp"] = time.time() + EXTRACT_CACHE_TTL_SEC
+        _EXTRACT_CACHE[key] = value
+        return value
+    finally:
+        if _STREAM_JOBS.get(key) is asyncio.current_task():
+            _STREAM_JOBS.pop(key, None)
+
+
+def _stream_reply(data, status=200):
+    return web.json_response(data, status=status, headers={"Cache-Control": "no-store"})
+
+
+def _stream_error(code, mobile):
+    # A gateway can replace upstream 50x errors with unparseable HTML.
+    reason = {
+        "EXPIRED": (410, "Preparation expired"),
+        "STREAM_TIMEOUT": (504, "Stream extract timeout"),
+        "UNAVAILABLE": (502, "Stream unavailable"),
+        "BUSY": (503, "Server busy"),
+    }
+    status, message = reason[code]
+    if not mobile and code == "BUSY":
+        return _busy_response()
+    return _stream_reply({"ok": False, "code": code, "error": message}, 200 if mobile else status)
+
+
+def _stream_done(task):
+    if not task.cancelled():
+        task.exception()
+
+
 async def handle_stream_prepare(request: web.Request) -> web.Response:
     _cleanup_expired()
     if not _check_rate_limit(_get_client_ip(request)):
-        return web.json_response(
-            {"ok": False, "error": "ခဏစောင့်ပြီးမှ ပြန်ဖွင့်ပေးပါ (Rate limit)"},
-            status=429,
-            headers={"Cache-Control": "no-store"},
-        )
-
+        return _stream_reply({"ok": False, "code": "LIMIT", "error": "Rate limit"}, 429)
     try:
         body = await request.json()
-        if not isinstance(body,dict):
-            raise ValueError("Expected a JSON object")
+        if not isinstance(body, dict):
+            raise ValueError()
     except Exception:
-        return web.json_response({"ok": False, "error": "Invalid JSON"}, status=400)
+        return _stream_reply({"ok": False, "error": "Invalid JSON"}, 400)
 
-    url = str(body.get("url") or "").strip()
-    mode = "video" if str(body.get("mode") or "audio").lower() == "video" else "audio"
-
-    if not re.match(r"^https?://\S+$", url, re.I) or len(url) > 1500:
-        return web.json_response({"ok": False, "error": "Invalid URL"}, status=400)
-
-    cache_key = (url, mode)
     now = time.time()
-    cached = _EXTRACT_CACHE.get(cache_key)
-    if cached and cached["exp"] > now:
-        extracted = cached
+    mobile = body.get("async") is True
+    ticket = body.get("ticket")
+    if ticket is not None:
+        if not mobile or not isinstance(ticket, str) or not re.fullmatch(r"[A-Za-z0-9_-]{32}", ticket):
+            return _stream_reply({"ok": False, "error": "Invalid ticket"}, 400)
+        job = _STREAM_TICKETS.get(ticket)
+        if not job or job["exp"] <= now:
+            return _stream_error("EXPIRED", True)
+        key, task = job["key"], job["task"]
+        url, mode = key
+        if "reply" in job:
+            return _stream_reply(job["reply"])
+        extracted = None
     else:
-        loop = asyncio.get_running_loop()
-        try:
-            extracted = await _LOOKUPS.run(("media",url,mode), _extract_stream_sync, (url, mode,), 14.0)
-            extracted["exp"] = now + EXTRACT_CACHE_TTL_SEC
-            _EXTRACT_CACHE[cache_key] = extracted
-        except _AtCapacity:
-            return _busy_response()
-        except asyncio.TimeoutError:
-            return web.json_response(
-                {"ok": False, "error": "Stream extract timeout"},
-                status=504,
-                headers={"Cache-Control": "no-store"},
-            )
-        except Exception as exc:
-            return web.json_response(
-                {"ok": False, "error": "ခဏနေ ပြန်စမ်းပေးပါ။"},
-                status=502,
-                headers={"Cache-Control": "no-store"},
-            )
+        url = str(body.get("url") or "").strip()
+        mode = "video" if str(body.get("mode") or "audio").lower() == "video" else "audio"
+        if not re.fullmatch(r"https?://\S+", url) or len(url) > 1500:
+            return _stream_reply({"ok": False, "error": "Invalid URL"}, 400)
+        url = _clip_watch_url(url) or url
+        key = (url, mode)
+        extracted = _EXTRACT_CACHE.get(key)
+        if not extracted or extracted["exp"] <= now:
+            extracted = None
+            task = _STREAM_JOBS.get(key)
+            if task is None:
+                if len(_STREAM_JOBS) >= _LOOKUPS.limit:
+                    return _stream_error("BUSY", mobile)
+                task = asyncio.create_task(_resolve_media(key))
+                task.add_done_callback(_stream_done)
+                _STREAM_JOBS[key] = task
 
+    if extracted is None:
+        # wait() neither cancels a shared job nor confuses a completed task's
+        # own TimeoutError with the end of a short poll.
+        if not task.done():
+            await asyncio.wait({task}, timeout=_STREAM_WAIT if mobile else 14.0)
+        if not task.done():
+            if not mobile:
+                return _stream_error("STREAM_TIMEOUT", False)
+            if ticket is None:
+                if len(_STREAM_TICKETS) >= 256:
+                    return _stream_error("BUSY", True)
+                ticket = secrets.token_urlsafe(24)
+                _STREAM_TICKETS[ticket] = {"task": task, "key": key, "exp": now + 75}
+            return _stream_reply({"ok": True, "pending": True, "ticket": ticket,
+                                  "retry_ms": 1600}, 202)
+        if task.cancelled():
+            return _stream_error("EXPIRED", mobile)
+        try:
+            extracted = task.result()
+        except _AtCapacity:
+            return _stream_error("BUSY", mobile)
+        except (asyncio.TimeoutError, TimeoutError):
+            return _stream_error("STREAM_TIMEOUT", mobile)
+        except Exception:
+            return _stream_error("UNAVAILABLE", mobile)
+
+    if ticket is not None and "reply" in job:
+        return _stream_reply(job["reply"])
     if len(_STREAM_TOKENS) >= 2048:
         _cleanup_expired(force=True)
         if len(_STREAM_TOKENS) >= 2048:
-            return _busy_response()
+            return _stream_error("BUSY", mobile)
     token = secrets.token_urlsafe(18)
     _STREAM_TOKENS[token] = {
         "direct_url": extracted["direct_url"],
         "headers": extracted["headers"],
         "content_type": extracted["content_type"],
-        "mode": mode,
-        "exp": now + TOKEN_TTL_SEC,
+        "mode": mode, "key": key,
+        "exp": time.time() + TOKEN_TTL_SEC,
     }
+    reply = {"ok": True, "stream_url": f"/api/stream/{token}", "mode": mode,
+             "title": extracted.get("title", ""), "thumb": extracted.get("thumb", ""),
+             "duration": extracted.get("duration", 0)}
+    if ticket is not None:
+        job["reply"] = reply
+    return _stream_reply(reply)
 
-    return web.json_response(
-        {
-            "ok": True,
-            "stream_url": f"/api/stream/{token}",
-            "mode": mode,
-            "title": extracted.get("title", ""),
-            "thumb": extracted.get("thumb", ""),
-            "duration": extracted.get("duration", 0),
-        },
-        headers={"Cache-Control": "no-store"},
-    )
+
+def _discard_invalid_media(entry, status):
+    if status not in (401, 403, 404, 410):
+        return
+    key = entry.get("key")
+    old = _EXTRACT_CACHE.get(key)
+    if old and old["direct_url"] == entry["direct_url"]:
+        _EXTRACT_CACHE.pop(key, None)
+
 
 
 async def handle_stream_proxy(request: web.Request) -> web.StreamResponse:
@@ -1017,11 +1092,13 @@ async def handle_stream_proxy(request: web.Request) -> web.StreamResponse:
 
         method = "HEAD" if request.method == "HEAD" else "GET"
         async with session.request(method, upstream_url, headers=req_headers, allow_redirects=True) as up:
+            _discard_invalid_media(entry, up.status)
             if up.status == 416 and capped:
                 retry_headers = dict(base_headers)
                 if client_range:
                     retry_headers["Range"] = client_range
                 async with session.request(method, upstream_url, headers=retry_headers, allow_redirects=True) as up2:
+                    _discard_invalid_media(entry, up2.status)
                     return await _pipe_upstream(request, up2, entry["content_type"])
             return await _pipe_upstream(request, up, entry["content_type"])
 
