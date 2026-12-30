@@ -4177,6 +4177,13 @@ html[lang=en] .mm-jump b{line-height:1.5}
 #fxServerNote{order:-1;border-top:none;padding:3px 0 6px;border-bottom:1px solid var(--border)}
 #eqHeading b{color:var(--text)}
 </style>
+<style id="mm-download-entry">
+.mm-jump {grid-template-columns:repeat(4,minmax(0,1fr))}
+.mm-jump .mm-app-link span {background:#64b8fc22;color:#89ceff;border-color:#78d3ff38}
+html.light .mm-jump .mm-app-link span {color:#0957a5}
+html[lang=en] .mm-app-link [lang=my],html:not([lang=en]) .mm-app-link [lang=en] {display:none}
+@media (max-width:950px){.mm-jump{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 </head>
 <body>
   <noscript>
@@ -4685,6 +4692,10 @@ html[lang=en] .mm-jump b{line-height:1.5}
           <span><svg viewBox="0 0 24 24"><path d="M12 20S2 14 2 8c0-5 7-7 10-2 3-5 10-3 10 2 0 6-10 12-10 12Z"/></svg></span>
           <b>သိမ်းထားတာ</b><small>Library</small>
         </button>
+        <a class="mm-app-link" href="/download" translate="no">
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+          <b lang="my">အက်ပ်ဒေါင်းမယ်</b><b lang="en">Download apps</b><small>Android · Windows</small>
+        </a>
       </div>
       <details class="mm-tip">
         <summary>MM Video Saver ကို ဘယ်လိုသုံးမလဲ</summary>

@@ -23,6 +23,14 @@
     {
       "source": "/lyrics-studio/",
       "destination": "/lyrics-studio.html"
+    },
+    {
+      "source": "/download",
+      "destination": "/download.html"
+    },
+    {
+      "source": "/download/",
+      "destination": "/download.html"
     }
   ],
   "headers": [
