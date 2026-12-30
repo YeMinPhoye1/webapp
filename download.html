@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090f20">
+<meta name="author" content="Ye Min Phoye">
 <title>Download MM Video Saver | Android APK &amp; Windows x64</title>
 <meta name="description" content="MM Video Saver ကို Android ဖုန်းနဲ့ Windows ကွန်ပျူတာအတွက် ဒေါင်းလုဒ်လုပ်ပါ။ MMVS Studio APK, Windows ZIP, installation guides and SHA-256 checksums.">
 <link rel="canonical" href="https://mmvideosaver.online/download">
@@ -240,6 +241,78 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.credit-sig {
+      position: relative;
+      display: inline-block;
+      font-family: "Gabriola", "Cormorant Garamond", Georgia, serif;
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: 0.045em;
+      padding: 0 4px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.94) 0%,
+        rgba(218, 242, 255, 0.56) 36%,
+        rgba(125, 211, 252, 0.24) 54%,
+        rgba(224, 242, 254, 0.66) 80%,
+        rgba(216, 180, 254, 0.84) 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 0.7px rgba(255, 255, 255, 0.54);
+      filter:
+        drop-shadow(0 1px 0 rgba(255, 255, 255, 0.28))
+        drop-shadow(0 3px 8px rgba(0, 0, 0, 0.36))
+        drop-shadow(0 0 14px rgba(56, 189, 248, 0.30));
+    }
+
+    .credit-sig::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      padding: 0 4px;
+      pointer-events: none;
+      background: linear-gradient(
+        112deg,
+        transparent 0%,
+        transparent 38%,
+        rgba(255, 255, 255, 0.96) 49%,
+        rgba(186, 230, 253, 0.85) 54%,
+        transparent 64%,
+        transparent 100%
+      );
+      background-size: 260% 100%;
+      background-position: 140% 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 0;
+      animation: glassSigShimmer 5.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes glassSigShimmer {
+      0%, 22% { background-position: 140% 0; opacity: 0; }
+      30% { opacity: 1; }
+      68% { opacity: 1; }
+      78%, 100% { background-position: -60% 0; opacity: 0; }
+    } 
+.credit-sig {font-size:25px;white-space:nowrap;justify-self:center;letter-spacing:.045em}
+.credit-sig::after {background-repeat:no-repeat;animation-delay:-1.25s}
+.foot {display:grid;grid-template-columns:1fr auto 1fr;padding:21px 0;min-height:98px}
+.foot span {justify-self:end}
+.foot .credit-sig {isolation:isolate}
+@media(max-width:820px){
+ .foot {display:flex;flex-direction:column;gap:12px;padding:24px 0 28px}
+ .foot .credit-sig {order:-1;font-size:24px}
+ .foot>div:first-child {order:1;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.credit-sig::after{display:none}}
+@media(forced-colors:active){.credit-sig{color:CanvasText;-webkit-text-fill-color:CanvasText;-webkit-text-stroke:0;filter:none}.credit-sig::after{display:none}}
+@media(max-width:370px){.steps a {gap:3px;font-size:11px}.steps h2{font-size:16px!important}.dl small{letter-spacing:-.15px}}
 </style>
 </head>
 <body>
@@ -279,7 +352,7 @@ body:has(dialog[open]){overflow:hidden}
 <p class="desc" lang="my">ဗီဒီယိုတွေ သိမ်းမယ်၊ သီချင်းတွေ နားထောင်မယ်။<br>ဖုန်းနဲ့ ကွန်ပျူတာမှာ စာသားဗီဒီယို ဖန်တီးမယ်။</p>
 <p class="desc" lang="en">Save videos, play music and turn your lyrics into videos on your phone or desktop.</p>
 <div class="actions">
-<a class="dl" href="https://github.com/YeMinPhoye1/webapp/releases/download/apps-2026.12.31/MMVS-Studio-3.3.apk" aria-label="Download MMVS Studio for Android 3.3 APK · 1.9 MB" download><svg class="platform" aria-hidden="true"><use href="#android"/></svg><span><b>Android</b><small>v3.3 · APK · 1.9 MB</small></span><svg class="i" aria-hidden="true"><use href="#get"/></svg></a>
+<a class="dl" href="https://github.com/YeMinPhoye1/webapp/releases/download/android-v3.3.1/MMVS-Studio-3.3.1.apk" aria-label="Download MMVS Studio for Android 3.3.1 APK · 1.9 MB" download><svg class="platform" aria-hidden="true"><use href="#android"/></svg><span><b>Android</b><small>v3.3.1 · APK · 1.9 MB</small></span><svg class="i" aria-hidden="true"><use href="#get"/></svg></a>
 <a class="dl win" href="https://github.com/YeMinPhoye1/webapp/releases/download/apps-2026.12.31/MM-Video-Saver-2.1-Windows-x64.zip" aria-label="Download MM Video Saver for Windows 2.1 ZIP · 109.4 MB" download><svg class="platform" aria-hidden="true"><use href="#windows"/></svg><span><b>Windows</b><small>v2.1 · ZIP · 109.4 MB</small></span><svg class="i" aria-hidden="true"><use href="#get"/></svg></a>
 </div>
 <div class="subaction">
@@ -302,18 +375,18 @@ body:has(dialog[open]){overflow:hidden}
 </defs><path d="M-15 490.0 C240 680.0 550 490.0 805 443.0 S1220 520.0 1520 95.0" stroke="url(#a)" opacity="0.380" fill="none" stroke-width=".85"/><path d="M-15 495.2 C240 676.2 550 497.8 805 446.1 S1220 507.2 1520 102.8" stroke="url(#a)" opacity="0.371" fill="none" stroke-width=".85"/><path d="M-15 500.3 C240 672.4 550 505.5 805 449.2 S1220 494.5 1520 110.5" stroke="url(#a)" opacity="0.361" fill="none" stroke-width=".85"/><path d="M-15 505.5 C240 668.6 550 513.3 805 452.3 S1220 481.7 1520 118.3" stroke="url(#a)" opacity="0.352" fill="none" stroke-width=".85"/><path d="M-15 510.7 C240 664.8 550 521.0 805 455.4 S1220 469.0 1520 126.0" stroke="url(#a)" opacity="0.343" fill="none" stroke-width=".85"/><path d="M-15 515.9 C240 661.0 550 528.8 805 458.5 S1220 456.2 1520 133.8" stroke="url(#a)" opacity="0.333" fill="none" stroke-width=".85"/><path d="M-15 521.0 C240 657.2 550 536.6 805 461.6 S1220 443.4 1520 141.6" stroke="url(#a)" opacity="0.324" fill="none" stroke-width=".85"/><path d="M-15 526.2 C240 653.4 550 544.3 805 464.7 S1220 430.7 1520 149.3" stroke="url(#a)" opacity="0.315" fill="none" stroke-width=".85"/><path d="M-15 531.4 C240 649.7 550 552.1 805 467.8 S1220 417.9 1520 157.1" stroke="url(#a)" opacity="0.306" fill="none" stroke-width=".85"/><path d="M-15 536.6 C240 645.9 550 559.8 805 470.9 S1220 405.2 1520 164.8" stroke="url(#a)" opacity="0.296" fill="none" stroke-width=".85"/><path d="M-15 541.7 C240 642.1 550 567.6 805 474.0 S1220 392.4 1520 172.6" stroke="url(#a)" opacity="0.287" fill="none" stroke-width=".85"/><path d="M-15 546.9 C240 638.3 550 575.3 805 477.1 S1220 379.7 1520 180.3" stroke="url(#a)" opacity="0.278" fill="none" stroke-width=".85"/><path d="M-15 552.1 C240 634.5 550 583.1 805 480.2 S1220 366.9 1520 188.1" stroke="url(#a)" opacity="0.268" fill="none" stroke-width=".85"/><path d="M-15 557.2 C240 630.7 550 590.9 805 483.3 S1220 354.1 1520 195.9" stroke="url(#a)" opacity="0.259" fill="none" stroke-width=".85"/><path d="M-15 562.4 C240 626.9 550 598.6 805 486.4 S1220 341.4 1520 203.6" stroke="url(#a)" opacity="0.250" fill="none" stroke-width=".85"/><path d="M-15 567.6 C240 623.1 550 606.4 805 489.6 S1220 328.6 1520 211.4" stroke="url(#a)" opacity="0.240" fill="none" stroke-width=".85"/><path d="M-15 572.8 C240 619.3 550 614.1 805 492.7 S1220 315.9 1520 219.1" stroke="url(#a)" opacity="0.231" fill="none" stroke-width=".85"/><path d="M-15 577.9 C240 615.5 550 621.9 805 495.8 S1220 303.1 1520 226.9" stroke="url(#a)" opacity="0.222" fill="none" stroke-width=".85"/><path d="M-15 583.1 C240 611.7 550 629.7 805 498.9 S1220 290.3 1520 234.7" stroke="url(#a)" opacity="0.212" fill="none" stroke-width=".85"/><path d="M-15 588.3 C240 607.9 550 637.4 805 502.0 S1220 277.6 1520 242.4" stroke="url(#a)" opacity="0.203" fill="none" stroke-width=".85"/><path d="M-15 593.4 C240 604.1 550 645.2 805 505.1 S1220 264.8 1520 250.2" stroke="url(#a)" opacity="0.194" fill="none" stroke-width=".85"/><path d="M-15 598.6 C240 600.3 550 652.9 805 508.2 S1220 252.1 1520 257.9" stroke="url(#a)" opacity="0.184" fill="none" stroke-width=".85"/><path d="M-15 603.8 C240 596.6 550 660.7 805 511.3 S1220 239.3 1520 265.7" stroke="url(#a)" opacity="0.175" fill="none" stroke-width=".85"/><path d="M-15 609.0 C240 592.8 550 668.4 805 514.4 S1220 226.6 1520 273.4" stroke="url(#a)" opacity="0.166" fill="none" stroke-width=".85"/><path d="M-15 614.1 C240 589.0 550 676.2 805 517.5 S1220 213.8 1520 281.2" stroke="url(#a)" opacity="0.157" fill="none" stroke-width=".85"/><path d="M-15 619.3 C240 585.2 550 684.0 805 520.6 S1220 201.0 1520 289.0" stroke="url(#a)" opacity="0.147" fill="none" stroke-width=".85"/><path d="M-15 624.5 C240 581.4 550 691.7 805 523.7 S1220 188.3 1520 296.7" stroke="url(#a)" opacity="0.138" fill="none" stroke-width=".85"/><path d="M-15 629.7 C240 577.6 550 699.5 805 526.8 S1220 175.5 1520 304.5" stroke="url(#a)" opacity="0.129" fill="none" stroke-width=".85"/><path d="M-15 634.8 C240 573.8 550 707.2 805 529.9 S1220 162.8 1520 312.2" stroke="url(#a)" opacity="0.119" fill="none" stroke-width=".85"/><path d="M-15 640.0 C240 570.0 550 715.0 805 533.0 S1220 150.0 1520 320.0" stroke="url(#a)" opacity="0.110" fill="none" stroke-width=".85"/><path d="M-10 185 Q110 202 308 504 T890 476 T1540 396" stroke="url(#b)" opacity="0.190" fill="none" stroke-width=".75"/><path d="M-10 192 Q110 212 308 507 T890 486 T1540 384" stroke="url(#b)" opacity="0.182" fill="none" stroke-width=".75"/><path d="M-10 199 Q110 222 308 510 T890 496 T1540 372" stroke="url(#b)" opacity="0.174" fill="none" stroke-width=".75"/><path d="M-10 206 Q110 232 308 513 T890 506 T1540 360" stroke="url(#b)" opacity="0.166" fill="none" stroke-width=".75"/><path d="M-10 213 Q110 242 308 516 T890 516 T1540 348" stroke="url(#b)" opacity="0.158" fill="none" stroke-width=".75"/><path d="M-10 220 Q110 252 308 519 T890 526 T1540 336" stroke="url(#b)" opacity="0.150" fill="none" stroke-width=".75"/><path d="M-10 227 Q110 262 308 522 T890 536 T1540 324" stroke="url(#b)" opacity="0.142" fill="none" stroke-width=".75"/><path d="M-10 234 Q110 272 308 525 T890 546 T1540 312" stroke="url(#b)" opacity="0.134" fill="none" stroke-width=".75"/><path d="M-10 241 Q110 282 308 528 T890 556 T1540 300" stroke="url(#b)" opacity="0.126" fill="none" stroke-width=".75"/><path d="M-10 248 Q110 292 308 531 T890 566 T1540 288" stroke="url(#b)" opacity="0.118" fill="none" stroke-width=".75"/><path d="M-10 255 Q110 302 308 534 T890 576 T1540 276" stroke="url(#b)" opacity="0.110" fill="none" stroke-width=".75"/><path d="M-10 262 Q110 312 308 537 T890 586 T1540 264" stroke="url(#b)" opacity="0.102" fill="none" stroke-width=".75"/><path d="M-10 269 Q110 322 308 540 T890 596 T1540 252" stroke="url(#b)" opacity="0.094" fill="none" stroke-width=".75"/><circle cx="688" cy="583" r="1.7" fill="#bef3ff" opacity="0.65"/><circle cx="1457" cy="487" r="1.7" fill="#bef3ff" opacity="0.55"/><circle cx="631" cy="428" r="1.2" fill="#bef3ff" opacity="0.51"/><circle cx="705" cy="608" r="1.7" fill="#bef3ff" opacity="0.52"/><circle cx="883" cy="578" r="1.2" fill="#bef3ff" opacity="0.5"/><circle cx="1049" cy="178" r="0.9" fill="#bef3ff" opacity="0.28"/><circle cx="1018" cy="143" r="1.7" fill="#bef3ff" opacity="0.41"/><circle cx="1441" cy="405" r="1.7" fill="#bef3ff" opacity="0.46"/><circle cx="1181" cy="601" r="0.9" fill="#bef3ff" opacity="0.56"/><circle cx="659" cy="109" r="0.9" fill="#bef3ff" opacity="0.64"/><circle cx="1117" cy="571" r="1.2" fill="#bef3ff" opacity="0.27"/><circle cx="825" cy="117" r="1.2" fill="#bef3ff" opacity="0.45"/><circle cx="1135" cy="186" r="0.9" fill="#bef3ff" opacity="0.23"/><circle cx="638" cy="249" r="1.2" fill="#bef3ff" opacity="0.36"/><circle cx="1087" cy="178" r="0.9" fill="#bef3ff" opacity="0.4"/><circle cx="644" cy="329" r="1.2" fill="#bef3ff" opacity="0.29"/><circle cx="597" cy="241" r="1.7" fill="#bef3ff" opacity="0.38"/><circle cx="685" cy="331" r="1.7" fill="#bef3ff" opacity="0.31"/><circle cx="625" cy="155" r="0.9" fill="#bef3ff" opacity="0.27"/><circle cx="1186" cy="185" r="1.7" fill="#bef3ff" opacity="0.55"/><circle cx="1432" cy="376" r="1.2" fill="#bef3ff" opacity="0.53"/><circle cx="621" cy="400" r="0.9" fill="#bef3ff" opacity="0.57"/><circle cx="896" cy="174" r="0.9" fill="#bef3ff" opacity="0.3"/><circle cx="1306" cy="189" r="1.2" fill="#bef3ff" opacity="0.6"/><circle cx="1296" cy="109" r="1.2" fill="#bef3ff" opacity="0.4"/><circle cx="664" cy="393" r="0.9" fill="#bef3ff" opacity="0.37"/><circle cx="1367" cy="192" r="1.2" fill="#bef3ff" opacity="0.51"/><circle cx="918" cy="139" r="0.9" fill="#bef3ff" opacity="0.28"/><circle cx="912" cy="128" r="0.9" fill="#bef3ff" opacity="0.38"/><circle cx="1368" cy="386" r="1.2" fill="#bef3ff" opacity="0.61"/><circle cx="636" cy="538" r="1.7" fill="#bef3ff" opacity="0.66"/><circle cx="1421" cy="205" r="1.7" fill="#bef3ff" opacity="0.42"/><circle cx="1250" cy="107" r="1.2" fill="#bef3ff" opacity="0.6"/><circle cx="1122" cy="552" r="0.9" fill="#bef3ff" opacity="0.39"/><circle cx="1200" cy="599" r="1.2" fill="#bef3ff" opacity="0.37"/><circle cx="1442" cy="421" r="1.2" fill="#bef3ff" opacity="0.36"/><circle cx="1246" cy="545" r="1.2" fill="#bef3ff" opacity="0.3"/><circle cx="1465" cy="295" r="1.2" fill="#bef3ff" opacity="0.27"/><circle cx="765" cy="439" r="1.7" fill="#bef3ff" opacity="0.28"/><circle cx="921" cy="123" r="1.2" fill="#bef3ff" opacity="0.32"/><circle cx="639" cy="480" r="1.7" fill="#bef3ff" opacity="0.43"/><path transform="translate(1404 162) scale(1.15)" fill="#cabbff" d="M0 -12Q1 -1 10 0Q1 1 0 12Q-1 1 -10 0Q-1 -1 0 -12"/><path transform="translate(681 200) scale(0.82)" fill="#86eaff" d="M0 -12Q1 -1 10 0Q1 1 0 12Q-1 1 -10 0Q-1 -1 0 -12"/><path transform="translate(724 520) scale(0.53)" fill="#b4fcff" d="M0 -12Q1 -1 10 0Q1 1 0 12Q-1 1 -10 0Q-1 -1 0 -12"/><path transform="translate(1250 118) scale(0.56)" fill="#f5ddff" d="M0 -12Q1 -1 10 0Q1 1 0 12Q-1 1 -10 0Q-1 -1 0 -12"/><path transform="translate(1450 447) scale(0.52)" fill="#f8c0fc" d="M0 -12Q1 -1 10 0Q1 1 0 12Q-1 1 -10 0Q-1 -1 0 -12"/></svg>
 </div>
 <section class="wrap guides" id="install">
-<div class="steps"><h2><span lang="my">အက်ပ်ထည့်သွင်းနည်း</span><span lang="en">How to install</span></h2><a class="minor" href="https://github.com/YeMinPhoye1/webapp/releases/tag/apps-2026.12.31" target="_blank" rel="noopener">GitHub Release <svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+<div class="steps"><h2><span lang="my">အက်ပ်ထည့်သွင်းနည်း</span><span lang="en">How to install</span></h2><a class="minor" href="https://github.com/YeMinPhoye1/webapp/releases" target="_blank" rel="noopener">GitHub Releases <svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a></div>
 <div class="guidelist">
 <details id="android-guide">
-<summary><span class="label"><svg class="platform" aria-hidden="true"><use href="#android"/></svg><span><b>MMVS Studio</b><small>Android 8.0+ &nbsp;·&nbsp; APK</small></span></span><svg class="i" aria-hidden="true"><use href="#expand"/></svg></summary>
+<summary><span class="label"><svg class="platform" aria-hidden="true"><use href="#android"/></svg><span><b>MMVS Studio</b><small>Android 8.0+ &nbsp;·&nbsp; v3.3.1 APK</small></span></span><svg class="i" aria-hidden="true"><use href="#expand"/></svg></summary>
 <div class="inside">
 <ol lang="my">
 <li>အပေါ်က <b>Android</b> ခလုတ်ကို နှိပ်ပြီး APK ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ပါ။</li>
-<li>ဖုန်းရဲ့ <b>Downloads</b> ထဲမှာ <b>MMVS-Studio-3.3.apk</b> ကို ဖွင့်ပါ။</li>
-<li>ဖိုင်ရဲ့ ရင်းမြစ်ကို စစ်ဆေးပြီး <b>Install</b> ကို နှိပ်ပါ။ ပြီးရင် <b>Open</b> ကို နှိပ်ပါ။</li>
+<li>ဖုန်းရဲ့ <b>Downloads</b> ထဲမှာ <b>MMVS-Studio-3.3.1.apk</b> ကို ဖွင့်ပါ။</li>
+<li>ဖိုင်ရဲ့ ရင်းမြစ်ကို စစ်ဆေးပြီး <b>Install</b> ကို နှိပ်ပါ။ ဒီဝဘ်ဆိုက်က 3.3 သုံးနေသူဆိုရင် အက်ပ်အဟောင်းကို မဖျက်ဘဲ <b>Update</b> ကို နှိပ်ပါ။</li>
 </ol>
-<ol lang="en"><li>Choose <b>Android</b> above to download the APK.</li><li>Open <b>MMVS-Studio-3.3.apk</b> in your phone’s <b>Downloads</b> folder.</li><li>Check the file source, tap <b>Install</b>, then choose <b>Open</b>.</li></ol>
-<div class="finger"><div class="hash">SHA-256<button type="button"><svg class="i" aria-hidden="true"><use href="#copy"/></svg><span aria-live="polite">Copy</span></button></div><code>e7219f0d49dce96b5182260a845014362ca296a97bc03a03fd58549305c6c346</code></div>
+<ol lang="en"><li>Choose <b>Android</b> above to download the APK.</li><li>Open <b>MMVS-Studio-3.3.1.apk</b> in your phone’s <b>Downloads</b> folder.</li><li>Check the file source and tap <b>Install</b>. If you have version 3.3 from this site, choose <b>Update</b> without uninstalling it.</li></ol>
+<div class="finger"><div class="hash">SHA-256<button type="button"><svg class="i" aria-hidden="true"><use href="#copy"/></svg><span aria-live="polite">Copy</span></button></div><code>64ad52fb5176ef70550c52645abe74f0e84bd52ee91fd5370a0831cd9f95c0a9</code></div>
 </div>
 </details>
 <details id="windows-guide">
@@ -331,7 +404,7 @@ body:has(dialog[open]){overflow:hidden}
 </details>
 </div>
 </section>
-<footer class="wrap foot"><div>© 2026 MM Video Saver</div><span><a href="/">Home</a><a href="/lyrics-studio">Lyric Studio</a><a href="https://t.me/mm_videosaver_bot" target="_blank" rel="noopener">Telegram</a></span></footer>
+<footer class="wrap foot"><div>© 2026 MM Video Saver</div><div class="credit-sig" translate="no" data-text="Ye Min Phoye">Ye Min Phoye</div><span><a href="/">Home</a><a href="/lyrics-studio">Lyric Studio</a><a href="https://t.me/mm_videosaver_bot" target="_blank" rel="noopener">Telegram</a></span></footer>
 <dialog id="qr" aria-labelledby="scan-title"><button class="x" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#close"/></svg></button><h2 id="scan-title">MM Video Saver</h2><svg role="img" aria-label="QR · mmvideosaver.online/download" viewBox="-4 -4 37 37" shape-rendering="crispEdges"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM10 0h1v1h-1zM11 0h1v1h-1zM14 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM12 1h1v1h-1zM17 1h1v1h-1zM19 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM13 2h1v1h-1zM15 2h1v1h-1zM17 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM17 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM28 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM28 9h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM17 10h1v1h-1zM22 10h1v1h-1zM28 10h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM8 11h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM27 11h1v1h-1zM28 11h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM13 12h1v1h-1zM15 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM21 12h1v1h-1zM27 12h1v1h-1zM0 13h1v1h-1zM3 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM12 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM28 14h1v1h-1zM1 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM27 15h1v1h-1zM28 15h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM9 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM27 16h1v1h-1zM0 17h1v1h-1zM4 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM18 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM25 17h1v1h-1zM27 17h1v1h-1zM28 17h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM2 19h1v1h-1zM4 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM24 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM9 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM28 20h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM28 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM11 22h1v1h-1zM15 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM28 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM27 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM9 26h1v1h-1zM12 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM13 27h1v1h-1zM17 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM28 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM11 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM17 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM25 28h1v1h-1zM27 28h1v1h-1z"/></svg><p lang="my">ဖုန်းကင်မရာနဲ့ QR ကို ဖတ်ပြီး ဒေါင်းလုဒ်စာမျက်နှာကို ဖွင့်ပါ။</p><p lang="en">Scan with your phone’s camera to open this download page.</p></dialog>
 <dialog id="zoom" aria-label="App preview"><button class="x" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#close"/></svg></button><img alt=""></dialog>
 <script>
